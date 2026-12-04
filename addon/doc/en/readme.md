@@ -83,29 +83,6 @@ Press the button "Number and symbol processing" in the AutoLang settings window.
 
 Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.
 
-## Punctuation levels
-
-Each language can have its own punctuation level (in its Voice, rate, pitch window); "Same as NVDA setting" follows NVDA's level. The levels of the languages are used only until you change NVDA's own level - with NVDA+P or in NVDA's Speech settings. From that moment NVDA's level is used for every language, and AutoLang says so once. This way, NVDA+P is always heard at once. To use the levels of the languages again, check **Use the punctuation level chosen for each language** in the Number and symbol processing window (choosing a level for a language does this too).
-
-(Before version 2026.12.1, a level chosen for a language stayed in force whatever NVDA's level was, so NVDA+P seemed to do nothing.)
-
-Document language tags (for example en-US in a web page) are understood by their language (English), when NVDA's "Automatic language switching" is on.
-
-## Numbers and symbols window
-
-Press the button "Numbers and symbols" in the AutoLang settings window. It has:
-
-1. **Read numbers in**: "Always in the default language", "In the same language as the nearby text", or always in one language, for example "Always in Kannada" (only the languages checked in the Languages list are listed). With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.
-2. **Read numbers as**: "Whole numbers" (as the synthesizer reads them), "Digit by digit (1 2 3 4)", "Groups of two digits (12 34)" or "Groups of three digits (123 456)". Useful for telephone, account and PIN numbers. Spelling is never changed.
-3. **Read symbols in**: the language in which the names of symbols (comma, question mark ...) are spoken:
-    * "Always in the default language";
-    * "In the language of the text": in the language that is being read;
-    * "In the language of the text, only for the languages checked below": for example Kannada, Sanskrit, Hindi and Marathi say the names in their own language, all other languages in the default language.
-4. **Languages whose own symbol names are used**: the check list for the third choice. It lists the languages checked in the Languages list, except the default language. (NVDA must have symbol names for a language; otherwise the English names are used.)
-5. **Use the punctuation level chosen for each language**: see "Punctuation levels".
-
-Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.
-
 ## Settings ring
 
 Use NVDA+Control+Left or Right arrow to move between the settings, and NVDA+Control+Up or Down arrow to change the value. If your NVDA key is CapsLock, use CapsLock+Control+arrows.

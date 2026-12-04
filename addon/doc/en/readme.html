@@ -11,85 +11,61 @@
 <p>AutoLang is a multilingual virtual speech synthesizer for NVDA. It finds the language of the text from its script (for example Kannada, Hindi, Tamil or English letters) and reads each part in the right language. For every language you can choose a different synthesizer, voice, rate, pitch and volume.</p>
 <h2>Credits</h2>
 <ul>
-<li>AutoLang is made and maintained by <strong>Dr. Narayan B Raikar</strong>.
+<li>AutoLang is made and maintained by <strong>Dr. Narayan B Raikar</strong>.</li>
+<li>It is based on the <strong>MultiLang</strong> add-on written by <strong>Alexander Linkov (Kvark)</strong>. Please support the original author.<ul>
+<li>Original project: <a href="https://gitverse.ru/kvark128/MultiLang">https://gitverse.ru/kvark128/MultiLang</a></li>
+<li>Original author's e-mail: kvark128@yandex.ru</li>
+</ul>
 </li>
-<li>It is based on the <strong>MultiLang</strong> add-on written by <strong>Alexander Linkov (Kvark)</strong>. Please support the original author.
-<ul>
-<li>Original project: <a href="https://gitverse.ru/kvark128/MultiLang">https://gitverse.ru/kvark128/MultiLang</a>
-</li>
-<li>Original author's e-mail: kvark128@yandex.ru
-</li></ul>
-</li>
-<li>License: GNU General Public License (see the file COPYING.txt).
-</li></ul>
+<li>License: GNU General Public License (see the file COPYING.txt).</li>
+</ul>
 <h2>How to start</h2>
 <ol>
-<li>Press NVDA+Control+S, choose <strong>AutoLang</strong> and press OK.
-</li>
-<li>Open the NVDA menu (NVDA+N), go to <strong>Tools</strong> and choose <strong>AutoLang settings...</strong>. (This item is in the Tools menu only while AutoLang is your synthesizer.)
-</li>
-<li>Set up each language you need, as given below.
-</li>
-<li>Press OK. Your settings are saved, like the other NVDA settings.
-</li></ol>
+<li>Press NVDA+Control+S, choose <strong>AutoLang</strong> and press OK.</li>
+<li>Open the NVDA menu (NVDA+N), go to <strong>Tools</strong> and choose <strong>AutoLang settings...</strong>. (This item is in the Tools menu only while AutoLang is your synthesizer.)</li>
+<li>Set up each language you need, as given below.</li>
+<li>Press OK. Your settings are saved, like the other NVDA settings.</li>
+</ol>
 <p>NVDA's own Speech settings show only <strong>Default language</strong> for AutoLang. All the other AutoLang settings are in the AutoLang settings window.</p>
 <h2>The AutoLang settings window</h2>
 <p>The window has these controls, in this order:</p>
 <ol>
-<li><strong>Languages</strong>: the list of all languages, with a check box for each one. The Indian languages come first, then all the others.
-<ul>
-<li><strong>Check</strong> (Space) every language that AutoLang should switch to automatically, for example Kannada, Sanskrit, Hindi, Marathi and English. Text of a language that is not checked is read in the default language. At first all languages are checked: clear the ones you never read, so that a stray letter of another script never changes the voice.
+<li><strong>Languages</strong>: the list of all languages, with a check box for each one. The Indian languages come first, then all the others.<ul>
+<li><strong>Check</strong> (Space) every language that AutoLang should switch to automatically, for example Kannada, Sanskrit, Hindi, Marathi and English. Text of a language that is not checked is read in the default language. At first all languages are checked: clear the ones you never read, so that a stray letter of another script never changes the voice.</li>
+<li>The <strong>selected</strong> language (where you are in the list) is the one that the next controls set up.</li>
+<li>The Number and symbol processing window then lists only the checked languages, so you never have to search a long list.</li>
+<li>The default language is marked "default language" and is always checked.</li>
+</ul>
 </li>
-<li>The <strong>selected</strong> language (where you are in the list) is the one that the next controls set up.
-</li>
-<li>The Number and symbol processing window then lists only the checked languages, so you never have to search a long list.
-</li>
-<li>The default language is marked "default language" and is always checked.
-</li></ul>
-</li>
-<li><strong>Set this as the default language</strong> check box: checked when the language chosen above is the default language. Check it for another language to make that one the default; the earlier default stops being the default. The default language is the main language of NVDA, used for text of a language that is not switched to.
-</li>
-<li><strong>Synthesizer for this language</strong>: the synthesizer that will read this language. Only the synthesizers that can speak the language are shown. This list appears at once. AutoLang finds out the languages of your synthesizers in the background after NVDA starts and remembers them for a week. A synthesizer that has not been checked yet is shown for every language. The synthesizer that is already chosen for the language is always shown.
-</li>
-<li><strong>Voice, rate, pitch and other settings</strong> button: opens a separate window (see below).
-</li>
-<li><strong>Language detection and scripts</strong> button: opens a separate window (see below).
-</li>
-<li><strong>Number and symbol processing</strong> button: opens a separate window (see below).
-</li>
-<li><strong>Check for updates automatically when NVDA starts</strong>: on by default. See "Updates" below.
-</li>
-<li><strong>Check for updates now</strong> button.
-</li></ol>
+<li><strong>Set this as the default language</strong> check box: checked when the language chosen above is the default language. Check it for another language to make that one the default; the earlier default stops being the default. The default language is the main language of NVDA, used for text of a language that is not switched to.</li>
+<li><strong>Synthesizer for this language</strong>: the synthesizer that will read this language. Only the synthesizers that can speak the language are shown. This list appears at once. AutoLang finds out the languages of your synthesizers in the background after NVDA starts and remembers them for a week. A synthesizer that has not been checked yet is shown for every language. The synthesizer that is already chosen for the language is always shown.</li>
+<li><strong>Voice, rate, pitch and other settings</strong> button: opens a separate window (see below).</li>
+<li><strong>Language detection and scripts</strong> button: opens a separate window (see below).</li>
+<li><strong>Number and symbol processing</strong> button: opens a separate window (see below).</li>
+<li><strong>Check for updates automatically when NVDA starts</strong>: on by default. See "Updates" below.</li>
+<li><strong>Check for updates now</strong> button.</li>
+</ol>
 <p>In the list "Language to set up", a language that you have set up also shows its synthesizer, for example "Kannada, kn (uses IBMTTS)". So you can find your languages quickly.</p>
 <p>Press OK to save everything. Press Cancel to leave the window and forget the changes you made in it.</p>
 <h2>Voice, rate, pitch and other settings window</h2>
 <p>Press the button after the synthesizer list. A window opens for the language and synthesizer you chose. It shows these settings, in this order:</p>
 <ol>
-<li><strong>Voice</strong>: only the voices that speak this language are shown. If the synthesizer does not tell the language of its voices, all voices are shown. <strong>None</strong> is the first choice. It means that you have not chosen a voice: AutoLang then uses the synthesizer's own voice, or the first voice that speaks the language.
-</li>
-<li><strong>Variant</strong>: <strong>None</strong> means the synthesizer's own variant.
-</li>
-<li><strong>Pitch</strong>, <strong>Rate</strong> and <strong>Volume</strong>
-</li>
-<li><strong>Punctuation level of this language</strong>: Same as NVDA setting, none, some, most or all. See "Punctuation levels" below.
-</li>
-<li><strong>Other settings of the synthesizer</strong>: for example language (which also has <strong>None</strong>), inflection, rate boost, head size, roughness and breathiness. You see only the settings that your synthesizer has.
-</li>
-<li><strong>Test voice</strong> button: reads a short sentence in this language with the values that the window shows now. Change the rate or the voice, press Test voice again, and listen.
-</li>
-<li><strong>Reset to the synthesizer's own values</strong> button: forgets the voice, rate, pitch and other values chosen for this language. The synthesizer stays the same.
-</li></ol>
+<li><strong>Voice</strong>: only the voices that speak this language are shown. If the synthesizer does not tell the language of its voices, all voices are shown. <strong>None</strong> is the first choice. It means that you have not chosen a voice: AutoLang then uses the synthesizer's own voice, or the first voice that speaks the language.</li>
+<li><strong>Variant</strong>: <strong>None</strong> means the synthesizer's own variant.</li>
+<li><strong>Pitch</strong>, <strong>Rate</strong> and <strong>Volume</strong></li>
+<li><strong>Punctuation level of this language</strong>: Same as NVDA setting, none, some, most or all. See "Punctuation levels" below.</li>
+<li><strong>Other settings of the synthesizer</strong>: for example language (which also has <strong>None</strong>), inflection, rate boost, head size, roughness and breathiness. You see only the settings that your synthesizer has.</li>
+<li><strong>Test voice</strong> button: reads a short sentence in this language with the values that the window shows now. Change the rate or the voice, press Test voice again, and listen.</li>
+<li><strong>Reset to the synthesizer's own values</strong> button: forgets the voice, rate, pitch and other values chosen for this language. The synthesizer stays the same.</li>
+</ol>
 <p>Press OK to go back to the AutoLang settings window. Press Cancel to leave this window without changes (also the changes made by Test voice and Reset are forgotten). Your choices are saved when you press OK in the AutoLang settings window.</p>
 <h2>Language detection and scripts window</h2>
 <p>Press the button "Language detection and scripts". This window has settings that are for all languages:</p>
 <ol>
-<li><strong>Find the language automatically from the script</strong>: switch automatic language detection on or off. Keep it on to let AutoLang switch languages by itself.
-</li>
-<li><strong>Do not switch for a piece of fewer letters than</strong>: a word or letter of another language that is shorter than this is read in the language around it, for example a single English letter inside Kannada text. 0 = always switch (as before).
-</li>
-<li><strong>The language for each shared script.</strong> Many languages share one script. For example, English, German and French all use Latin letters, and Hindi and Marathi both use Devanagari. Here you choose the language that is used for each of these scripts: Latin, Cyrillic, Arabic, Devanagari, and Chinese, Japanese and Korean. Kannada, Tamil, Telugu and other scripts that belong to one language need no choice.
-</li></ol>
+<li><strong>Find the language automatically from the script</strong>: switch automatic language detection on or off. Keep it on to let AutoLang switch languages by itself.</li>
+<li><strong>Do not switch for a piece of fewer letters than</strong>: a word or letter of another language that is shorter than this is read in the language around it, for example a single English letter inside Kannada text. 0 = always switch (as before).</li>
+<li><strong>The language for each shared script.</strong> Many languages share one script. For example, English, German and French all use Latin letters, and Hindi and Marathi both use Devanagari. Here you choose the language that is used for each of these scripts: Latin, Cyrillic, Arabic, Devanagari, and Chinese, Japanese and Korean. Kannada, Tamil, Telugu and other scripts that belong to one language need no choice.</li>
+</ol>
 <h2>Punctuation levels</h2>
 <p>Each language can have its own punctuation level (in its Voice, rate, pitch window); "Same as NVDA setting" follows NVDA's level. The levels of the languages are used only until you change NVDA's own level - with NVDA+P or in NVDA's Speech settings. From that moment NVDA's level is used for every language, and AutoLang says so once. This way, NVDA+P is always heard at once. To use the levels of the languages again, check <strong>Use the punctuation level chosen for each language</strong> in the Number and symbol processing window (choosing a level for a language does this too).</p>
 <p>(Before version 2026.12.1, a level chosen for a language stayed in force whatever NVDA's level was, so NVDA+P seemed to do nothing.)</p>
@@ -97,98 +73,54 @@
 <h2>Number and symbol processing window</h2>
 <p>Press the button "Number and symbol processing" in the AutoLang settings window. Numbers and symbols are set up the same way, and the lists show only the languages checked in the Languages list (Indian languages first):</p>
 <ol>
-<li><strong>Read numbers in</strong>: "Always in the default language", "In the same language as the nearby text", or always in one of the checked languages, for example "Always in Kannada". With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.
-</li>
-<li><strong>Read numbers as</strong>: "Whole numbers" (as the synthesizer reads them), "Digit by digit (1 2 3 4)", "Groups of two digits (12 34)" or "Groups of three digits (123 456)". Useful for telephone, account and PIN numbers. Spelling is never changed.
-</li>
-<li><strong>Read symbols in</strong>: the language in which the names of symbols (comma, question mark ...) are spoken: "Always in the default language", "In the language of the text" (the language that is being read), or always in one of the checked languages, for example "Always in Kannada". (NVDA must have symbol names for that language; otherwise the English names are used.)
-</li>
-<li><strong>Use the punctuation level chosen for each language</strong>: see "Punctuation levels".
-</li></ol>
-<p>Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.</p>
-<h2>Punctuation levels</h2>
-<p>Each language can have its own punctuation level (in its Voice, rate, pitch window); "Same as NVDA setting" follows NVDA's level. The levels of the languages are used only until you change NVDA's own level - with NVDA+P or in NVDA's Speech settings. From that moment NVDA's level is used for every language, and AutoLang says so once. This way, NVDA+P is always heard at once. To use the levels of the languages again, check <strong>Use the punctuation level chosen for each language</strong> in the Number and symbol processing window (choosing a level for a language does this too).</p>
-<p>(Before version 2026.12.1, a level chosen for a language stayed in force whatever NVDA's level was, so NVDA+P seemed to do nothing.)</p>
-<p>Document language tags (for example en-US in a web page) are understood by their language (English), when NVDA's "Automatic language switching" is on.</p>
-<h2>Numbers and symbols window</h2>
-<p>Press the button "Numbers and symbols" in the AutoLang settings window. It has:</p>
-<ol>
-<li><strong>Read numbers in</strong>: "Always in the default language", "In the same language as the nearby text", or always in one language, for example "Always in Kannada" (only the languages checked in the Languages list are listed). With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.
-</li>
-<li><strong>Read numbers as</strong>: "Whole numbers" (as the synthesizer reads them), "Digit by digit (1 2 3 4)", "Groups of two digits (12 34)" or "Groups of three digits (123 456)". Useful for telephone, account and PIN numbers. Spelling is never changed.
-</li>
-<li><strong>Read symbols in</strong>: the language in which the names of symbols (comma, question mark ...) are spoken:
-<ul>
-<li>"Always in the default language";
-</li>
-<li>"In the language of the text": in the language that is being read;
-</li>
-<li>"In the language of the text, only for the languages checked below": for example Kannada, Sanskrit, Hindi and Marathi say the names in their own language, all other languages in the default language.
-</li></ul>
-</li>
-<li><strong>Languages whose own symbol names are used</strong>: the check list for the third choice. It lists the languages checked in the Languages list, except the default language. (NVDA must have symbol names for a language; otherwise the English names are used.)
-</li>
-<li><strong>Use the punctuation level chosen for each language</strong>: see "Punctuation levels".
-</li></ol>
+<li><strong>Read numbers in</strong>: "Always in the default language", "In the same language as the nearby text", or always in one of the checked languages, for example "Always in Kannada". With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.</li>
+<li><strong>Read numbers as</strong>: "Whole numbers" (as the synthesizer reads them), "Digit by digit (1 2 3 4)", "Groups of two digits (12 34)" or "Groups of three digits (123 456)". Useful for telephone, account and PIN numbers. Spelling is never changed.</li>
+<li><strong>Read symbols in</strong>: the language in which the names of symbols (comma, question mark ...) are spoken: "Always in the default language", "In the language of the text" (the language that is being read), or always in one of the checked languages, for example "Always in Kannada". (NVDA must have symbol names for that language; otherwise the English names are used.)</li>
+<li><strong>Use the punctuation level chosen for each language</strong>: see "Punctuation levels".</li>
+</ol>
 <p>Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.</p>
 <h2>Settings ring</h2>
 <p>Use NVDA+Control+Left or Right arrow to move between the settings, and NVDA+Control+Up or Down arrow to change the value. If your NVDA key is CapsLock, use CapsLock+Control+arrows.</p>
 <p>The ring works on the language chosen in "Language to set up" (in the AutoLang settings window or in the ring). It has:</p>
 <ol>
-<li>Language to set up
-</li>
-<li>Synthesizer
-</li>
-<li>Voice
-</li>
-<li>Variant
-</li>
-<li>Pitch
-</li>
-<li>Rate
-</li>
-<li>Volume
-</li>
-<li>Default language
-</li></ol>
+<li>Language to set up</li>
+<li>Synthesizer</li>
+<li>Voice</li>
+<li>Variant</li>
+<li>Pitch</li>
+<li>Rate</li>
+<li>Volume</li>
+<li>Default language</li>
+</ol>
 <p>The ring starts on Rate. When you change the language or the synthesizer in the ring, the next items change to match. A synthesizer without variants has no Variant item. Ring changes are saved when NVDA saves its settings (press NVDA+Control+C, or turn on "Save configuration on exit" in General settings).</p>
 <h2>Speed</h2>
 <p>A moment after NVDA starts, AutoLang loads the synthesizers you chose, one by one in the background. So there is no delay when a language is used for the first time. If a synthesizer cannot start, AutoLang keeps speaking with the synthesizer of the default language (or eSpeak NG) and tries again after one minute. It also tells you once, for example "AutoLang: IBMTTS could not start. Kannada is read with eSpeak NG."</p>
 <h2>Commands</h2>
 <p>AutoLang has these commands. They have no keys at first. To give them keys, open the NVDA menu, Preferences, <strong>Input gestures</strong>, and open the category <strong>AutoLang</strong>.</p>
 <ul>
-<li><strong>Open the AutoLang settings window.</strong>
-</li>
-<li><strong>Switch automatic language detection on or off.</strong> When it is off, everything is read in the default language. Useful for text with words of another script that you do not want to hear in another voice.
-</li>
-<li><strong>Change the default language to the next language that you have set up.</strong> For example, switch between Kannada and English.
-</li>
-<li><strong>Tell the AutoLang status</strong>: the default language and its synthesizer, whether automatic switching is on, how numbers are read, which punctuation level is used, and the other languages that are set up.
-</li>
-<li><strong>Tell the languages of the current line</strong>: the languages in which AutoLang reads the line at the review cursor, for example "This line is read in: Kannada, English".
-</li>
-<li><strong>Change how numbers are read</strong>: whole, digit by digit, groups of two, groups of three, in turn.
-</li>
-<li><strong>Check for updates.</strong>
-</li></ul>
+<li><strong>Open the AutoLang settings window.</strong></li>
+<li><strong>Switch automatic language detection on or off.</strong> When it is off, everything is read in the default language. Useful for text with words of another script that you do not want to hear in another voice.</li>
+<li><strong>Change the default language to the next language that you have set up.</strong> For example, switch between Kannada and English.</li>
+<li><strong>Tell the AutoLang status</strong>: the default language and its synthesizer, whether automatic switching is on, how numbers are read, which punctuation level is used, and the other languages that are set up.</li>
+<li><strong>Tell the languages of the current line</strong>: the languages in which AutoLang reads the line at the review cursor, for example "This line is read in: Kannada, English".</li>
+<li><strong>Change how numbers are read</strong>: whole, digit by digit, groups of two, groups of three, in turn.</li>
+<li><strong>Check for updates.</strong></li>
+</ul>
 <p>The commands that change AutoLang work only while AutoLang is your synthesizer. Otherwise they say so.</p>
 <h2>Updates</h2>
 <p>A little after NVDA starts, AutoLang checks once a day whether a new version is published on GitHub (<a href="https://github.com/Computer-access/AutoLang/releases">https://github.com/Computer-access/AutoLang/releases</a>). Nothing is said if there is no new version. If there is one, a window shows what is new, with these buttons:</p>
 <ul>
-<li><strong>Download and install</strong>: downloads the new version and starts NVDA's usual installation. NVDA then asks to restart.
-</li>
-<li><strong>Skip this version</strong>: this version is not offered again. A newer one will be.
-</li>
-<li><strong>Later</strong>: closes the window. You are asked again the next day.
-</li></ul>
+<li><strong>Download and install</strong>: downloads the new version and starts NVDA's usual installation. NVDA then asks to restart.</li>
+<li><strong>Skip this version</strong>: this version is not offered again. A newer one will be.</li>
+<li><strong>Later</strong>: closes the window. You are asked again the next day.</li>
+</ul>
 <p>To check at once, press <strong>Check for updates now</strong> in the AutoLang settings window, or use the command "Check for updates". To stop the daily check, clear <strong>Check for updates automatically when NVDA starts</strong>. The check needs the internet and is never done on the Windows sign-in screen.</p>
 <h2>If you used MultiLang before</h2>
 <p>The first time AutoLang starts, it copies your synthesizer choices from MultiLang. After that, please remove the MultiLang add-on. Voice, rate, pitch and volume must be set again. Settings profiles are not used any more.</p>
 <h2>If something goes wrong</h2>
 <ul>
-<li>Open the NVDA log (NVDA+F1) and find lines with the word "AutoLang". Send these lines to the person who maintains the add-on.
-</li>
-<li>To keep AutoLang after restarting NVDA, save your settings: press NVDA+Control+C, or turn on "Save configuration on exit" in General settings.
-</li></ul>
+<li>Open the NVDA log (NVDA+F1) and find lines with the word "AutoLang". Send these lines to the person who maintains the add-on.</li>
+<li>To keep AutoLang after restarting NVDA, save your settings: press NVDA+Control+C, or turn on "Save configuration on exit" in General settings.</li>
+</ul>
 </body>
 </html>

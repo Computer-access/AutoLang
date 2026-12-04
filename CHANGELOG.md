@@ -2,6 +2,23 @@
 
 All notable changes to AutoLang are listed here. Versions are written as `year.month.number`.
 
+## 2026.12.4
+
+### Added
+- **Languages** list with a check box for each language: AutoLang switches only to the checked languages. Indian languages come first.
+- **Set this as the default language** check box.
+- **Number and symbol processing** window: read numbers in the default language, in the language of the nearby text, or always in one language; read numbers whole, digit by digit, or in groups of two or three; read symbol names in a chosen language.
+- **Test voice** and **Reset to the synthesizer's own values** buttons in the voice window.
+- **Do not switch for a piece of fewer letters than**: a short word or letter of another script is read in the language around it.
+- Commands (keys can be given in Input gestures, category AutoLang): open settings, switch detection on or off, next default language, status, languages of the current line, change how numbers are read, check for updates.
+- **Update check**: once a day AutoLang looks for a new version on GitHub and offers to download and install it.
+- AutoLang tells you once when a synthesizer cannot start and which one is used instead.
+
+### Changed
+- Each language's punctuation level is used until you change NVDA's own level (NVDA+P); then NVDA's level is used for all languages.
+- "Additional language script configuration" is now **Language detection and scripts**.
+- The project moved to https://github.com/Computer-access/AutoLang.
+
 ## 2026.11.13
 
 ### Changed
