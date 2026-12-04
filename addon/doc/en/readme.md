@@ -28,7 +28,6 @@ The window has these controls, in this order:
 1. **Languages**: the list of all languages, with a check box for each one. The Indian languages come first, then all the others.
     * **Check** (Space) every language that AutoLang should switch to automatically, for example Kannada, Sanskrit, Hindi, Marathi and English. Text of a language that is not checked is read in the default language. At first all languages are checked: clear the ones you never read, so that a stray letter of another script never changes the voice.
     * The **selected** language (where you are in the list) is the one that the next controls set up.
-    * The Number and symbol processing window then lists only the checked languages, so you never have to search a long list.
     * The default language is marked "default language" and is always checked.
 2. **Set this as the default language** check box: checked when the language chosen above is the default language. Check it for another language to make that one the default; the earlier default stops being the default. The default language is the main language of NVDA, used for text of a language that is not switched to.
 3. **Synthesizer for this language**: the synthesizer that will read this language. Only the synthesizers that can speak the language are shown. This list appears at once. AutoLang finds out the languages of your synthesizers in the background after NVDA starts and remembers them for a week. A synthesizer that has not been checked yet is shown for every language. The synthesizer that is already chosen for the language is always shown.
@@ -66,7 +65,7 @@ Press the button "Language detection and scripts". This window has settings that
 
 ## Punctuation levels
 
-Each language can have its own punctuation level (in its Voice, rate, pitch window); "Same as NVDA setting" follows NVDA's level. The levels of the languages are used only until you change NVDA's own level - with NVDA+P or in NVDA's Speech settings. From that moment NVDA's level is used for every language, and AutoLang says so once. This way, NVDA+P is always heard at once. To use the levels of the languages again, check **Use the punctuation level chosen for each language** in the Number and symbol processing window (choosing a level for a language does this too).
+Each language can have its own punctuation level (in its Voice, rate, pitch window); "Same as NVDA setting" follows NVDA's level. The levels of the languages are used only until you change NVDA's own level - with NVDA+P or in NVDA's Speech settings. From that moment NVDA's level is used for every language, and AutoLang says so once. This way, NVDA+P is always heard at once. To use the levels of the languages again, check **Use the punctuation level set for each language** in the Number and symbol processing window (choosing a level for a language does this too).
 
 (Before version 2026.12.1, a level chosen for a language stayed in force whatever NVDA's level was, so NVDA+P seemed to do nothing.)
 
@@ -74,14 +73,14 @@ Document language tags (for example en-US in a web page) are understood by their
 
 ## Number and symbol processing window
 
-Press the button "Number and symbol processing" in the AutoLang settings window. Numbers and symbols are set up the same way, and the lists show only the languages checked in the Languages list (Indian languages first):
+Press the button "Number and symbol processing" in the AutoLang settings window. The language lists in this window show only the default language and the languages you have configured (chosen a synthesizer or voice for), Indian languages first.
 
-1. **Read numbers in**: "Always in the default language", "In the same language as the nearby text", or always in one of the checked languages, for example "Always in Kannada". With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.
-2. **Read numbers as**: "Whole numbers" (as the synthesizer reads them), "Digit by digit (1 2 3 4)", "Groups of two digits (12 34)" or "Groups of three digits (123 456)". Spelling is never changed.
-3. **Read long numbers digit by digit (account numbers, mobile numbers)**: when this is checked, a number that has many digits is read digit by digit, and shorter numbers are read as chosen in "Read numbers as". So "Rs 25000" stays twenty-five thousand, but the mobile number 9845012345 is read 9 8 4 5 0 1 2 3 4 5. Off at first.
-4. **A long number has at least this many digits**: 6 at first (4 to 20). Set 5 to read also 5-digit numbers digit by digit. It can be changed only while the check box above is checked. Digits that are already separated by a space, a comma or a dash (98450 12345, 1,50,000) are separate numbers.
-5. **Read symbols in**: the language in which the names of symbols (comma, question mark ...) are spoken: "Always in the default language", "In the language of the text" (the language that is being read), or always in one of the checked languages, for example "Always in Kannada". (NVDA must have symbol names for that language; otherwise the English names are used.)
-6. **Use the punctuation level chosen for each language**: see "Punctuation levels".
+1. **Language for numbers**: "Default language", "Language of the surrounding text", or one of your configured languages, for example "Kannada". With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.
+2. **Number reading style**: "Whole number (12345)" (as the synthesizer reads it), "Single digits (1 2 3 4 5)", "Groups of two digits (12 34 5)" or "Groups of three digits (123 45)". Spelling is never changed.
+3. **Read long numbers digit by digit (such as account and mobile numbers)**: when checked, a long number is read one digit at a time, and shorter numbers follow the number reading style. For example, "Rs 25000" is still read as twenty-five thousand, but the mobile number 9845012345 is read as 9 8 4 5 0 1 2 3 4 5. Off by default.
+4. **Minimum number of digits in a long number**: 6 by default (4 to 20). Set it to 5 to read 5-digit numbers digit by digit as well. Available only while the check box above is checked. Digits separated by a space, comma or hyphen (98450 12345, 1,50,000) count as separate numbers.
+5. **Language for symbol names**: the language in which symbol names (comma, question mark ...) are spoken: "Default language", "Language of the surrounding text" (the language being read), or one of your configured languages, for example "Kannada". (NVDA must have symbol names for that language; otherwise the English names are used.)
+6. **Use the punctuation level set for each language**: see "Punctuation levels".
 
 Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.
 

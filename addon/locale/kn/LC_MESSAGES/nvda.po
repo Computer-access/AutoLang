@@ -16,8 +16,12 @@ msgstr "ಡೀಫಾಲ್ಟ್ &ಭಾಷೆ"
 msgid "&Download and install"
 msgstr "&ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ"
 
-msgid "&Languages (check the languages to switch to automatically; the selected language is set up below)"
-msgstr "&ಭಾಷೆಗಳು (ತಾನಾಗಿ ಬದಲಿಸಬೇಕಾದ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಿ; ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯನ್ನು ಕೆಳಗೆ ಸೆಟ್ ಮಾಡಬಹುದು)"
+msgid ""
+"&Languages (check the languages to switch to automatically; the selected "
+"language is set up below)"
+msgstr ""
+"&ಭಾಷೆಗಳು (ತಾನಾಗಿ ಬದಲಿಸಬೇಕಾದ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಿ; ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯನ್ನು ಕೆಳಗೆ"
+" ಸೆಟ್ ಮಾಡಬಹುದು)"
 
 msgid "&Later"
 msgstr "&ನಂತರ"
@@ -40,12 +44,6 @@ msgstr "ಧ್ವನಿಯನ್ನು &ಪರೀಕ್ಷಿಸಿ"
 msgid "also set up: {languages}"
 msgstr "ಸೆಟ್ ಮಾಡಿರುವ ಇತರ ಭಾಷೆಗಳು: {languages}"
 
-msgid "Always in the default language"
-msgstr "ಯಾವಾಗಲೂ ಡೀಫಾಲ್ಟ್ ಭಾಷೆಯಲ್ಲಿ"
-
-msgid "Always in {language}"
-msgstr "ಯಾವಾಗಲೂ {language} ಭಾಷೆಯಲ್ಲಿ"
-
 msgid "Arabic script text (Arabic, Urdu etc.)"
 msgstr "ಅರೇಬಿಕ್ ಲಿಪಿ ಪಠ್ಯ (ಅರೇಬಿಕ್, ಉರ್ದು ಇತ್ಯಾದಿ)"
 
@@ -55,7 +53,8 @@ msgstr "AutoLang"
 msgid "AutoLang is not the current synthesizer."
 msgstr "AutoLang ಪ್ರಸ್ತುತ ಸಿಂಥಸೈಸರ್ ಅಲ್ಲ."
 
-msgid "AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
+msgid ""
+"AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
 msgstr "AutoLang ಪ್ರಸ್ತುತ ಸಿಂಥಸೈಸರ್ ಅಲ್ಲ. NVDA+Control+S ಒತ್ತಿ ಅದನ್ನು ಆರಿಸಿ."
 
 msgid "AutoLang settings"
@@ -74,10 +73,13 @@ msgid "AutoLang: NVDA's punctuation level is now used for every language."
 msgstr "AutoLang: ಈಗ ಎಲ್ಲಾ ಭಾಷೆಗಳಿಗೂ NVDA ಯ ವಿರಾಮಚಿಹ್ನೆ ಮಟ್ಟ ಬಳಕೆಯಾಗುತ್ತದೆ."
 
 msgid "AutoLang: {synth} could not start. {language} is read with {fallback}."
-msgstr "AutoLang: {synth} ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. {language} ಭಾಷೆಯನ್ನು {fallback} ಮೂಲಕ ಓದಲಾಗುತ್ತಿದೆ."
+msgstr ""
+"AutoLang: {synth} ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. {language} ಭಾಷೆಯನ್ನು {fallback} ಮೂಲಕ "
+"ಓದಲಾಗುತ್ತಿದೆ."
 
 msgid "Automatic language switching off. Everything is read in {language}."
-msgstr "ಸ್ವಯಂಚಾಲಿತ ಭಾಷಾ ಬದಲಾವಣೆ ಆಫ್. ಎಲ್ಲವನ್ನೂ {language} ಭಾಷೆಯಲ್ಲಿ ಓದಲಾಗುತ್ತದೆ."
+msgstr ""
+"ಸ್ವಯಂಚಾಲಿತ ಭಾಷಾ ಬದಲಾವಣೆ ಆಫ್. ಎಲ್ಲವನ್ನೂ {language} ಭಾಷೆಯಲ್ಲಿ ಓದಲಾಗುತ್ತದೆ."
 
 msgid "Automatic language switching on"
 msgstr "ಸ್ವಯಂಚಾಲಿತ ಭಾಷಾ ಬದಲಾವಣೆ ಆನ್"
@@ -87,9 +89,6 @@ msgstr "ಸ್ವಯಂಚಾಲಿತ ಬದಲಾವಣೆ {state}"
 
 msgid "Blank line"
 msgstr "ಖಾಲಿ ಸಾಲು"
-
-msgid "Changes how numbers are read: whole, digit by digit, in groups of two or of three digits"
-msgstr "ಸಂಖ್ಯೆಗಳನ್ನು ಓದುವ ರೀತಿ ಬದಲಿಸುತ್ತದೆ: ಪೂರ್ಣ ಸಂಖ್ಯೆ, ಅಂಕೆ ಅಂಕೆಯಾಗಿ, ಎರಡೆರಡು ಅಥವಾ ಮೂರುಮೂರು ಅಂಕೆಗಳ ಗುಂಪಾಗಿ"
 
 msgid "Changes the default language to the next language that you have set up"
 msgstr "ಡೀಫಾಲ್ಟ್ ಭಾಷೆಯನ್ನು ನೀವು ಸೆಟ್ ಮಾಡಿರುವ ಮುಂದಿನ ಭಾಷೆಗೆ ಬದಲಿಸುತ್ತದೆ"
@@ -106,8 +105,12 @@ msgstr "AutoLang ನ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆಯ
 msgid "Chinese, Japanese and Korean text"
 msgstr "ಚೈನೀಸ್, ಜಪಾನೀಸ್ ಮತ್ತು ಕೊರಿಯನ್ ಪಠ್ಯ"
 
-msgid "Choose the synthesizer, voice and other settings that AutoLang uses for each language"
-msgstr "ಪ್ರತಿ ಭಾಷೆಗೆ AutoLang ಬಳಸುವ ಸಿಂಥಸೈಸರ್, ಧ್ವನಿ ಮತ್ತು ಇತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಆರಿಸಿ"
+msgid ""
+"Choose the synthesizer, voice and other settings that AutoLang uses for each"
+" language"
+msgstr ""
+"ಪ್ರತಿ ಭಾಷೆಗೆ AutoLang ಬಳಸುವ ಸಿಂಥಸೈಸರ್, ಧ್ವನಿ ಮತ್ತು ಇತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು "
+"ಆರಿಸಿ"
 
 msgid "Cyrillic script text (Russian etc.)"
 msgstr "ಸಿರಿಲಿಕ್ ಲಿಪಿ ಪಠ್ಯ (ರಷ್ಯನ್ ಇತ್ಯಾದಿ)"
@@ -121,9 +124,6 @@ msgstr "ಡೀಫಾಲ್ಟ್ ಭಾಷೆ: {language}"
 msgid "Devanagari script text (Hindi, Marathi etc.)"
 msgstr "ದೇವನಾಗರಿ ಲಿಪಿ ಪಠ್ಯ (ಹಿಂದಿ, ಮರಾಠಿ ಇತ್ಯಾದಿ)"
 
-msgid "Digit by digit (1 2 3 4)"
-msgstr "ಅಂಕೆ ಅಂಕೆಯಾಗಿ (1 2 3 4)"
-
 msgid "Do not switch for a piece of fewer letters than (0 = always switch)"
 msgstr "ಇದಕ್ಕಿಂತ ಕಡಿಮೆ ಅಕ್ಷರಗಳ ತುಣುಕಿಗೆ ಭಾಷೆ ಬದಲಿಸಬೇಡ (0 = ಯಾವಾಗಲೂ ಬದಲಿಸು)"
 
@@ -132,18 +132,6 @@ msgstr "AutoLang {version} ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದ�
 
 msgid "Find the language automatically from the script"
 msgstr "ಲಿಪಿಯಿಂದ ಭಾಷೆಯನ್ನು ತಾನಾಗಿ ಗುರುತಿಸಿ"
-
-msgid "Groups of three digits (123 456)"
-msgstr "ಮೂರುಮೂರು ಅಂಕೆಗಳ ಗುಂಪು (123 456)"
-
-msgid "Groups of two digits (12 34)"
-msgstr "ಎರಡೆರಡು ಅಂಕೆಗಳ ಗುಂಪು (12 34)"
-
-msgid "In the language of the text"
-msgstr "ಪಠ್ಯದ ಭಾಷೆಯಲ್ಲಿ"
-
-msgid "In the same language as the nearby text"
-msgstr "ಹತ್ತಿರದ ಪಠ್ಯದ ಭಾಷೆಯಲ್ಲಿ"
 
 msgid "Language d&etection and scripts..."
 msgstr "ಭಾಷಾ &ಪತ್ತೆ ಮತ್ತು ಲಿಪಿಗಳು..."
@@ -157,8 +145,14 @@ msgstr "ಸೆಟ್ ಮಾಡಬೇಕಾದ ಭಾಷೆ"
 msgid "Latin script text (English etc.)"
 msgstr "ಲ್ಯಾಟಿನ್ ಲಿಪಿ ಪಠ್ಯ (ಇಂಗ್ಲಿಷ್ ಇತ್ಯಾದಿ)"
 
-msgid "No connection to the update server. Please check your internet connection.\n\n{error}"
-msgstr "ಅಪ್‌ಡೇಟ್ ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.\n\n{error}"
+msgid ""
+"No connection to the update server. Please check your internet connection.\n"
+"\n"
+"{error}"
+msgstr ""
+"ಅಪ್‌ಡೇಟ್ ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.\n"
+"\n"
+"{error}"
 
 msgid "No description of the changes was published."
 msgstr "ಬದಲಾವಣೆಗಳ ವಿವರಣೆ ಪ್ರಕಟವಾಗಿಲ್ಲ."
@@ -172,9 +166,6 @@ msgstr "ಸಂಖ್ಯೆ ಮತ್ತು ಚಿಹ್ನೆ ಸಂಸ್ಕರ
 msgid "Numbers: {how}"
 msgstr "ಸಂಖ್ಯೆಗಳು: {how}"
 
-msgid "numbers: {how}, {where}"
-msgstr "ಸಂಖ್ಯೆಗಳು: {how}, {where}"
-
 msgid "NVDA's punctuation level for every language"
 msgstr "ಎಲ್ಲಾ ಭಾಷೆಗಳಿಗೂ NVDA ಯ ವಿರಾಮಚಿಹ್ನೆ ಮಟ್ಟ"
 
@@ -184,8 +175,11 @@ msgstr "ಆಫ್"
 msgid "on"
 msgstr "ಆನ್"
 
-msgid "Only one language is set up. Set up more languages in the AutoLang settings."
-msgstr "ಒಂದೇ ಭಾಷೆ ಸೆಟ್ ಆಗಿದೆ. AutoLang ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಇನ್ನಷ್ಟು ಭಾಷೆಗಳನ್ನು ಸೆಟ್ ಮಾಡಿ."
+msgid ""
+"Only one language is set up. Set up more languages in the AutoLang settings."
+msgstr ""
+"ಒಂದೇ ಭಾಷೆ ಸೆಟ್ ಆಗಿದೆ. AutoLang ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಇನ್ನಷ್ಟು ಭಾಷೆಗಳನ್ನು ಸೆಟ್ "
+"ಮಾಡಿ."
 
 msgid "Opens the AutoLang settings window"
 msgstr "AutoLang ಸೆಟ್ಟಿಂಗ್‌ಗಳ ವಿಂಡೋ ತೆರೆಯುತ್ತದೆ"
@@ -195,15 +189,6 @@ msgstr "ಪ್ರತಿ ಭಾಷೆಯ ತನ್ನದೇ ವಿರಾಮಚಿ
 
 msgid "Punctuation level of this language"
 msgstr "ಈ ಭಾಷೆಯ ವಿರಾಮಚಿಹ್ನೆ ಮಟ್ಟ"
-
-msgid "Read numbers as"
-msgstr "ಸಂಖ್ಯೆಗಳನ್ನು ಓದುವ ರೀತಿ"
-
-msgid "Read numbers in"
-msgstr "ಅಂಕೆಗಳನ್ನು ಓದುವ ಭಾಷೆ"
-
-msgid "Read symbols in"
-msgstr "ಚಿಹ್ನೆಗಳನ್ನು ಓದುವ ಭಾಷೆ"
 
 msgid "Same as NVDA setting"
 msgstr "NVDA ಸೆಟ್ಟಿಂಗ್‌ನಂತೆಯೇ"
@@ -220,20 +205,40 @@ msgstr "ಸಿಂಥಸೈಸರ್"
 msgid "Synthesizer for this language"
 msgstr "ಈ ಭಾಷೆಗೆ ಸಿಂಥಸೈಸರ್"
 
-msgid "Tells the default language, whether automatic language switching is on, and the languages that are set up"
-msgstr "ಡೀಫಾಲ್ಟ್ ಭಾಷೆ, ಸ್ವಯಂಚಾಲಿತ ಭಾಷಾ ಬದಲಾವಣೆ ಆನ್ ಇದೆಯೇ, ಮತ್ತು ಸೆಟ್ ಮಾಡಿರುವ ಭಾಷೆಗಳನ್ನು ತಿಳಿಸುತ್ತದೆ"
+msgid ""
+"Tells the default language, whether automatic language switching is on, and "
+"the languages that are set up"
+msgstr ""
+"ಡೀಫಾಲ್ಟ್ ಭಾಷೆ, ಸ್ವಯಂಚಾಲಿತ ಭಾಷಾ ಬದಲಾವಣೆ ಆನ್ ಇದೆಯೇ, ಮತ್ತು ಸೆಟ್ ಮಾಡಿರುವ "
+"ಭಾಷೆಗಳನ್ನು ತಿಳಿಸುತ್ತದೆ"
 
-msgid "Tells the languages of the current line (at the review cursor) as AutoLang reads them"
-msgstr "ಈಗಿನ ಸಾಲನ್ನು (ರಿವ್ಯೂ ಕರ್ಸರ್ ಇರುವಲ್ಲಿ) AutoLang ಯಾವ ಭಾಷೆಗಳಲ್ಲಿ ಓದುತ್ತದೆ ಎಂದು ತಿಳಿಸುತ್ತದೆ"
+msgid ""
+"Tells the languages of the current line (at the review cursor) as AutoLang "
+"reads them"
+msgstr ""
+"ಈಗಿನ ಸಾಲನ್ನು (ರಿವ್ಯೂ ಕರ್ಸರ್ ಇರುವಲ್ಲಿ) AutoLang ಯಾವ ಭಾಷೆಗಳಲ್ಲಿ ಓದುತ್ತದೆ ಎಂದು "
+"ತಿಳಿಸುತ್ತದೆ"
 
 msgid "The default language is always used."
 msgstr "ಡೀಫಾಲ್ಟ್ ಭಾಷೆ ಯಾವಾಗಲೂ ಬಳಕೆಯಾಗುತ್ತದೆ."
 
-msgid "The new version could not be downloaded.\n\n{error}"
-msgstr "ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.\n\n{error}"
+msgid ""
+"The new version could not be downloaded.\n"
+"\n"
+"{error}"
+msgstr ""
+"ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.\n"
+"\n"
+"{error}"
 
-msgid "The new version was downloaded to:\n{path}\nPlease open this file to install it."
-msgstr "ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಇಲ್ಲಿಗೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ:\n{path}\nಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಈ ಫೈಲ್ ತೆರೆಯಿರಿ."
+msgid ""
+"The new version was downloaded to:\n"
+"{path}\n"
+"Please open this file to install it."
+msgstr ""
+"ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಇಲ್ಲಿಗೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ:\n"
+"{path}\n"
+"ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಈ ಫೈಲ್ ತೆರೆಯಿರಿ."
 
 msgid "The synthesizer's own values are shown. Press OK to keep them."
 msgstr "ಸಿಂಥಸೈಸರ್‌ನ ಮೂಲ ಮೌಲ್ಯಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ. ಅವುಗಳನ್ನು ಉಳಿಸಲು OK ಒತ್ತಿ."
@@ -244,26 +249,26 @@ msgstr "ಅಪ್‌ಡೇಟ್ ಸರ್ವರ್ ದೋಷ {code} ನೀಡ�
 msgid "The update server sent an answer that could not be read."
 msgstr "ಅಪ್‌ಡೇಟ್ ಸರ್ವರ್ ಕಳುಹಿಸಿದ ಉತ್ತರವನ್ನು ಓದಲಾಗಲಿಲ್ಲ."
 
-msgid "The {synth} synthesizer could not be started. Please check that it is installed."
-msgstr "{synth} ಸಿಂಥಸೈಸರ್ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. ಅದು ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ."
+msgid ""
+"The {synth} synthesizer could not be started. Please check that it is "
+"installed."
+msgstr ""
+"{synth} ಸಿಂಥಸೈಸರ್ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. ಅದು ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ."
 
-msgid "This is the default language. To change it, choose another language and check this box."
-msgstr "ಇದು ಡೀಫಾಲ್ಟ್ ಭಾಷೆ. ಬದಲಿಸಲು ಬೇರೆ ಭಾಷೆಯನ್ನು ಆರಿಸಿ ಈ ಚೆಕ್‌ಬಾಕ್ಸ್ ಗುರುತಿಸಿ."
+msgid ""
+"This is the default language. To change it, choose another language and "
+"check this box."
+msgstr ""
+"ಇದು ಡೀಫಾಲ್ಟ್ ಭಾಷೆ. ಬದಲಿಸಲು ಬೇರೆ ಭಾಷೆಯನ್ನು ಆರಿಸಿ ಈ ಚೆಕ್‌ಬಾಕ್ಸ್ ಗುರುತಿಸಿ."
 
 msgid "This line is read in: {languages}"
 msgstr "ಈ ಸಾಲನ್ನು ಓದುವ ಭಾಷೆಗಳು: {languages}"
-
-msgid "Use the &punctuation level chosen for each language (changing NVDA's level with NVDA+P turns this off)"
-msgstr "ಪ್ರತಿ ಭಾಷೆಗೆ ಆರಿಸಿದ &ವಿರಾಮಚಿಹ್ನೆ ಮಟ್ಟ ಬಳಸು (NVDA+P ಯಿಂದ NVDA ಯ ಮಟ್ಟ ಬದಲಿಸಿದರೆ ಇದು ಆಫ್ ಆಗುತ್ತದೆ)"
 
 msgid "Voice, rate, pitch and other settings..."
 msgstr "ಧ್ವನಿ, ರೇಟ್, ಪಿಚ್ ಮತ್ತು ಇತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳು..."
 
 msgid "What is new:"
 msgstr "ಹೊಸದೇನು:"
-
-msgid "Whole numbers"
-msgstr "ಪೂರ್ಣ ಸಂಖ್ಯೆಗಳು"
 
 msgid "You have the latest version of AutoLang ({version})."
 msgstr "ನಿಮ್ಮಲ್ಲಿ AutoLang ನ ಇತ್ತೀಚಿನ ಆವೃತ್ತಿ ({version}) ಇದೆ."
@@ -280,20 +285,70 @@ msgstr "{language}, ಡೀಫಾಲ್ಟ್ ಭಾಷೆ"
 msgid "{language}: {setting}"
 msgstr "{language}: {setting}"
 
-msgid "Read &long numbers digit by digit (account numbers, mobile numbers)"
-msgstr "&ಉದ್ದದ ಸಂಖ್ಯೆಗಳನ್ನು ಅಂಕೆ ಅಂಕೆಯಾಗಿ ಓದು (ಅಕೌಂಟ್ ನಂಬರ್, ಮೊಬೈಲ್ ನಂಬರ್)"
+msgid "Language for numbers"
+msgstr "ಸಂಖ್ಯೆಗಳನ್ನು ಓದುವ ಭಾಷೆ"
 
-msgid "A long number has at least this many digits"
-msgstr "ಉದ್ದದ ಸಂಖ್ಯೆಯಲ್ಲಿ ಕನಿಷ್ಠ ಇಷ್ಟು ಅಂಕೆಗಳಿರುತ್ತವೆ"
+msgid "Number reading style"
+msgstr "ಸಂಖ್ಯೆಗಳನ್ನು ಓದುವ ವಿಧಾನ"
 
-msgid "numbers of {digits} digits or more digit by digit"
-msgstr "{digits} ಅಥವಾ ಹೆಚ್ಚು ಅಂಕೆಗಳ ಸಂಖ್ಯೆಗಳು ಅಂಕೆ ಅಂಕೆಯಾಗಿ"
+msgid "Language for symbol names"
+msgstr "ಚಿಹ್ನೆಗಳ ಹೆಸರನ್ನು ಓದುವ ಭಾಷೆ"
 
-msgid "Numbers of {digits} digits or more digit by digit"
-msgstr "{digits} ಅಥವಾ ಹೆಚ್ಚು ಅಂಕೆಗಳ ಸಂಖ್ಯೆಗಳು ಅಂಕೆ ಅಂಕೆಯಾಗಿ"
+msgid "Whole number (12345)"
+msgstr "ಪೂರ್ಣ ಸಂಖ್ಯೆಯಾಗಿ (12345)"
 
-msgid "Long numbers read whole"
-msgstr "ಉದ್ದದ ಸಂಖ್ಯೆಗಳು ಪೂರ್ಣವಾಗಿ"
+msgid "Single digits (1 2 3 4 5)"
+msgstr "ಒಂದೊಂದೇ ಅಂಕೆಯಾಗಿ (1 2 3 4 5)"
 
-msgid "Switches reading long numbers (account, mobile numbers) digit by digit on or off"
-msgstr "ಉದ್ದದ ಸಂಖ್ಯೆಗಳನ್ನು (ಅಕೌಂಟ್, ಮೊಬೈಲ್ ನಂಬರ್) ಅಂಕೆ ಅಂಕೆಯಾಗಿ ಓದುವುದನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"
+msgid "Groups of two digits (12 34 5)"
+msgstr "ಎರಡೆರಡು ಅಂಕೆಗಳ ಗುಂಪಾಗಿ (12 34 5)"
+
+msgid "Groups of three digits (123 45)"
+msgstr "ಮೂರುಮೂರು ಅಂಕೆಗಳ ಗುಂಪಾಗಿ (123 45)"
+
+msgid "Default language"
+msgstr "ಡೀಫಾಲ್ಟ್ ಭಾಷೆ"
+
+msgid "Language of the surrounding text"
+msgstr "ಸುತ್ತಲಿನ ಪಠ್ಯದ ಭಾಷೆ"
+
+msgid ""
+"Use the &punctuation level set for each language (pressing NVDA+P turns this"
+" off)"
+msgstr ""
+"ಪ್ರತಿ ಭಾಷೆಗೆ ಹೊಂದಿಸಿದ &ವಿರಾಮಚಿಹ್ನೆ ಮಟ್ಟವನ್ನು ಬಳಸು (NVDA+P ಒತ್ತಿದರೆ ಇದು ಆಫ್ "
+"ಆಗುತ್ತದೆ)"
+
+msgid "numbers: {how}; language: {where}"
+msgstr "ಸಂಖ್ಯೆಗಳು: {how}; ಭಾಷೆ: {where}"
+
+msgid ""
+"Changes the number reading style: whole number, single digits, groups of two"
+" or three digits"
+msgstr ""
+"ಸಂಖ್ಯೆಗಳನ್ನು ಓದುವ ವಿಧಾನವನ್ನು ಬದಲಿಸುತ್ತದೆ: ಪೂರ್ಣ ಸಂಖ್ಯೆ, ಒಂದೊಂದೇ ಅಂಕೆ, "
+"ಎರಡೆರಡು ಅಥವಾ ಮೂರುಮೂರು ಅಂಕೆಗಳ ಗುಂಪು"
+
+msgid "Read &long numbers digit by digit (such as account and mobile numbers)"
+msgstr ""
+"&ದೀರ್ಘ ಸಂಖ್ಯೆಗಳನ್ನು ಒಂದೊಂದೇ ಅಂಕೆಯಾಗಿ ಓದು (ಉದಾ: ಖಾತೆ ಸಂಖ್ಯೆ, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ)"
+
+msgid "Minimum number of digits in a long number"
+msgstr "ದೀರ್ಘ ಸಂಖ್ಯೆಯ ಕನಿಷ್ಠ ಅಂಕೆಗಳು"
+
+msgid "long numbers ({digits} or more digits) read digit by digit"
+msgstr "ದೀರ್ಘ ಸಂಖ್ಯೆಗಳು ({digits} ಅಥವಾ ಹೆಚ್ಚು ಅಂಕೆಗಳು) ಒಂದೊಂದೇ ಅಂಕೆಯಾಗಿ"
+
+msgid "Long numbers read digit by digit ({digits} or more digits)"
+msgstr ""
+"ದೀರ್ಘ ಸಂಖ್ಯೆಗಳನ್ನು ಒಂದೊಂದೇ ಅಂಕೆಯಾಗಿ ಓದುತ್ತದೆ ({digits} ಅಥವಾ ಹೆಚ್ಚು ಅಂಕೆಗಳು)"
+
+msgid "Long numbers read as whole numbers"
+msgstr "ದೀರ್ಘ ಸಂಖ್ಯೆಗಳನ್ನು ಪೂರ್ಣ ಸಂಖ್ಯೆಯಾಗಿ ಓದುತ್ತದೆ"
+
+msgid ""
+"Turns digit-by-digit reading of long numbers (such as account and mobile "
+"numbers) on or off"
+msgstr ""
+"ದೀರ್ಘ ಸಂಖ್ಯೆಗಳನ್ನು (ಉದಾ: ಖಾತೆ, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ) ಒಂದೊಂದೇ ಅಂಕೆಯಾಗಿ ಓದುವುದನ್ನು "
+"ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"

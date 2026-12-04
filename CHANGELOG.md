@@ -5,8 +5,12 @@ All notable changes to AutoLang are listed here. Versions are written as `year.m
 ## 2026.12.5
 
 ### Added
-- **Read long numbers digit by digit (account numbers, mobile numbers)**, in the Number and symbol processing window, with **A long number has at least this many digits** (6 at first; for example 5 or 6). Shorter numbers are read as chosen in "Read numbers as", so amounts and years stay whole.
-- A command to switch it on or off (give it a key in Input gestures, category AutoLang). The AutoLang status tells it too.
+- **Read long numbers digit by digit (such as account and mobile numbers)**, in the Number and symbol processing window, with **Minimum number of digits in a long number** (6 by default; for example 5 or 6). Shorter numbers follow the number reading style, so amounts and years stay whole.
+- A command to turn it on or off (assign a key in Input gestures, category AutoLang). The AutoLang status reports it too.
+
+### Changed
+- The Number and symbol processing window lists only the default language and the languages you have configured, instead of every language.
+- Clearer names in that window: "Language for numbers", "Number reading style", "Language for symbol names"; the choices are "Default language", "Language of the surrounding text" or a language name.
 
 ## 2026.12.4
 

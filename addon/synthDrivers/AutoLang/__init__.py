@@ -1291,12 +1291,18 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._appliedState.pop(synthName, None)
 
 	def getNumberChoices(self):
-		"""default language, the text around, then every language by name ("Always in Kannada")"""
+		"""default language, the surrounding text, then the configured languages by name"""
 		out = [(id, info.displayName) for id, info in self.availableNumbermodes.items()]
-		for lang in self.getVisibleLanguages():
-			# Translators: A choice of "Read numbers in". {language} is the name of a language
-			out.append((lang, _("Always in {language}").format(language=_languageName(lang))))
+		for lang in self.getConfiguredLanguages(self.numberMode):
+			out.append((lang, _languageName(lang)))
 		return out
+
+	def getConfiguredLanguages(self, chosen=None):
+		"""The languages offered in the Number and symbol processing window: the default language and the languages
+		that are set up (a synthesizer or voice chosen), Indian languages first - not the hundred languages of the
+		synthesizers. A language already chosen there (chosen) stays in the list, so that a saved choice is kept"""
+		return [lang for lang in self.orderedLanguages()
+		        if lang == self._voice or lang == chosen or self.isLanguageSetUp(lang)]
 
 	def _loadLanguageList(self, text):
 		try:
@@ -1318,28 +1324,23 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		indian = sorted((lang for lang in self.availableVoices if lang in INDIAN_LANGUAGES), key=key)
 		return indian + sorted((lang for lang in self.availableVoices if lang not in INDIAN_LANGUAGES), key=key)
 
-	def getVisibleLanguages(self):
-		"""The languages the lists show: the default language and the languages checked in the language list of the
-		settings window; all languages when none are chosen, so that nobody has to search a list of a hundred
-		languages for the few they use. Indian languages first"""
-		langs = self.orderedLanguages()
-		if not self.switchLanguages:
-			return langs
-		return [lang for lang in langs if lang == self._voice or lang in self.switchLanguages]
-
 	def getNumberSymbolFields(self):
 		"""The window "Number and symbol processing": numbers and symbols are set up the same way"""
 		return [
-			dict(id="numberMode", kind="choice", label=_("Read numbers in"), options=self.getNumberChoices(), value=self.numberMode),
-			dict(id="numberGrouping", kind="choice", label=_("Read numbers as"), options=self.getGroupingChoices(), value=self.numberGrouping),
+			# Translators: A list in the Number and symbol processing window
+			dict(id="numberMode", kind="choice", label=_("Language for numbers"), options=self.getNumberChoices(), value=self.numberMode),
+			# Translators: A list in the Number and symbol processing window
+			dict(id="numberGrouping", kind="choice", label=_("Number reading style"), options=self.getGroupingChoices(), value=self.numberGrouping),
 			# Translators: A check box in the Number and symbol processing window
-			dict(id="longNumbers", kind="check", label=_("Read &long numbers digit by digit (account numbers, mobile numbers)"),
+			dict(id="longNumbers", kind="check", label=_("Read &long numbers digit by digit (such as account and mobile numbers)"),
 			     value=bool(self.longNumbers)),
 			# Translators: The number after the check box "Read long numbers digit by digit"
-			dict(id="longNumberDigits", kind="number", label=_("A long number has at least this many digits"),
+			dict(id="longNumberDigits", kind="number", label=_("Minimum number of digits in a long number"),
 			     min=LONG_NUMBER_MIN, max=LONG_NUMBER_MAX, value=int(self.longNumberDigits)),
-			dict(id="symbolMode", kind="choice", label=_("Read symbols in"), options=self.getSymbolChoices(), value=self.symbolMode),
-			dict(id="languageLevels", kind="check", label=_("Use the &punctuation level chosen for each language (changing NVDA's level with NVDA+P turns this off)"),
+			# Translators: A list in the Number and symbol processing window
+			dict(id="symbolMode", kind="choice", label=_("Language for symbol names"), options=self.getSymbolChoices(), value=self.symbolMode),
+			# Translators: A check box in the Number and symbol processing window
+			dict(id="languageLevels", kind="check", label=_("Use the &punctuation level set for each language (pressing NVDA+P turns this off)"),
 			     value=self.languageLevelsActive()),
 		]
 
@@ -1358,11 +1359,11 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
 	def getGroupingChoices(self):
 		return [
-			# Translators: Choices of "Read numbers as"
-			(GROUPING_WHOLE, _("Whole numbers")),
-			("1", _("Digit by digit (1 2 3 4)")),
-			("2", _("Groups of two digits (12 34)")),
-			("3", _("Groups of three digits (123 456)")),
+			# Translators: Choices of "Number reading style"
+			(GROUPING_WHOLE, _("Whole number (12345)")),
+			("1", _("Single digits (1 2 3 4 5)")),
+			("2", _("Groups of two digits (12 34 5)")),
+			("3", _("Groups of three digits (123 45)")),
 		]
 
 	def setNumberGrouping(self, value):
@@ -1370,10 +1371,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			self.numberGrouping = value
 
 	def getSymbolChoices(self):
-		"""like the numbers: default language, the language of the text, then every checked language by name"""
+		"""like the numbers: default language, the surrounding text, then the configured languages by name"""
 		out = [(id, info.displayName) for id, info in self.availableSymbolmodes.items() if id != SYMBOLS_CHOSEN]
-		for lang in self.getVisibleLanguages():
-			out.append((lang, _("Always in {language}").format(language=_languageName(lang))))
+		for lang in self.getConfiguredLanguages(self.symbolMode):
+			out.append((lang, _languageName(lang)))
 		return out
 
 	def applyMainValues(self, defaultLanguage, numberMode, symbolMode, numberGrouping=None, languageLevels=None):
@@ -1904,8 +1905,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	# Numbers
 	def _get_availableNumbermodes(self):
 		return OrderedDict([
-			(NUMBERS_DEFAULT, StringParameterInfo(NUMBERS_DEFAULT, _("Always in the default language"))),
-			(NUMBERS_AUTO, StringParameterInfo(NUMBERS_AUTO, _("In the same language as the nearby text"))),
+			# Translators: A choice of "Language for numbers" and of "Language for symbol names"
+			(NUMBERS_DEFAULT, StringParameterInfo(NUMBERS_DEFAULT, _("Default language"))),
+			# Translators: A choice of "Language for numbers" and of "Language for symbol names"
+			(NUMBERS_AUTO, StringParameterInfo(NUMBERS_AUTO, _("Language of the surrounding text"))),
 		])
 
 	def _get_numberMode(self):
@@ -1918,10 +1921,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	# Symbols
 	def _get_availableSymbolmodes(self):
 		return OrderedDict([
-			(SYMBOLS_DEFAULT, StringParameterInfo(SYMBOLS_DEFAULT, _("Always in the default language"))),
-			(SYMBOLS_TEXT, StringParameterInfo(SYMBOLS_TEXT, _("In the language of the text"))),
+			(SYMBOLS_DEFAULT, StringParameterInfo(SYMBOLS_DEFAULT, _("Default language"))),
+			(SYMBOLS_TEXT, StringParameterInfo(SYMBOLS_TEXT, _("Language of the surrounding text"))),
 			# older choice: still understood, no longer offered (a chosen language replaces it)
-			(SYMBOLS_CHOSEN, StringParameterInfo(SYMBOLS_CHOSEN, _("In the language of the text"))),
+			(SYMBOLS_CHOSEN, StringParameterInfo(SYMBOLS_CHOSEN, _("Language of the surrounding text"))),
 		])
 
 	def _get_symbolMode(self):

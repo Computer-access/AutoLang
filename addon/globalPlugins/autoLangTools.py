@@ -159,11 +159,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		]
 		grouping = dict(driver.getGroupingChoices()).get(driver.numberGrouping, "")
 		numberIn = dict(driver.getNumberChoices()).get(driver.numberMode, "")
-		# Translators: Part of the AutoLang status. {how}: whole / digit by digit...; {where}: the language of numbers
-		parts.append(_("numbers: {how}, {where}").format(how=grouping, where=numberIn))
+		# Translators: Part of the AutoLang status. {how}: the number reading style; {where}: the language for numbers
+		parts.append(_("numbers: {how}; language: {where}").format(how=grouping, where=numberIn))
 		if getattr(driver, "longNumbers", False):
 			# Translators: Part of the AutoLang status. {digits} is a number such as 6
-			parts.append(_("numbers of {digits} digits or more digit by digit").format(digits=driver.longNumberDigits))
+			parts.append(_("long numbers ({digits} or more digits) read digit by digit").format(digits=driver.longNumberDigits))
 		if driver.languageLevelsActive():
 			# Translators: Part of the AutoLang status
 			parts.append(_("punctuation level of each language"))
@@ -197,7 +197,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@script(
 		# Translators: Description of a command in the Input gestures window
-		description=_("Changes how numbers are read: whole, digit by digit, in groups of two or of three digits"),
+		description=_("Changes the number reading style: whole number, single digits, groups of two or three digits"),
 		category=CATEGORY,
 	)
 	def script_nextNumberGrouping(self, gesture):
@@ -213,12 +213,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			driver.saveSettings()
 		except Exception:
 			log.debugWarning("AutoLang: unable to save the number setting", exc_info=True)
-		# Translators: Spoken after the way of reading numbers was changed. {how} is e.g. "Digit by digit (1 2 3 4)"
+		# Translators: Spoken after the number reading style was changed. {how} is e.g. "Single digits (1 2 3 4 5)"
 		ui.message(_("Numbers: {how}").format(how=name))
 
 	@script(
 		# Translators: Description of a command in the Input gestures window
-		description=_("Switches reading long numbers (account, mobile numbers) digit by digit on or off"),
+		description=_("Turns digit-by-digit reading of long numbers (such as account and mobile numbers) on or off"),
 		category=CATEGORY,
 	)
 	def script_toggleLongNumbers(self, gesture):
@@ -232,10 +232,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			log.debugWarning("AutoLang: unable to save the number setting", exc_info=True)
 		if driver.longNumbers:
 			# Translators: Spoken by the command. {digits} is a number such as 6
-			ui.message(_("Numbers of {digits} digits or more digit by digit").format(digits=driver.longNumberDigits))
+			ui.message(_("Long numbers read digit by digit ({digits} or more digits)").format(digits=driver.longNumberDigits))
 		else:
 			# Translators: Spoken by the command
-			ui.message(_("Long numbers read whole"))
+			ui.message(_("Long numbers read as whole numbers"))
 
 	@script(
 		# Translators: Description of a command in the Input gestures window
