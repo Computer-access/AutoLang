@@ -6,6 +6,7 @@
 """AutoLang: a virtual synthesizer that reads every part of a text with the synthesizer, voice and settings chosen for its language."""
 
 import json
+import re
 import queue
 import threading
 import time
@@ -56,9 +57,19 @@ PRELOAD_INTERVAL = 400  # milliseconds
 PRELOAD_START_DELAY = 1500  # milliseconds
 NUMBERS_AUTO = "auto"
 NUMBERS_DEFAULT = "default"
+# Any other value of numberMode is a language code: numbers are always read in that language
+# How numbers are read: whole numbers (as the synthesizer reads them), or in groups of 1, 2 or 3 digits
+GROUPING_WHOLE = "whole"
+GROUPINGS = ("whole", "1", "2", "3")
+_DIGIT_RUN = re.compile(r"\d{2,}")
+# symbolBase: the level of NVDA when the levels of the languages were last confirmed. FOLLOW_NVDA = the user changed
+# NVDA's level (NVDA+P) since then: NVDA's level is used for every language until the levels are confirmed again
+FOLLOW_NVDA = -2
 # The language of the names of symbols (such as "comma")
 SYMBOLS_DEFAULT = "default"
 SYMBOLS_TEXT = "text"
+# the names of symbols in the language of the text only for the chosen languages (symbolLanguages), else default
+SYMBOLS_CHOSEN = "chosen"
 # What AutoLang learned about the languages of a synthesizer is trusted for this long
 SYNTH_LANGUAGES_MAX_AGE = 7 * 24 * 3600  # seconds
 # A synthesizer that could not be started is not tried again for this long
@@ -67,8 +78,44 @@ SYNTH_FAILURE_MAX_AGE = 24 * 3600  # seconds
 NONE_SETTINGS = ("voice", "variant", "language")
 # Value of the punctuation list that means "use the level of NVDA"
 LEVEL_NVDA = -1
+# Languages of India (and its neighbours) shown first in the lists of languages
+INDIAN_LANGUAGES = ("as", "bn", "gu", "hi", "kn", "kok", "mai", "ml", "mr", "ne", "or", "pa", "sa", "sd", "si", "ta", "te", "ur")
 # The language support of a synthesizer is not known
 UNKNOWN = None
+
+# Sentences read by the "Test voice" button, in the language itself
+SAMPLE_TEXTS = {
+	"en": "This is a test of the English voice. 1, 2, 3.",
+	"kn": "ಇದು ಕನ್ನಡ ಧ್ವನಿಯ ಪರೀಕ್ಷೆ. ೧, ೨, ೩.",
+	"hi": "यह हिंदी आवाज़ की जाँच है। १, २, ३।",
+	"sa": "एषः संस्कृतध्वनेः परीक्षणम् अस्ति। १, २, ३।",
+	"mr": "ही मराठी आवाजाची चाचणी आहे. १, २, ३.",
+	"ne": "यो नेपाली आवाजको परीक्षण हो। १, २, ३।",
+	"ta": "இது தமிழ் குரல் சோதனை. 1, 2, 3.",
+	"te": "ఇది తెలుగు స్వర పరీక్ష. ౧, ౨, ౩.",
+	"ml": "ഇത് മലയാളം ശബ്ദത്തിന്റെ പരിശോധനയാണ്. 1, 2, 3.",
+	"bn": "এটি বাংলা কণ্ঠের পরীক্ষা। ১, ২, ৩।",
+	"gu": "આ ગુજરાતી અવાજની કસોટી છે. ૧, ૨, ૩.",
+	"pa": "ਇਹ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਦੀ ਜਾਂਚ ਹੈ। ੧, ੨, ੩।",
+	"or": "ଏହା ଓଡ଼ିଆ ସ୍ୱରର ପରୀକ୍ଷା। ୧, ୨, ୩।",
+	"si": "මෙය සිංහල හඬ පරීක්ෂාවකි.",
+	"ur": "یہ اردو آواز کی جانچ ہے۔",
+	"ar": "هذا اختبار للصوت العربي.",
+	"fa": "این آزمایش صدای فارسی است.",
+	"ru": "Это проверка русского голоса. 1, 2, 3.",
+	"uk": "Це перевірка українського голосу.",
+	"fr": "Ceci est un test de la voix française.",
+	"de": "Dies ist ein Test der deutschen Stimme.",
+	"es": "Esta es una prueba de la voz en español.",
+	"it": "Questa è una prova della voce italiana.",
+	"pt": "Este é um teste da voz em português.",
+	"zh": "这是中文语音测试。",
+	"ja": "これは日本語の音声テストです。",
+	"ko": "이것은 한국어 음성 테스트입니다.",
+	"th": "นี่คือการทดสอบเสียงภาษาไทย",
+	"el": "Αυτή είναι μια δοκιμή της ελληνικής φωνής.",
+	"he": "זוהי בדיקה של הקול העברי.",
+}
 
 
 @dataclass
@@ -126,7 +173,12 @@ synthLanguages = string(default="")
 useUnicodeLanguageDetection = boolean(default=True)
 preloadSynths = boolean(default=True)
 numberMode = string(default="default")
+numberGrouping = string(default="whole")
 symbolMode = string(default="default")
+symbolBase = integer(default=-1)
+symbolLanguages = string(default="")
+switchLanguages = string(default="")
+minSwitchLetters = integer(default=0)
 
 [languages]
 	[[__many__]]
@@ -344,6 +396,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		# id of a ring setting -> (lang, synth name, original setting, setting shown to the user)
 		self._proxyById = {}
 		self._failedSynths = {}
+		# Synthesizers whose failure was already told to the user in this session
+		self._reportedFailures = set()
 		self._pausedSynths = set()
 		self._appliedState = {}
 		# (language, synth) -> own settings, kept while the user is choosing the synthesizer in the dialog
@@ -383,7 +437,17 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._editLang = self._voice
 		self.useUnicodeLanguageDetection = True
 		self.numberMode = NUMBERS_DEFAULT
+		self.numberGrouping = GROUPING_WHOLE
 		self.symbolMode = SYMBOLS_DEFAULT
+		self.symbolBase = -1
+		# with SYMBOLS_CHOSEN: the languages whose own names of symbols are used
+		self.symbolLanguages = set()
+		# Languages that automatic detection may switch to (empty = all); text of another language is read in the
+		# default language
+		self.switchLanguages = set()
+		# A piece of another language shorter than this many letters is read in the language around it (0 = off)
+		self.minSwitchLetters = 0
+		self._symbolNoticeGiven = False
 		self.preloadSynths = True
 
 		self._settings = defaultdict(lambda: VoiceSettings())
@@ -480,9 +544,15 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		for key in ("useUnicodeLanguageDetection", "preloadSynths"):
 			if section[key] != bool(getattr(self, key)):
 				section[key] = bool(getattr(self, key))
-		for key in ("numberMode", "symbolMode"):
+		for key in ("numberMode", "numberGrouping", "symbolMode", "symbolBase", "minSwitchLetters"):
 			if section[key] != getattr(self, key):
 				section[key] = getattr(self, key)
+		switch = json.dumps(sorted(self.switchLanguages)) if self.switchLanguages else ""
+		if (section["switchLanguages"] or "") != switch:
+			section["switchLanguages"] = switch
+		symbols = json.dumps(sorted(self.symbolLanguages)) if self.symbolLanguages else ""
+		if (section["symbolLanguages"] or "") != symbols:
+			section["symbolLanguages"] = symbols
 		known = json.dumps(self._encodeSynthLanguages(), sort_keys=True)
 		if (section["synthLanguages"] or "") != known:
 			section["synthLanguages"] = known
@@ -522,15 +592,26 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 					settings.sendLang = value
 				elif param == "params":
 					settings.params, settings.symbolLevel = _decodeParams(value)
-		# Options that are set in the additional configuration window
-		for key in ("useUnicodeLanguageDetection", "preloadSynths"):
-			value = section[key]
-			if isinstance(value, bool):
-				setattr(self, key, value)
-		for key in ("numberMode", "symbolMode"):
+		# Options that are set in the additional configuration window.
+		# Loading the synthesizers in advance is no longer a choice: it is always done (preloadSynths stays in the
+		# configuration only so that older versions still find it)
+		value = section["useUnicodeLanguageDetection"]
+		if isinstance(value, bool):
+			self.useUnicodeLanguageDetection = value
+		self.preloadSynths = True
+		for key in ("numberMode", "numberGrouping", "symbolMode"):
 			value = section[key]
 			if isinstance(value, str):
 				setattr(self, key, value)
+		for key in ("symbolBase", "minSwitchLetters"):
+			value = section[key]
+			if isinstance(value, int) and not isinstance(value, bool):
+				setattr(self, key, value)
+		self.switchLanguages = self._loadLanguageList(section["switchLanguages"])
+		self.symbolLanguages = self._loadLanguageList(section["symbolLanguages"])
+		if self.symbolBase == -1 and any(s.symbolLevel is not None for s in self._settings.values()):
+			# Levels of languages saved by an older version: they count from NVDA's level of now
+			self.symbolBase = self._nvdaSymbolLevel()
 		self._loadSynthLanguages(section["synthLanguages"])
 		# Languages of the shared scripts
 		self._scriptSettings = ScriptSettings()
@@ -623,23 +704,62 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
 	def _getSymbolLocale(self, text, locale):
 		"""The language whose names of symbols NVDA uses for this text, or None to leave it as NVDA decided"""
-		if self.symbolMode == SYMBOLS_TEXT:
-			if self.useUnicodeLanguageDetection:
-				return languageDetection.detectTextLanguage(text, self._scriptSettings)
-			return None
+		if self.symbolMode in self.availableVoices:
+			return self.symbolMode                    # always in one chosen language
+		if self.symbolMode in (SYMBOLS_TEXT, SYMBOLS_CHOSEN):
+			if not self.useUnicodeLanguageDetection:
+				return self._voice
+			lang = languageDetection.detectTextLanguage(text, self._scriptSettings)
+			lang = self.allowedLanguage(lang) if lang else self._voice
+			if self.symbolMode == SYMBOLS_CHOSEN and lang not in self.symbolLanguages:
+				return self._voice
+			return lang
 		return self._voice
+
+	@staticmethod
+	def _nvdaSymbolLevel():
+		try:
+			return int(config.conf["speech"]["symbolLevel"])
+		except Exception:
+			return -1
+
+	def languageLevelsActive(self):
+		"""True while the punctuation levels of the languages are used. Changing NVDA's level (NVDA+P, or NVDA's
+		Speech settings) always wins: from then on NVDA's level is used for every language, until the user turns the
+		levels of the languages on again in the AutoLang settings"""
+		if self.symbolBase == FOLLOW_NVDA:
+			return False
+		now = self._nvdaSymbolLevel()
+		if self.symbolBase >= 0 and now != self.symbolBase:
+			self.symbolBase = FOLLOW_NVDA
+			if any(s.symbolLevel is not None for s in self._settings.values()) and not self._symbolNoticeGiven:
+				self._symbolNoticeGiven = True
+				try:
+					import ui
+					# Translators: Spoken once when the user changes NVDA's punctuation level while languages have their own
+					_callLater(300, ui.message, _("AutoLang: NVDA's punctuation level is now used for every language."))
+				except Exception:
+					pass
+			return False
+		return True
+
+	def setLanguageLevelsActive(self, on):
+		self.symbolBase = self._nvdaSymbolLevel() if on else FOLLOW_NVDA
+		self._symbolNoticeGiven = False
 
 	def _getSymbolLevelForText(self, text, symbolLevel):
 		"""Called for every piece of text that NVDA prepares. Returns the level for the language of the text, or None"""
+		if not self.languageLevelsActive():
+			return None
 		if not self.useUnicodeLanguageDetection:
 			lang = self._voice
 		else:
-			lang = languageDetection.detectTextLanguage(text, self._scriptSettings) or self._voice
+			lang = self.allowedLanguage(languageDetection.detectTextLanguage(text, self._scriptSettings) or self._voice)
 		settings = self._settings.get(lang)
 		if settings is None or settings.symbolLevel is None:
 			return None
 		# Only replace the level chosen by the user in NVDA. Leave levels that NVDA forces (for example when spelling)
-		if int(symbolLevel) != int(config.conf["speech"]["symbolLevel"]):
+		if int(symbolLevel) != self._nvdaSymbolLevel():
 			return None
 		level = settings.symbolLevel
 		try:
@@ -1043,13 +1163,94 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			add(setting)
 		if _symbolLevels() and self._hookActive:
 			fields.append(dict(
-				id="symbolLevel", kind="choice", label=_("Punctuation level"), options=_symbolLevelOptions(),
+				id="symbolLevel", kind="choice", label=_("Punctuation level of this language"), options=_symbolLevelOptions(),
 				value=LEVEL_NVDA if settings.symbolLevel is None else settings.symbolLevel,
 			))
 		for setting in others:
 			add(setting)
-		fields.append(dict(id="sendLang", kind="check", label=_("Tell the synthesizer which language is being read"), value=settings.sendLang))
 		return fields
+
+	# ------------------------------------------------------------------
+	# Helpers for the settings windows and the AutoLang commands
+	# ------------------------------------------------------------------
+
+	def isLanguageSetUp(self, lang):
+		"""True if the user changed anything for the language"""
+		settings = self._settings.get(lang)
+		if settings is None:
+			return False
+		return settings.synth != DEFAULT_SYNTH or bool(settings.params) or settings.symbolLevel is not None
+
+	def getSetUpLanguages(self):
+		"""The default language and every language that the user set up, in the order of the language list"""
+		return [lang for lang in self.availableVoices if lang == self._voice or self.isLanguageSetUp(lang)]
+
+	def getLanguageLabel(self, lang):
+		"""Name of the language for the list of languages to set up. A language that is set up also shows its
+		synthesizer, so the list tells at once which languages are ready"""
+		info = self.availableVoices.get(lang)
+		name = info.displayName if info is not None else lang
+		if not self.isLanguageSetUp(lang):
+			return name
+		# Translators: An item of the list of languages to set up. {language} is the name of the language,
+		# {synth} is the synthesizer chosen for it
+		return _("{language} (uses {synth})").format(language=name, synth=self.getSynthDisplayName(self._settings[lang].synth))
+
+	def getLanguageName(self, lang):
+		return _languageName(lang)
+
+	def getLanguageState(self, lang):
+		"""A copy of the settings of the language, to restore them if the user cancels"""
+		settings = self._settings[lang]
+		return VoiceSettings(synth=settings.synth, sendLang=settings.sendLang, params=dict(settings.params), symbolLevel=settings.symbolLevel)
+
+	def setLanguageState(self, lang, state):
+		settings = self._settings[lang]
+		settings.synth = state.synth
+		settings.sendLang = state.sendLang
+		settings.params = dict(state.params)
+		settings.symbolLevel = state.symbolLevel
+		self._appliedState.pop(state.synth, None)
+
+	def resetLanguage(self, lang):
+		"""Forgets the voice, rate, pitch and other values chosen for the language. The synthesizer stays"""
+		settings = self._settings[lang]
+		settings.params = {}
+		settings.symbolLevel = None
+		self._savedParams.pop((lang, settings.synth), None)
+		self._appliedState.pop(settings.synth, None)
+
+	def speakSample(self, lang):
+		"""Reads a short sentence with the synthesizer and the settings of the language, even if the sentence is
+		not written in the script of the language (automatic detection is not used for it)"""
+		settings = self._settings[lang]
+		text = SAMPLE_TEXTS.get(lang)
+		if text is None:
+			# Not translated: the sentence is read by the voice of the language being tested
+			text = f"{_languageName(lang)}. 1, 2, 3."
+		self.cancel()
+		self._appliedState.pop(settings.synth, None)
+		sequence = [LangChangeCommand(lang), text] if settings.sendLang else [text]
+		self.speechQueue.put((lang, sequence, True))
+		self.pumpSpeech()
+
+	def setAutomaticDetection(self, enabled):
+		self.useUnicodeLanguageDetection = bool(enabled)
+		try:
+			self.saveSettings()
+		except Exception:
+			log.debugWarning("AutoLang: unable to save the automatic detection", exc_info=True)
+
+	def setDefaultLanguage(self, lang):
+		"""Changes the default language the way NVDA changes a voice, so that NVDA's settings stay in step"""
+		if lang not in self.availableVoices or lang == self._voice:
+			return
+		try:
+			from synthDriverHandler import changeVoice
+			changeVoice(self, lang)
+		except Exception:
+			log.debugWarning("AutoLang: unable to change the voice in the usual way", exc_info=True)
+			self._set_voice(lang)
 
 	def applyDialogValues(self, lang, values):
 		"""Takes the values from the window with the settings of one language"""
@@ -1063,7 +1264,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				params.pop(id, None)
 				continue
 			if id == "symbolLevel":
-				settings.symbolLevel = None if value == LEVEL_NVDA else value
+				new = None if value == LEVEL_NVDA else value
+				if new is not None and new != settings.symbolLevel:
+					self.setLanguageLevelsActive(True)          # a level just chosen must be heard
+				settings.symbolLevel = new
 			elif id == "sendLang":
 				settings.sendLang = bool(value)
 			elif id in bySetting:
@@ -1079,28 +1283,98 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._appliedState.pop(synthName, None)
 
 	def getNumberChoices(self):
-		return [(id, info.displayName) for id, info in self.availableNumbermodes.items()]
+		"""default language, the text around, then every language by name ("Always in Kannada")"""
+		out = [(id, info.displayName) for id, info in self.availableNumbermodes.items()]
+		for lang in self.getVisibleLanguages():
+			# Translators: A choice of "Read numbers in". {language} is the name of a language
+			out.append((lang, _("Always in {language}").format(language=_languageName(lang))))
+		return out
+
+	def _loadLanguageList(self, text):
+		try:
+			data = json.loads(text or "[]")
+		except ValueError:
+			log.debugWarning("AutoLang: invalid list of languages in the configuration", exc_info=True)
+			return set()
+		return {lang for lang in data if lang in self.availableVoices} if isinstance(data, list) else set()
+
+	def setSwitchLanguages(self, languages):
+		"""the languages checked in the language list of the settings window: AutoLang switches only to them.
+		All checked = no limit (a language added later is switched to as well)"""
+		chosen = {lang for lang in languages if lang in self.availableVoices}
+		self.switchLanguages = set() if chosen >= set(self.availableVoices) else (chosen | {self._voice})
+
+	def orderedLanguages(self):
+		"""all languages for the lists: the Indian languages first, then the others; each part by name"""
+		key = lambda lang: _languageName(lang).lower()
+		indian = sorted((lang for lang in self.availableVoices if lang in INDIAN_LANGUAGES), key=key)
+		return indian + sorted((lang for lang in self.availableVoices if lang not in INDIAN_LANGUAGES), key=key)
+
+	def getVisibleLanguages(self):
+		"""The languages the lists show: the default language and the languages checked in the language list of the
+		settings window; all languages when none are chosen, so that nobody has to search a list of a hundred
+		languages for the few they use. Indian languages first"""
+		langs = self.orderedLanguages()
+		if not self.switchLanguages:
+			return langs
+		return [lang for lang in langs if lang == self._voice or lang in self.switchLanguages]
+
+	def getNumberSymbolFields(self):
+		"""The window "Number and symbol processing": numbers and symbols are set up the same way"""
+		return [
+			dict(id="numberMode", kind="choice", label=_("Read numbers in"), options=self.getNumberChoices(), value=self.numberMode),
+			dict(id="numberGrouping", kind="choice", label=_("Read numbers as"), options=self.getGroupingChoices(), value=self.numberGrouping),
+			dict(id="symbolMode", kind="choice", label=_("Read symbols in"), options=self.getSymbolChoices(), value=self.symbolMode),
+			dict(id="languageLevels", kind="check", label=_("Use the &punctuation level chosen for each language (changing NVDA's level with NVDA+P turns this off)"),
+			     value=self.languageLevelsActive()),
+		]
+
+	def applyNumberSymbolValues(self, values):
+		if "numberMode" in values: self.numberMode = values["numberMode"]
+		if "numberGrouping" in values: self.setNumberGrouping(values["numberGrouping"])
+		if "symbolMode" in values: self.symbolMode = values["symbolMode"]
+		if "symbolLanguages" in values:
+			self.symbolLanguages = {lang for lang in values["symbolLanguages"] if lang in self.availableVoices}
+		if "languageLevels" in values and bool(values["languageLevels"]) != self.languageLevelsActive():
+			self.setLanguageLevelsActive(bool(values["languageLevels"]))
+
+	def getGroupingChoices(self):
+		return [
+			# Translators: Choices of "Read numbers as"
+			(GROUPING_WHOLE, _("Whole numbers")),
+			("1", _("Digit by digit (1 2 3 4)")),
+			("2", _("Groups of two digits (12 34)")),
+			("3", _("Groups of three digits (123 456)")),
+		]
+
+	def setNumberGrouping(self, value):
+		if value in GROUPINGS:
+			self.numberGrouping = value
 
 	def getSymbolChoices(self):
-		return [(id, info.displayName) for id, info in self.availableSymbolmodes.items()]
+		"""like the numbers: default language, the language of the text, then every checked language by name"""
+		out = [(id, info.displayName) for id, info in self.availableSymbolmodes.items() if id != SYMBOLS_CHOSEN]
+		for lang in self.getVisibleLanguages():
+			out.append((lang, _("Always in {language}").format(language=_languageName(lang))))
+		return out
 
-	def applyMainValues(self, defaultLanguage, numberMode, symbolMode):
+	def applyMainValues(self, defaultLanguage, numberMode, symbolMode, numberGrouping=None, languageLevels=None):
 		"""Takes the values of the main AutoLang window"""
 		self.numberMode = numberMode
 		self.symbolMode = symbolMode
-		if defaultLanguage in self.availableVoices and defaultLanguage != self._voice:
-			try:
-				from synthDriverHandler import changeVoice
-				changeVoice(self, defaultLanguage)
-			except Exception:
-				log.debugWarning("AutoLang: unable to change the voice in the usual way", exc_info=True)
-				self._set_voice(defaultLanguage)
+		if numberGrouping is not None: self.setNumberGrouping(numberGrouping)
+		if languageLevels is not None and languageLevels != self.languageLevelsActive():
+			self.setLanguageLevelsActive(languageLevels)
+		self.setDefaultLanguage(defaultLanguage)
 
 	def getScriptFields(self):
-		"""The additional configuration: automatic detection, advance loading and the languages of the shared scripts"""
+		"""Language detection: automatic detection, the languages to switch to, short pieces, and the languages of
+		the shared scripts"""
 		fields = [
 			dict(id="useUnicodeLanguageDetection", kind="check", label=_("Find the language automatically from the script"), value=bool(self.useUnicodeLanguageDetection)),
-			dict(id="preloadSynths", kind="check", label=_("Load synthesizers in advance (avoids delay)"), value=bool(self.preloadSynths)),
+			# Translators: A setting of language detection
+			dict(id="minSwitchLetters", kind="number", label=_("Do not switch for a piece of fewer letters than (0 = always switch)"),
+			     min=0, max=20, value=int(self.minSwitchLetters or 0)),
 		]
 		for script, family, label, oldId in SHARED_SCRIPTS:
 			options = [(id, info.displayName) for id, info in self.availableVoices.items() if id in family]
@@ -1113,10 +1387,11 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				setattr(self._scriptSettings, script, values[script])
 		if "useUnicodeLanguageDetection" in values:
 			self.useUnicodeLanguageDetection = bool(values["useUnicodeLanguageDetection"])
-		if "preloadSynths" in values:
-			self.preloadSynths = bool(values["preloadSynths"])
-			if self.preloadSynths:
-				self._schedulePreload(0)
+		if "switchLanguages" in values:
+			self.setSwitchLanguages(values["switchLanguages"])
+		if "minSwitchLetters" in values:
+			try: self.minSwitchLetters = max(0, min(20, int(values["minSwitchLetters"])))
+			except (TypeError, ValueError): pass
 
 	# ------------------------------------------------------------------
 	# The settings ring (NVDA+Control+arrows)
@@ -1274,6 +1549,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				self._failedSynths[name] = time.monotonic()
 				log.error(f"AutoLang: unable to load the {name} synthesizer", exc_info=True)
 				continue
+			if name != settings.synth:
+				self._reportFallback(lang, settings.synth, name)
 			params = settings.params if name == settings.synth else {}
 			state = (lang, _encodeParams(params))
 			if self._appliedState.get(name) != state:
@@ -1284,6 +1561,24 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 					log.error(f"AutoLang: unable to apply the settings to the {name} synthesizer", exc_info=True)
 			return synth
 		return None
+
+	def _reportFallback(self, lang, wanted, used):
+		"""Tells the user once per session that a synthesizer could not start, so that a wrong voice is not a mystery"""
+		if wanted in self._reportedFailures or self._starting:
+			return
+		self._reportedFailures.add(wanted)
+		# Translators: Spoken when the synthesizer chosen for a language cannot start.
+		# {synth} is that synthesizer, {language} the language, {fallback} the synthesizer used instead
+		message = _("AutoLang: {synth} could not start. {language} is read with {fallback}.").format(
+			synth=self.getSynthDisplayName(wanted), language=_languageName(lang), fallback=self.getSynthDisplayName(used),
+		)
+		log.warning(message)
+		try:
+			import ui
+			# Later, so that the message does not interrupt the speech that is being prepared now
+			_callLater(500, ui.message, message)
+		except Exception:
+			pass
 
 	def _applySettings(self, synth, defaultConf, params, lang):
 		"""Gives the nested synthesizer the settings of the language. A setting that was not chosen gets the
@@ -1398,6 +1693,79 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			if not _callAfter(self._continueAfterError):
 				self._continueAfterError()
 
+	# ------------------------------------------------------------------
+	# Languages and numbers of the text, before it is split between the synthesizers
+	# ------------------------------------------------------------------
+
+	def allowedLanguage(self, lang):
+		"""The language a piece of text is read in: itself, or - when it is not among the languages to switch to, or
+		not known - the default language. Document tags such as en_US count as their language (en)"""
+		if lang is None:
+			return self._voice
+		base = lang if lang in self.availableVoices else _baseLanguage(lang)
+		if base not in self.availableVoices:
+			return self._voice
+		if self.switchLanguages and base != self._voice and base not in self.switchLanguages:
+			return self._voice
+		return base
+
+	def numberLanguage(self):
+		"""A language chosen for all numbers (the digits of every script), or None (default language / text around)"""
+		return self.numberMode if self.numberMode in self.availableVoices else None
+
+	def _groupNumbers(self, speechSequence):
+		"""Numbers read digit by digit or in groups of two or three digits: 12345 -> 1 2 3 4 5 / 12 34 5 / 123 45.
+		In any script (१२३, ೧೨೩). Spelling (character mode) is left as it is"""
+		try:
+			size = int(self.numberGrouping)
+		except ValueError:
+			return speechSequence
+		out, charMode = [], False
+		for item in speechSequence:
+			if isinstance(item, CharacterModeCommand):
+				charMode = item.state
+			elif isinstance(item, str) and not charMode:
+				item = _DIGIT_RUN.sub(lambda m: " ".join(m.group()[i:i + size] for i in range(0, len(m.group()), size)), item)
+			out.append(item)
+		return out
+
+	def _limitSwitching(self, speechSequence):
+		"""Only the chosen languages are switched to, and a piece of another language shorter than minSwitchLetters
+		letters is read in the language of the text before it (a stray English letter inside Kannada text...)"""
+		out, current, pending = [], self._voice, None
+		minimum = max(0, int(self.minSwitchLetters or 0))
+		items = list(speechSequence)
+		for n, item in enumerate(items):
+			if isinstance(item, LangChangeCommand):
+				lang = self.allowedLanguage(item.lang) if item.lang else self._voice
+				if minimum and lang != current:
+					# the text that follows, up to the next language change
+					following = ""
+					for nxt in items[n + 1:]:
+						if isinstance(nxt, LangChangeCommand): break
+						if isinstance(nxt, str): following += nxt
+					if 0 < sum(1 for c in following if c.isalpha()) < minimum and out:
+						lang = current
+				current = lang
+				out.append(LangChangeCommand(lang))
+			else:
+				out.append(item)
+		return out
+
+	def textLanguages(self, text):
+		"""The languages AutoLang reads this text in, in order, each once"""
+		seq = [text]
+		if self.useUnicodeLanguageDetection:
+			seq = languageDetection.addDetectedLanguageCommands(seq, self._voice, self._scriptSettings,
+			                                                    self.numberMode == NUMBERS_AUTO, numberLang=self.numberLanguage())
+		langs, current = [], self._voice
+		for item in self._limitSwitching(list(seq)):
+			if isinstance(item, LangChangeCommand):
+				current = item.lang or self._voice
+			elif isinstance(item, str) and item.strip() and current not in langs:
+				langs.append(current)
+		return langs
+
 	def _continueAfterError(self):
 		if self._synth is None and not self._terminated:
 			self.pumpSpeech()
@@ -1405,10 +1773,14 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def speak(self, speechSequence):
 		if self._preloadWanted or not self._uiInstalled or self._ringDirty:
 			self._startLater()
+		if self.numberGrouping != GROUPING_WHOLE:
+			speechSequence = self._groupNumbers(speechSequence)
 		if self.useUnicodeLanguageDetection:
 			speechSequence = languageDetection.addDetectedLanguageCommands(
 				speechSequence, self._voice, self._scriptSettings, self.numberMode == NUMBERS_AUTO,
+				numberLang=self.numberLanguage(),
 			)
+		speechSequence = self._limitSwitching(speechSequence)
 
 		lang = self._voice
 		settings = self._settings[lang]
@@ -1423,7 +1795,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				newSpeechSequence.append(item)
 				hasText = True
 			elif isinstance(item, LangChangeCommand):
-				# For an unknown language, use the default language
+				# For an unknown language, use the default language (already done by _limitSwitching)
 				newLang = item.lang if item.lang in self.availableVoices else self._voice
 				if newLang == lang:
 					continue
@@ -1513,7 +1885,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		return self._numberMode
 
 	def _set_numberMode(self, value):
-		if value in (NUMBERS_AUTO, NUMBERS_DEFAULT):
+		if value in (NUMBERS_AUTO, NUMBERS_DEFAULT) or value in self.availableVoices:
 			self._numberMode = value
 
 	# Symbols
@@ -1521,11 +1893,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		return OrderedDict([
 			(SYMBOLS_DEFAULT, StringParameterInfo(SYMBOLS_DEFAULT, _("Always in the default language"))),
 			(SYMBOLS_TEXT, StringParameterInfo(SYMBOLS_TEXT, _("In the language of the text"))),
+			# older choice: still understood, no longer offered (a chosen language replaces it)
+			(SYMBOLS_CHOSEN, StringParameterInfo(SYMBOLS_CHOSEN, _("In the language of the text"))),
 		])
 
 	def _get_symbolMode(self):
 		return self._symbolMode
 
 	def _set_symbolMode(self, value):
-		if value in (SYMBOLS_DEFAULT, SYMBOLS_TEXT):
+		if value in (SYMBOLS_DEFAULT, SYMBOLS_TEXT, SYMBOLS_CHOSEN) or value in self.availableVoices:
 			self._symbolMode = value

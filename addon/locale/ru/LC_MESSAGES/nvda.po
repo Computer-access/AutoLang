@@ -10,12 +10,6 @@ msgstr ""
 msgid "&Default language"
 msgstr "&Язык по умолчанию"
 
-msgid "Additional language script configuration"
-msgstr "Дополнительная настройка языков письменностей"
-
-msgid "Additional language script configuration..."
-msgstr "Дополнительная настройка языков письменностей..."
-
 msgid "Always in the default language"
 msgstr "Всегда на языке по умолчанию"
 
@@ -37,18 +31,11 @@ msgstr "Настройки AutoLang..."
 msgid "Chinese, Japanese and Korean text"
 msgstr "Китайский, японский и корейский текст"
 
-msgid ""
-"Choose the synthesizer, voice and other settings that AutoLang uses for each"
-" language"
-msgstr ""
-"Выберите синтезатор, голос и другие настройки, которые AutoLang использует "
-"для каждого языка"
+msgid "Choose the synthesizer, voice and other settings that AutoLang uses for each language"
+msgstr "Выберите синтезатор, голос и другие настройки, которые AutoLang использует для каждого языка"
 
 msgid "Cyrillic script text (Russian etc.)"
 msgstr "Текст на кириллице (русский и др.)"
-
-msgid "Default language"
-msgstr "Язык по умолчанию"
 
 msgid "Devanagari script text (Hindi, Marathi etc.)"
 msgstr "Текст на деванагари (хинди, маратхи и др.)"
@@ -68,14 +55,8 @@ msgstr "Язык для настройки"
 msgid "Latin script text (English etc.)"
 msgstr "Текст на латинице (английский и др.)"
 
-msgid "Load synthesizers in advance (avoids delay)"
-msgstr "Загружать синтезаторы заранее (без задержек)"
-
 msgid "None"
 msgstr "Нет"
-
-msgid "Punctuation level"
-msgstr "Уровень пунктуации"
 
 msgid "Read numbers in"
 msgstr "Читать цифры на"
@@ -92,14 +73,8 @@ msgstr "Синтезатор"
 msgid "Synthesizer for this language"
 msgstr "Синтезатор для этого языка"
 
-msgid "Tell the synthesizer which language is being read"
-msgstr "Сообщать синтезатору, на каком языке идёт чтение"
-
-msgid ""
-"The {synth} synthesizer could not be started. Please check that it is "
-"installed."
-msgstr ""
-"Не удалось запустить синтезатор {synth}. Проверьте, что он установлен."
+msgid "The {synth} synthesizer could not be started. Please check that it is installed."
+msgstr "Не удалось запустить синтезатор {synth}. Проверьте, что он установлен."
 
 msgid "Voice, rate, pitch and other settings..."
 msgstr "Голос, скорость, высота и другие настройки..."

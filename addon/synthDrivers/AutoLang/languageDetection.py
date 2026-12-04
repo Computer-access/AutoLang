@@ -42,7 +42,12 @@ def _scriptMatchesLang(script, lang, scriptSettings):
 	return getattr(scriptSettings, script, None) == lang
 
 
-def addDetectedLanguageCommands(speechSequence, defaultLang, scriptSettings, ignoreNumbersInLanguageDetection):
+def addDetectedLanguageCommands(speechSequence, defaultLang, scriptSettings, ignoreNumbersInLanguageDetection, numberLang=None):
+	"""Splits the text into pieces of one language each. Digits 0-9 (and nothing else of the neutral characters) are
+	read in defaultLang, unless ignoreNumbersInLanguageDetection: then in the language around them.
+	numberLang: a language chosen for numbers - the digits of EVERY script (0-9, ०-९, ೦-೯ ...) are read in it"""
+	anyDigits = numberLang is not None and not ignoreNumbersInLanguageDetection
+	numberLang = numberLang or defaultLang
 	curScript = None
 	curLang = defaultLang
 	# True when curLang was set by an explicit language command of the text (not the default voice)
@@ -61,9 +66,11 @@ def addDetectedLanguageCommands(speechSequence, defaultLang, scriptSettings, ign
 			for c in command:
 				newScript = SCRIPTS.get(ord(c))
 				newLang = curLang
-				if newScript in NEUTRAL_SCRIPTS:
+				if anyDigits and unicodedata.category(c) == "Nd":
+					newScript, newLang = "Common", numberLang
+				elif newScript in NEUTRAL_SCRIPTS:
 					if newScript == "Common" and not ignoreNumbersInLanguageDetection and unicodedata.category(c).startswith("N"):
-						newLang = defaultLang
+						newLang = numberLang
 					else:
 						newScript = None
 				elif newScript is not None and newScript != curScript:
