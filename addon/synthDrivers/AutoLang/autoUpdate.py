@@ -32,7 +32,7 @@ from logHandler import log
 addonHandler.initTranslation()
 
 ADDON_NAME = "AutoLang"
-REPOSITORY = "narayan-b-raikar/AutoLang"
+REPOSITORY = "Computer-access/AutoLang"
 LATEST_RELEASE_URL = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{REPOSITORY}/releases"
 USER_AGENT = "AutoLang-NVDA-addon"

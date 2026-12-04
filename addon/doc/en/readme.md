@@ -143,7 +143,7 @@ The commands that change AutoLang work only while AutoLang is your synthesizer. 
 
 ## Updates
 
-A little after NVDA starts, AutoLang checks once a day whether a new version is published on GitHub (<https://github.com/narayan-b-raikar/AutoLang/releases>). Nothing is said if there is no new version. If there is one, a window shows what is new, with these buttons:
+A little after NVDA starts, AutoLang checks once a day whether a new version is published on GitHub (<https://github.com/Computer-access/AutoLang/releases>). Nothing is said if there is no new version. If there is one, a window shows what is new, with these buttons:
 
 * **Download and install**: downloads the new version and starts NVDA's usual installation. NVDA then asks to restart.
 * **Skip this version**: this version is not offered again. A newer one will be.
