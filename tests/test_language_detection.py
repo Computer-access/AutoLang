@@ -93,5 +93,31 @@ class LanguageDetectionTest(unittest.TestCase):
 		self.assertIsNone(detection.detectTextLanguage("123 !?", Scripts))
 
 
+class NumberGroupingTest(unittest.TestCase):
+
+	def test_whole_numbers_stay_whole(self):
+		self.assertEqual(detection.groupDigits("Call 9845012345"), "Call 9845012345")
+
+	def test_groups(self):
+		self.assertEqual(detection.groupDigits("12345", 1), "1 2 3 4 5")
+		self.assertEqual(detection.groupDigits("12345", 2), "12 34 5")
+		self.assertEqual(detection.groupDigits("12345", 3), "123 45")
+
+	def test_long_numbers_digit_by_digit(self):
+		text = "Rs 25000 to account 123456789012, mobile 9845012345, year 2026"
+		self.assertEqual(
+			detection.groupDigits(text, 0, 6),
+			"Rs 25000 to account 1 2 3 4 5 6 7 8 9 0 1 2, mobile 9 8 4 5 0 1 2 3 4 5, year 2026",
+		)
+		self.assertEqual(detection.groupDigits("25000 PIN 560001", 0, 5), "2 5 0 0 0 PIN 5 6 0 0 0 1")
+
+	def test_long_numbers_win_over_groups(self):
+		self.assertEqual(detection.groupDigits("2026 9845012345", 3, 6), "202 6 9 8 4 5 0 1 2 3 4 5")
+
+	def test_separated_and_other_script_digits(self):
+		self.assertEqual(detection.groupDigits("98450 12345 1,50,000", 0, 6), "98450 12345 1,50,000")
+		self.assertEqual(detection.groupDigits("೯೮೪೫೦೧೨೩೪೫", 0, 6), "೯ ೮ ೪ ೫ ೦ ೧ ೨ ೩ ೪ ೫")
+
+
 if __name__ == "__main__":
 	unittest.main()

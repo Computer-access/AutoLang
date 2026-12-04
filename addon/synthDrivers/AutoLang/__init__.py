@@ -6,7 +6,6 @@
 """AutoLang: a virtual synthesizer that reads every part of a text with the synthesizer, voice and settings chosen for its language."""
 
 import json
-import re
 import queue
 import threading
 import time
@@ -61,7 +60,8 @@ NUMBERS_DEFAULT = "default"
 # How numbers are read: whole numbers (as the synthesizer reads them), or in groups of 1, 2 or 3 digits
 GROUPING_WHOLE = "whole"
 GROUPINGS = ("whole", "1", "2", "3")
-_DIGIT_RUN = re.compile(r"\d{2,}")
+# "Read long numbers digit by digit": a number of at least longNumberDigits digits (account, mobile number)
+LONG_NUMBER_MIN, LONG_NUMBER_MAX, LONG_NUMBER_DEFAULT = 4, 20, 6
 # symbolBase: the level of NVDA when the levels of the languages were last confirmed. FOLLOW_NVDA = the user changed
 # NVDA's level (NVDA+P) since then: NVDA's level is used for every language until the levels are confirmed again
 FOLLOW_NVDA = -2
@@ -174,6 +174,8 @@ useUnicodeLanguageDetection = boolean(default=True)
 preloadSynths = boolean(default=True)
 numberMode = string(default="default")
 numberGrouping = string(default="whole")
+longNumbers = boolean(default=False)
+longNumberDigits = integer(default={LONG_NUMBER_DEFAULT})
 symbolMode = string(default="default")
 symbolBase = integer(default=-1)
 symbolLanguages = string(default="")
@@ -438,6 +440,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self.useUnicodeLanguageDetection = True
 		self.numberMode = NUMBERS_DEFAULT
 		self.numberGrouping = GROUPING_WHOLE
+		# Numbers of at least longNumberDigits digits are read digit by digit (when longNumbers is on)
+		self.longNumbers = False
+		self.longNumberDigits = LONG_NUMBER_DEFAULT
 		self.symbolMode = SYMBOLS_DEFAULT
 		self.symbolBase = -1
 		# with SYMBOLS_CHOSEN: the languages whose own names of symbols are used
@@ -541,10 +546,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		scripts = json.dumps({script: getattr(self._scriptSettings, script) for script, *_ in SHARED_SCRIPTS}, sort_keys=True)
 		if (section["scriptLanguages"] or "") != scripts:
 			section["scriptLanguages"] = scripts
-		for key in ("useUnicodeLanguageDetection", "preloadSynths"):
+		for key in ("useUnicodeLanguageDetection", "preloadSynths", "longNumbers"):
 			if section[key] != bool(getattr(self, key)):
 				section[key] = bool(getattr(self, key))
-		for key in ("numberMode", "numberGrouping", "symbolMode", "symbolBase", "minSwitchLetters"):
+		for key in ("numberMode", "numberGrouping", "symbolMode", "symbolBase", "minSwitchLetters", "longNumberDigits"):
 			if section[key] != getattr(self, key):
 				section[key] = getattr(self, key)
 		switch = json.dumps(sorted(self.switchLanguages)) if self.switchLanguages else ""
@@ -603,10 +608,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			value = section[key]
 			if isinstance(value, str):
 				setattr(self, key, value)
-		for key in ("symbolBase", "minSwitchLetters"):
+		for key in ("symbolBase", "minSwitchLetters", "longNumberDigits"):
 			value = section[key]
 			if isinstance(value, int) and not isinstance(value, bool):
 				setattr(self, key, value)
+		value = section["longNumbers"]
+		self.longNumbers = value if isinstance(value, bool) else False
+		self.longNumberDigits = max(LONG_NUMBER_MIN, min(LONG_NUMBER_MAX, int(self.longNumberDigits)))
 		self.switchLanguages = self._loadLanguageList(section["switchLanguages"])
 		self.symbolLanguages = self._loadLanguageList(section["symbolLanguages"])
 		if self.symbolBase == -1 and any(s.symbolLevel is not None for s in self._settings.values()):
@@ -1324,6 +1332,12 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		return [
 			dict(id="numberMode", kind="choice", label=_("Read numbers in"), options=self.getNumberChoices(), value=self.numberMode),
 			dict(id="numberGrouping", kind="choice", label=_("Read numbers as"), options=self.getGroupingChoices(), value=self.numberGrouping),
+			# Translators: A check box in the Number and symbol processing window
+			dict(id="longNumbers", kind="check", label=_("Read &long numbers digit by digit (account numbers, mobile numbers)"),
+			     value=bool(self.longNumbers)),
+			# Translators: The number after the check box "Read long numbers digit by digit"
+			dict(id="longNumberDigits", kind="number", label=_("A long number has at least this many digits"),
+			     min=LONG_NUMBER_MIN, max=LONG_NUMBER_MAX, value=int(self.longNumberDigits)),
 			dict(id="symbolMode", kind="choice", label=_("Read symbols in"), options=self.getSymbolChoices(), value=self.symbolMode),
 			dict(id="languageLevels", kind="check", label=_("Use the &punctuation level chosen for each language (changing NVDA's level with NVDA+P turns this off)"),
 			     value=self.languageLevelsActive()),
@@ -1332,6 +1346,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def applyNumberSymbolValues(self, values):
 		if "numberMode" in values: self.numberMode = values["numberMode"]
 		if "numberGrouping" in values: self.setNumberGrouping(values["numberGrouping"])
+		if "longNumbers" in values: self.longNumbers = bool(values["longNumbers"])
+		if "longNumberDigits" in values:
+			try: self.longNumberDigits = max(LONG_NUMBER_MIN, min(LONG_NUMBER_MAX, int(values["longNumberDigits"])))
+			except (TypeError, ValueError): pass
 		if "symbolMode" in values: self.symbolMode = values["symbolMode"]
 		if "symbolLanguages" in values:
 			self.symbolLanguages = {lang for lang in values["symbolLanguages"] if lang in self.availableVoices}
@@ -1713,19 +1731,28 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		"""A language chosen for all numbers (the digits of every script), or None (default language / text around)"""
 		return self.numberMode if self.numberMode in self.availableVoices else None
 
-	def _groupNumbers(self, speechSequence):
-		"""Numbers read digit by digit or in groups of two or three digits: 12345 -> 1 2 3 4 5 / 12 34 5 / 123 45.
-		In any script (१२३, ೧೨೩). Spelling (character mode) is left as it is"""
+	def _numberSplitting(self):
+		"""(size, longMinimum) for languageDetection.groupDigits; (0, 0) when numbers are read whole"""
 		try:
 			size = int(self.numberGrouping)
 		except ValueError:
+			size = 0
+		longMinimum = int(self.longNumberDigits) if self.longNumbers else 0
+		return size, longMinimum
+
+	def _groupNumbers(self, speechSequence):
+		"""Numbers read digit by digit or in groups of two or three digits: 12345 -> 1 2 3 4 5 / 12 34 5 / 123 45,
+		and long numbers (account, mobile numbers) digit by digit. In any script (१२३, ೧೨೩).
+		Spelling (character mode) is left as it is"""
+		size, longMinimum = self._numberSplitting()
+		if not size and not longMinimum:
 			return speechSequence
 		out, charMode = [], False
 		for item in speechSequence:
 			if isinstance(item, CharacterModeCommand):
 				charMode = item.state
 			elif isinstance(item, str) and not charMode:
-				item = _DIGIT_RUN.sub(lambda m: " ".join(m.group()[i:i + size] for i in range(0, len(m.group()), size)), item)
+				item = languageDetection.groupDigits(item, size, longMinimum)
 			out.append(item)
 		return out
 
@@ -1773,7 +1800,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def speak(self, speechSequence):
 		if self._preloadWanted or not self._uiInstalled or self._ringDirty:
 			self._startLater()
-		if self.numberGrouping != GROUPING_WHOLE:
+		if self.numberGrouping != GROUPING_WHOLE or self.longNumbers:
 			speechSequence = self._groupNumbers(speechSequence)
 		if self.useUnicodeLanguageDetection:
 			speechSequence = languageDetection.addDetectedLanguageCommands(

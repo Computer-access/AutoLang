@@ -472,5 +472,19 @@ class NumbersSymbolsDialog(_FieldsDialog):
 	def getFields(self):
 		return self.driver.getNumberSymbolFields()
 
+	def makeSettings(self, settingsSizer):
+		super().makeSettings(settingsSizer)
+		# The number of digits of a long number can be changed only while "Read long numbers digit by digit" is checked
+		controls = {field["id"]: control for field, control in self.controls}
+		check, digits = controls.get("longNumbers"), controls.get("longNumberDigits")
+		if check is not None and digits is not None:
+			digits.Enable(check.GetValue())
+
+			def onCheck(evt):
+				digits.Enable(check.GetValue())
+				evt.Skip()
+
+			check.Bind(wx.EVT_CHECKBOX, onCheck)
+
 	def takeValues(self, values):
 		self.driver.applyNumberSymbolValues(values)

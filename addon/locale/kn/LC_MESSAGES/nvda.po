@@ -279,3 +279,21 @@ msgstr "{language}, ಡೀಫಾಲ್ಟ್ ಭಾಷೆ"
 
 msgid "{language}: {setting}"
 msgstr "{language}: {setting}"
+
+msgid "Read &long numbers digit by digit (account numbers, mobile numbers)"
+msgstr "&ಉದ್ದದ ಸಂಖ್ಯೆಗಳನ್ನು ಅಂಕೆ ಅಂಕೆಯಾಗಿ ಓದು (ಅಕೌಂಟ್ ನಂಬರ್, ಮೊಬೈಲ್ ನಂಬರ್)"
+
+msgid "A long number has at least this many digits"
+msgstr "ಉದ್ದದ ಸಂಖ್ಯೆಯಲ್ಲಿ ಕನಿಷ್ಠ ಇಷ್ಟು ಅಂಕೆಗಳಿರುತ್ತವೆ"
+
+msgid "numbers of {digits} digits or more digit by digit"
+msgstr "{digits} ಅಥವಾ ಹೆಚ್ಚು ಅಂಕೆಗಳ ಸಂಖ್ಯೆಗಳು ಅಂಕೆ ಅಂಕೆಯಾಗಿ"
+
+msgid "Numbers of {digits} digits or more digit by digit"
+msgstr "{digits} ಅಥವಾ ಹೆಚ್ಚು ಅಂಕೆಗಳ ಸಂಖ್ಯೆಗಳು ಅಂಕೆ ಅಂಕೆಯಾಗಿ"
+
+msgid "Long numbers read whole"
+msgstr "ಉದ್ದದ ಸಂಖ್ಯೆಗಳು ಪೂರ್ಣವಾಗಿ"
+
+msgid "Switches reading long numbers (account, mobile numbers) digit by digit on or off"
+msgstr "ಉದ್ದದ ಸಂಖ್ಯೆಗಳನ್ನು (ಅಕೌಂಟ್, ಮೊಬೈಲ್ ನಂಬರ್) ಅಂಕೆ ಅಂಕೆಯಾಗಿ ಓದುವುದನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"

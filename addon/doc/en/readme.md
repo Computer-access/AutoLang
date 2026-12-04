@@ -1,6 +1,6 @@
 # AutoLang
 
-Version 2026.12.4
+Version 2026.12.5
 
 AutoLang is a multilingual virtual speech synthesizer for NVDA. It finds the language of the text from its script (for example Kannada, Hindi, Tamil or English letters) and reads each part in the right language. For every language you can choose a different synthesizer, voice, rate, pitch and volume.
 
@@ -77,9 +77,11 @@ Document language tags (for example en-US in a web page) are understood by their
 Press the button "Number and symbol processing" in the AutoLang settings window. Numbers and symbols are set up the same way, and the lists show only the languages checked in the Languages list (Indian languages first):
 
 1. **Read numbers in**: "Always in the default language", "In the same language as the nearby text", or always in one of the checked languages, for example "Always in Kannada". With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.
-2. **Read numbers as**: "Whole numbers" (as the synthesizer reads them), "Digit by digit (1 2 3 4)", "Groups of two digits (12 34)" or "Groups of three digits (123 456)". Useful for telephone, account and PIN numbers. Spelling is never changed.
-3. **Read symbols in**: the language in which the names of symbols (comma, question mark ...) are spoken: "Always in the default language", "In the language of the text" (the language that is being read), or always in one of the checked languages, for example "Always in Kannada". (NVDA must have symbol names for that language; otherwise the English names are used.)
-4. **Use the punctuation level chosen for each language**: see "Punctuation levels".
+2. **Read numbers as**: "Whole numbers" (as the synthesizer reads them), "Digit by digit (1 2 3 4)", "Groups of two digits (12 34)" or "Groups of three digits (123 456)". Spelling is never changed.
+3. **Read long numbers digit by digit (account numbers, mobile numbers)**: when this is checked, a number that has many digits is read digit by digit, and shorter numbers are read as chosen in "Read numbers as". So "Rs 25000" stays twenty-five thousand, but the mobile number 9845012345 is read 9 8 4 5 0 1 2 3 4 5. Off at first.
+4. **A long number has at least this many digits**: 6 at first (4 to 20). Set 5 to read also 5-digit numbers digit by digit. It can be changed only while the check box above is checked. Digits that are already separated by a space, a comma or a dash (98450 12345, 1,50,000) are separate numbers.
+5. **Read symbols in**: the language in which the names of symbols (comma, question mark ...) are spoken: "Always in the default language", "In the language of the text" (the language that is being read), or always in one of the checked languages, for example "Always in Kannada". (NVDA must have symbol names for that language; otherwise the English names are used.)
+6. **Use the punctuation level chosen for each language**: see "Punctuation levels".
 
 Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.
 
@@ -114,6 +116,7 @@ AutoLang has these commands. They have no keys at first. To give them keys, open
 * **Tell the AutoLang status**: the default language and its synthesizer, whether automatic switching is on, how numbers are read, which punctuation level is used, and the other languages that are set up.
 * **Tell the languages of the current line**: the languages in which AutoLang reads the line at the review cursor, for example "This line is read in: Kannada, English".
 * **Change how numbers are read**: whole, digit by digit, groups of two, groups of three, in turn.
+* **Read long numbers digit by digit, on or off.**
 * **Check for updates.**
 
 The commands that change AutoLang work only while AutoLang is your synthesizer. Otherwise they say so.

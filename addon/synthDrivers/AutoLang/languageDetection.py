@@ -3,6 +3,7 @@
 # See the file COPYING.txt for more details.
 # Copyright (C) 2026 Dr. Narayan B Raikar (AutoLang modifications, derived from MultiLang by Alexander Linkov).
 
+import re
 import unicodedata
 from io import StringIO
 
@@ -104,3 +105,25 @@ def detectTextLanguage(text, scriptSettings):
 			continue
 		return getattr(scriptSettings, script, None)
 	return None
+
+
+# Digits of any script (0-9, ०-९, ೦-೯ ...), two or more in a row
+_DIGIT_RUN = re.compile(r"\d{2,}")
+
+
+def groupDigits(text, size=0, longMinimum=0):
+	"""Splits the numbers of the text so that they are read in parts.
+	size: 1 = digit by digit (1 2 3 4 5), 2 = groups of two (12 34 5), 3 = groups of three (123 45), 0 = whole.
+	longMinimum: a number of at least this many digits (an account or mobile number) is read digit by digit,
+	whatever size is; 0 = no such rule. Digits already separated (98450 12345, 1,50,000) are separate numbers"""
+	if not size and not longMinimum:
+		return text
+
+	def split(match):
+		run = match.group()
+		n = 1 if longMinimum and len(run) >= longMinimum else size
+		if not n:
+			return run
+		return " ".join(run[i:i + n] for i in range(0, len(run), n))
+
+	return _DIGIT_RUN.sub(split, text)

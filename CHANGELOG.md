@@ -2,6 +2,12 @@
 
 All notable changes to AutoLang are listed here. Versions are written as `year.month.number`.
 
+## 2026.12.5
+
+### Added
+- **Read long numbers digit by digit (account numbers, mobile numbers)**, in the Number and symbol processing window, with **A long number has at least this many digits** (6 at first; for example 5 or 6). Shorter numbers are read as chosen in "Read numbers as", so amounts and years stay whole.
+- A command to switch it on or off (give it a key in Input gestures, category AutoLang). The AutoLang status tells it too.
+
 ## 2026.12.4
 
 ### Added
