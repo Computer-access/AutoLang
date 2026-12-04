@@ -1,0 +1,394 @@
+# Copyright (C) 2026 Dr. Narayan B Raikar
+# This file is covered by the GNU General Public License.
+# See the file COPYING.txt for more details.
+
+"""Reading of special text: email addresses, currency, units, data sizes, times and durations, weekday and month
+names, dates written with numbers, plus and minus signs and ranges (5-10).
+
+The text is changed before NVDA turns punctuation into words, so "₹1,500.50" becomes "1,500 rupees 50 paise" and the
+synthesizer reads it naturally. Words that belong to a number (rupees, centimetres, minutes...) are written in the
+language that reads the numbers; weekday and month names and email addresses in the language of their own text.
+Languages without their own words here use English. No NVDA module is needed, so the rules are tested on their own.
+"""
+
+import re
+
+# Rule names (each one is a check box of the window "Emails, currency, units, dates and times")
+EMAILS = "emails"
+CURRENCY = "currency"
+UNITS = "units"
+DATA_SIZES = "dataSizes"
+TIMES = "times"
+NAMES = "names"
+DATES = "dates"
+SIGNS = "signs"
+RANGES = "ranges"
+ALL_RULES = (EMAILS, CURRENCY, UNITS, DATA_SIZES, TIMES, NAMES, DATES, SIGNS, RANGES)
+
+# Order of the numbers of a date such as 04/12/2026
+DAY_FIRST = "dmy"
+MONTH_FIRST = "mdy"
+DATE_ORDERS = (DAY_FIRST, MONTH_FIRST)
+
+# ----------------------------------------------------------------------
+# Words. English entries are (singular, plural); the others one word. A word starting with "<" goes BEFORE the
+# number (Kannada "ಶೇಕಡ 50" for 50%).
+# ----------------------------------------------------------------------
+
+WORDS = {
+	"en": {
+		"at": "at", "dot": "dot", "underscore": "underscore", "hyphen": "hyphen", "plus": "plus",
+		"minus": "minus", "plusminus": "plus or minus", "to": "to",
+		"rupee": ("rupee", "rupees"), "paisa": ("paisa", "paise"), "dollar": ("dollar", "dollars"),
+		"cent": ("cent", "cents"), "euro": ("euro", "euros"), "pound": ("pound", "pounds"),
+		"penny": ("penny", "pence"), "yen": ("yen", "yen"),
+		"mm": ("millimetre", "millimetres"), "cm": ("centimetre", "centimetres"), "m": ("metre", "metres"),
+		"km": ("kilometre", "kilometres"), "in": ("inch", "inches"), "ft": ("foot", "feet"),
+		"mg": ("milligram", "milligrams"), "g": ("gram", "grams"), "kg": ("kilogram", "kilograms"),
+		"ml": ("millilitre", "millilitres"), "l": ("litre", "litres"),
+		"C": ("degree Celsius", "degrees Celsius"), "F": ("degree Fahrenheit", "degrees Fahrenheit"),
+		"%": ("percent", "percent"), "kmh": ("kilometre per hour", "kilometres per hour"),
+		"B": ("byte", "bytes"), "KB": ("kilobyte", "kilobytes"), "MB": ("megabyte", "megabytes"),
+		"GB": ("gigabyte", "gigabytes"), "TB": ("terabyte", "terabytes"),
+		"kbps": ("kilobit per second", "kilobits per second"), "mbps": ("megabit per second", "megabits per second"),
+		"gbps": ("gigabit per second", "gigabits per second"),
+		"hour": ("hour", "hours"), "minute": ("minute", "minutes"), "second": ("second", "seconds"),
+		"ms": ("millisecond", "milliseconds"),
+		"am": "A M", "pm": "P M", "oclock": "o'clock", "oh": "oh", "and": "and",
+		"thousand": "thousand", "lakh": "lakh", "crore": "crore", "million": "million", "billion": "billion",
+		"days": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+		"months": ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+		           "October", "November", "December"),
+	},
+	"kn": {
+		"at": "ಅಟ್", "dot": "ಡಾಟ್", "underscore": "ಅಂಡರ್‌ಸ್ಕೋರ್", "hyphen": "ಹೈಫನ್", "plus": "ಪ್ಲಸ್",
+		"minus": "ಮೈನಸ್", "plusminus": "ಪ್ಲಸ್ ಅಥವಾ ಮೈನಸ್", "to": "ರಿಂದ",
+		"rupee": "ರೂಪಾಯಿ", "paisa": "ಪೈಸೆ", "dollar": "ಡಾಲರ್", "cent": "ಸೆಂಟ್", "euro": "ಯೂರೋ",
+		"pound": "ಪೌಂಡ್", "penny": "ಪೆನ್ಸ್", "yen": "ಯೆನ್",
+		"mm": "ಮಿಲಿಮೀಟರ್", "cm": "ಸೆಂಟಿಮೀಟರ್", "m": "ಮೀಟರ್", "km": "ಕಿಲೋಮೀಟರ್", "in": "ಇಂಚು", "ft": "ಅಡಿ",
+		"mg": "ಮಿಲಿಗ್ರಾಂ", "g": "ಗ್ರಾಂ", "kg": "ಕಿಲೋಗ್ರಾಂ", "ml": "ಮಿಲಿಲೀಟರ್", "l": "ಲೀಟರ್",
+		"C": "ಡಿಗ್ರಿ ಸೆಲ್ಸಿಯಸ್", "F": "ಡಿಗ್ರಿ ಫ್ಯಾರನ್‌ಹೀಟ್", "%": "<ಶೇಕಡ", "kmh": "ಕಿಲೋಮೀಟರ್ ಪ್ರತಿ ಗಂಟೆ",
+		"B": "ಬೈಟ್", "KB": "ಕಿಲೋಬೈಟ್", "MB": "ಮೆಗಾಬೈಟ್", "GB": "ಗಿಗಾಬೈಟ್", "TB": "ಟೆರಾಬೈಟ್",
+		"kbps": "ಕಿಲೋಬಿಟ್ ಪ್ರತಿ ಸೆಕೆಂಡ್", "mbps": "ಮೆಗಾಬಿಟ್ ಪ್ರತಿ ಸೆಕೆಂಡ್", "gbps": "ಗಿಗಾಬಿಟ್ ಪ್ರತಿ ಸೆಕೆಂಡ್",
+		"hour": "ಗಂಟೆ", "minute": "ನಿಮಿಷ", "second": "ಸೆಕೆಂಡ್", "ms": "ಮಿಲಿಸೆಕೆಂಡ್",
+		"am": "<ಪೂರ್ವಾಹ್ನ", "pm": "<ಅಪರಾಹ್ನ",
+		"thousand": "ಸಾವಿರ", "lakh": "ಲಕ್ಷ", "crore": "ಕೋಟಿ", "million": "ಮಿಲಿಯನ್", "billion": "ಬಿಲಿಯನ್",
+		"days": ("ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ", "ಭಾನುವಾರ"),
+		"months": ("ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್",
+		           "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"),
+	},
+	"hi": {
+		"at": "एट", "dot": "डॉट", "underscore": "अंडरस्कोर", "hyphen": "हाइफ़न", "plus": "प्लस",
+		"minus": "माइनस", "plusminus": "प्लस या माइनस", "to": "से",
+		"rupee": "रुपये", "paisa": "पैसे", "dollar": "डॉलर", "cent": "सेंट", "euro": "यूरो",
+		"pound": "पाउंड", "penny": "पेंस", "yen": "येन",
+		"mm": "मिलीमीटर", "cm": "सेंटीमीटर", "m": "मीटर", "km": "किलोमीटर", "in": "इंच", "ft": "फ़ुट",
+		"mg": "मिलीग्राम", "g": "ग्राम", "kg": "किलोग्राम", "ml": "मिलीलीटर", "l": "लीटर",
+		"C": "डिग्री सेल्सियस", "F": "डिग्री फ़ारेनहाइट", "%": "प्रतिशत", "kmh": "किलोमीटर प्रति घंटा",
+		"B": "बाइट", "KB": "किलोबाइट", "MB": "मेगाबाइट", "GB": "गीगाबाइट", "TB": "टेराबाइट",
+		"kbps": "किलोबिट प्रति सेकंड", "mbps": "मेगाबिट प्रति सेकंड", "gbps": "गीगाबिट प्रति सेकंड",
+		"hour": "घंटे", "minute": "मिनट", "second": "सेकंड", "ms": "मिलीसेकंड",
+		"am": "<पूर्वाह्न", "pm": "<अपराह्न",
+		"thousand": "हज़ार", "lakh": "लाख", "crore": "करोड़", "million": "मिलियन", "billion": "बिलियन",
+		"days": ("सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"),
+		"months": ("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर",
+		           "नवंबर", "दिसंबर"),
+	},
+}
+# Languages written in Devanagari that read these Hindi words well
+WORDS["mr"] = WORDS["hi"]
+WORDS["sa"] = WORDS["hi"]
+WORDS["ne"] = WORDS["hi"]
+
+
+def baseLanguage(lang):
+	return (lang or "en").replace("-", "_").split("_")[0].lower()
+
+
+def wordsFor(lang):
+	return WORDS.get(baseLanguage(lang), WORDS["en"])
+
+
+def _isOne(number):
+	return number.strip() in ("1", "1.0", "-1")
+
+
+def word(lang, key, number=None):
+	"""The word for key in lang; English uses the singular after the number 1"""
+	value = wordsFor(lang).get(key)
+	if value is None:
+		value = WORDS["en"][key]
+	if isinstance(value, tuple):
+		value = value[0] if number is not None and _isOne(number) else value[1]
+	return value
+
+
+def withNumber(lang, key, number):
+	"""number and its word in the right order ("50 percent", "ಶೇಕಡ 50")"""
+	value = word(lang, key, number)
+	if value.startswith("<"):
+		return f"{value[1:]} {number}"
+	return f"{number} {value}"
+
+
+def _before(value, text):
+	"""a word that goes before (marked "<") or after the text"""
+	return f"{value[1:]} {text}" if value.startswith("<") else f"{text} {value}"
+
+
+# ----------------------------------------------------------------------
+# Patterns. Digits of any script count (\d); "not a letter" is (?![^\W_])
+# ----------------------------------------------------------------------
+
+# A number: 1500, 1,500, 1,50,000, 12.5
+NUM = r"\d+(?:,\d{2,3})*(?:\.\d+)?"
+_START = r"(?<![\w.])"            # the number does not continue a word or another number
+_END = r"(?![^\W_])"              # no letter follows
+
+_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+_CURRENCY_NAMES = {
+	"₹": "rupee", "rs": "rupee", "rs.": "rupee", "inr": "rupee", "re": "rupee", "re.": "rupee",
+	"$": "dollar", "us$": "dollar", "usd": "dollar",
+	"€": "euro", "eur": "euro", "£": "pound", "gbp": "pound", "¥": "yen", "jpy": "yen",
+}
+_SUBUNITS = {"rupee": "paisa", "dollar": "cent", "euro": "cent", "pound": "penny"}
+_MAGNITUDES = {"thousand": "thousand", "k": "thousand", "lakh": "lakh", "lakhs": "lakh", "lac": "lakh",
+               "crore": "crore", "crores": "crore", "cr": "crore", "million": "million", "mn": "million",
+               "billion": "billion", "bn": "billion", "ಸಾವಿರ": "thousand", "ಲಕ್ಷ": "lakh", "ಕೋಟಿ": "crore",
+               "हज़ार": "thousand", "हजार": "thousand", "लाख": "lakh", "करोड़": "crore", "करोड": "crore"}
+_MAGNITUDE = (r"(?:\s?(thousand|k|lakhs?|lac|crores?|cr|million|mn|billion|bn|ಸಾವಿರ|ಲಕ್ಷ|ಕೋಟಿ|हज़ार|हजार|लाख|करोड़|करोड)"
+              r"(?![^\W_])\.?)?")
+_CURRENCY_BEFORE = re.compile(
+	r"(?<![\w$₹€£¥])(₹|US\$|\$|€|£|¥|Rs\.?|Re\.?|INR|USD|EUR|GBP|JPY)\s?(" + NUM + r")" + _MAGNITUDE
+	+ r"(?:\s?/-)?" + _END,
+	re.IGNORECASE,
+)
+_CURRENCY_AFTER = re.compile(_START + r"(" + NUM + r")" + _MAGNITUDE + r"\s?(INR|USD|EUR|GBP|JPY)" + _END)
+
+_DATA = re.compile(_START + r"(" + NUM + r")\s?(KiB|MiB|GiB|TiB|KB|kB|MB|GB|TB|[KkMG]bps|bytes?)" + _END)
+_DATA_KEYS = {"kib": "KB", "mib": "MB", "gib": "GB", "tib": "TB", "kb": "KB", "mb": "MB", "gb": "GB", "tb": "TB",
+              "kbps": "kbps", "mbps": "mbps", "gbps": "gbps", "byte": "B", "bytes": "B"}
+
+# Units. The short ones that are also words (m, g, l, in) count only right after the number ("5m", "250g");
+# m and g also after one space ("5 m")
+_UNITS = re.compile(
+	_START + r"(" + NUM + r")(?:"
+	r"\s?(°\s?C|℃|°\s?F|℉|%|km/h|kmph|mm|cm|km|kg|mg|ml|ft)" + _END
+	+ r"|(m|g|l|L|in)" + _END
+	+ r"|\s(m|g)" + _END + r"(?!\s?[-/]))"
+)
+_UNIT_KEYS = {"°c": "C", "℃": "C", "°f": "F", "℉": "F", "%": "%", "km/h": "kmh", "kmph": "kmh", "mm": "mm",
+              "cm": "cm", "km": "km", "kg": "kg", "mg": "mg", "ml": "ml", "ft": "ft", "m": "m", "g": "g", "l": "l",
+              "in": "in"}
+
+# 10:30, 10:30:15, 10:30 am, 10.30 p.m. (with a full stop only when am or pm follows)
+_TIME = re.compile(
+	r"(?<![\d:.])([01]?\d|2[0-3])([:.])([0-5]\d)(?::([0-5]\d))?(?![\d:])"
+	r"(?:\s?([AaPp])\.?\s?[Mm]\b\.?)?"
+)
+_DURATION_HM = re.compile(_START + r"(\d+)\s?h\s?(\d+)\s?m(?:in)?" + _END)
+_DURATION = re.compile(
+	_START + r"(" + NUM + r")\s?(ms|msec|secs?|mins?|hrs?)" + _END
+	+ r"|" + _START + r"(\d{1,3})(s|h)" + _END
+)
+_DURATION_KEYS = {"ms": "ms", "msec": "ms", "sec": "second", "secs": "second", "s": "second", "min": "minute",
+                  "mins": "minute", "hr": "hour", "hrs": "hour", "h": "hour"}
+
+_DAY_ABBR = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+_MONTH_ABBR = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_MONTHS = r"(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)"
+# "Mon," "Tues." "Sat 4 Dec": a weekday abbreviation before a comma or a date
+_DAY = re.compile(r"\b(Mon|Tues|Tue|Wed|Thurs|Thur|Thu|Fri|Sat|Sun)\b\.?(?=,|\s+\d)")
+# a month abbreviation before a number ("Dec 4", "Dec-2026") or after one ("4 Dec", "4Dec")
+_MONTH_BEFORE = re.compile(r"\b" + _MONTHS + r"\b\.?(?=\s?[-,]?\s?\d)")
+_MONTH_AFTER = re.compile(r"(?<=\d)(\s?)" + _MONTHS + r"\b\.?")
+
+# 04/12/2026, 4-12-2026, 04.12.2026, 04/12/26; and 2026-12-04 (year first: never ambiguous)
+_DATE = re.compile(r"(?<![\w/.-])(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})(?![\w/-]|\.\d)")
+_ISO_DATE = re.compile(r"(?<![\w/.-])(\d{4})-(\d{2})-(\d{2})(?![\w-]|\.\d)")
+
+# a sign right before a number: at the start, or after a space, bracket, =, : or comma ("+91", "-5", "±2")
+_SIGN = re.compile(r"(?:^|(?<=[\s(\[=:,]))([+\-−±])(?=\d)")
+_PLUSMINUS_BETWEEN = re.compile(r"(?<=\d)\s?±\s?(?=\d)")
+# 5-10, 5–10, 5 – 10 (a hyphen with spaces is a minus: 10 - 5)
+_RANGE = re.compile(r"(?<![\w.,/-])(" + NUM + r")(?:-|\s?–\s?)(" + NUM + r")(?![\w/-]|\.\d)")
+
+
+# ----------------------------------------------------------------------
+# The rules
+# ----------------------------------------------------------------------
+
+def _email(match, langOf):
+	text = match.group()
+	lang = langOf(text)
+	out = []
+	for part in re.split(r"([@._-])", text):
+		if part == "@":
+			out.append(word(lang, "at"))
+		elif part == ".":
+			out.append(word(lang, "dot"))
+		elif part == "_":
+			out.append(word(lang, "underscore"))
+		elif part == "-":
+			out.append(word(lang, "hyphen"))
+		elif part:
+			out.append(part)
+	return " " + " ".join(out) + " "
+
+
+def _money(lang, currency, amount, magnitude=None):
+	"""₹1,500.50 -> "1,500 rupees 50 paise"; ₹5 lakh -> "5 lakh rupees"; other decimals stay as written"""
+	if magnitude:
+		return f"{amount} {word(lang, _MAGNITUDES[magnitude.lower()])} {word(lang, currency, '2')}"
+	whole, _sep, fraction = amount.partition(".")
+	sub = _SUBUNITS.get(currency)
+	if fraction and sub and len(fraction) <= 2:
+		cents = str(int(fraction.ljust(2, "0")))
+		text = withNumber(lang, currency, whole)
+		if cents != "0":
+			text += " " + withNumber(lang, sub, cents)
+		return text
+	return withNumber(lang, currency, amount)
+
+
+def _currencyBefore(match, lang):
+	return _money(lang, _CURRENCY_NAMES[match.group(1).lower()], match.group(2), match.group(3))
+
+
+def _currencyAfter(match, lang):
+	return _money(lang, _CURRENCY_NAMES[match.group(3).lower()], match.group(1), match.group(2))
+
+
+def _data(match, lang):
+	return withNumber(lang, _DATA_KEYS[match.group(2).lower()], match.group(1))
+
+
+def _unit(match, lang):
+	unit = (match.group(2) or match.group(3) or match.group(4)).replace(" ", "")
+	key = "l" if unit == "L" else _UNIT_KEYS[unit.lower()]
+	return withNumber(lang, key, match.group(1))
+
+
+def _usesHourWords(lang):
+	"""Kannada, Hindi...: "10 ಗಂಟೆ 30 ನಿಮಿಷ"; English and the others: "10 30" """
+	base = baseLanguage(lang)
+	return base in WORDS and base != "en"
+
+
+def _time(match, lang):
+	hours, separator, minutes, seconds, half = match.groups()
+	if separator == "." and not half:
+		return match.group()                       # 10.30 without am or pm is a decimal number
+	h, m = int(hours), int(minutes)
+	s = int(seconds) if seconds is not None else None
+	if _usesHourWords(lang):
+		text = f"{h} {word(lang, 'hour')}"
+		if m:
+			text += f" {m} {word(lang, 'minute')}"
+		if s:
+			text += f" {s} {word(lang, 'second')}"
+	else:
+		if m == 0 and s is None:
+			text = f"{h}" if half else f"{h} {word(lang, 'oclock')}"
+		elif m < 10:
+			text = f"{h} {word(lang, 'oh')} {m}"
+		else:
+			text = f"{h} {m}"
+		if s is not None:
+			text += f" {word(lang, 'and')} {withNumber(lang, 'second', str(s))}"
+	if half:
+		text = _before(word(lang, "am" if half.lower() == "a" else "pm"), text)
+	return text
+
+
+def _durationHM(match, lang):
+	return f"{withNumber(lang, 'hour', match.group(1))} {withNumber(lang, 'minute', match.group(2))}"
+
+
+def _duration(match, lang):
+	number = match.group(1) or match.group(3)
+	unit = (match.group(2) or match.group(4)).lower()
+	return withNumber(lang, _DURATION_KEYS[unit], number)
+
+
+def _names(lang, key):
+	return wordsFor(lang).get(key) or WORDS["en"][key]
+
+
+def _dayName(match, langOf):
+	index = _DAY_ABBR.index(match.group(1)[:3].lower())
+	return _names(langOf(match.group(1)), "days")[index]
+
+
+def _monthName(name, langOf):
+	return _names(langOf(name), "months")[_MONTH_ABBR.index(name[:3].lower())]
+
+
+def _validDate(day, month):
+	return 1 <= month <= 12 and 1 <= day <= 31
+
+
+def _date(match, lang, order):
+	first, separator, second, year = match.groups()
+	if separator == "." and len(year) == 2:
+		return match.group()                       # 1.2.33 is more likely a version number
+	day, month = (int(first), int(second)) if order == DAY_FIRST else (int(second), int(first))
+	if not _validDate(day, month):
+		return match.group()
+	return f"{day} {_names(lang, 'months')[month - 1]} {year}"
+
+
+def _isoDate(match, lang):
+	year, month, day = match.group(1), int(match.group(2)), int(match.group(3))
+	if not _validDate(day, month):
+		return match.group()
+	return f"{day} {_names(lang, 'months')[month - 1]} {year}"
+
+
+def _sign(match, lang):
+	key = {"+": "plus", "-": "minus", "−": "minus", "±": "plusminus"}[match.group(1)]
+	return word(lang, key) + " "
+
+
+def _range(match, lang):
+	# English "5 to 10", Kannada "5 ರಿಂದ 10", Hindi "5 से 10"
+	return f"{match.group(1)} {word(lang, 'to')} {match.group(2)}"
+
+
+def apply(text, rules, numberLang, langOf, dateOrder=DAY_FIRST):
+	"""Returns the text with the chosen rules applied.
+	rules: a set of rule names. numberLang: the language that reads the numbers; the words that go with a number are
+	written in it. langOf(text) -> the language of a piece of text (for email addresses and weekday and month names)"""
+	if not rules or not text:
+		return text
+	if NAMES not in rules and not any(c.isdigit() or c == "@" for c in text):
+		return text
+	lang = numberLang
+	if EMAILS in rules and "@" in text:
+		text = _EMAIL.sub(lambda m: _email(m, langOf), text)
+	if DATES in rules:
+		text = _ISO_DATE.sub(lambda m: _isoDate(m, lang), text)
+		text = _DATE.sub(lambda m: _date(m, lang, dateOrder), text)
+	if TIMES in rules:
+		text = _TIME.sub(lambda m: _time(m, lang), text)
+		text = _DURATION_HM.sub(lambda m: _durationHM(m, lang), text)
+		text = _DURATION.sub(lambda m: _duration(m, lang), text)
+	if CURRENCY in rules:
+		text = _CURRENCY_BEFORE.sub(lambda m: _currencyBefore(m, lang), text)
+		text = _CURRENCY_AFTER.sub(lambda m: _currencyAfter(m, lang), text)
+	if DATA_SIZES in rules:
+		text = _DATA.sub(lambda m: _data(m, lang), text)
+	if UNITS in rules:
+		text = _UNITS.sub(lambda m: _unit(m, lang), text)
+	if NAMES in rules:
+		text = _DAY.sub(lambda m: _dayName(m, langOf), text)
+		text = _MONTH_BEFORE.sub(lambda m: _monthName(m.group(1), langOf), text)
+		text = _MONTH_AFTER.sub(lambda m: " " + _monthName(m.group(2), langOf), text)
+	if SIGNS in rules:
+		text = _PLUSMINUS_BETWEEN.sub(" " + word(lang, "plusminus") + " ", text)
+		text = _SIGN.sub(lambda m: _sign(m, lang), text)
+	if RANGES in rules:
+		text = _RANGE.sub(lambda m: _range(m, lang), text)
+	return re.sub(r"(?<=\S)  +", " ", text)
+

@@ -34,8 +34,9 @@ The window has these controls, in this order:
 4. **Voice, rate, pitch and other settings** button: opens a separate window (see below).
 5. **Language detection and scripts** button: opens a separate window (see below).
 6. **Number and symbol processing** button: opens a separate window (see below).
-7. **Check for updates automatically when NVDA starts**: on by default. See "Updates" below.
-8. **Check for updates now** button.
+7. **Emails, currency, units, dates and times** button: opens a separate window (see below).
+8. **Check for updates automatically when NVDA starts**: on by default. See "Updates" below.
+9. **Check for updates now** button.
 
 In the list "Language to set up", a language that you have set up also shows its synthesizer, for example "Kannada, kn (uses IBMTTS)". So you can find your languages quickly.
 
@@ -83,6 +84,28 @@ Press the button "Number and symbol processing" in the AutoLang settings window.
 6. **Use the punctuation level set for each language**: see "Punctuation levels".
 
 Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.
+
+## Emails, currency, units, dates and times window
+
+Press the button "Emails, currency, units, dates and times" in the AutoLang settings window. Each check box makes one kind of text read as words. All are off by default; check the ones you want.
+
+The words that go with a number (rupees, centimetres, minutes ...) are spoken in the language that reads the numbers (see "Language for numbers"). Email addresses and weekday and month names use the language of their own text. AutoLang has these words in English, Kannada and Hindi (also used for Marathi, Sanskrit and Nepali); other languages use the English words.
+
+| Check box | Written | Read (English) | Read (Kannada) |
+|---|---|---|---|
+| Email addresses | dr.raikar@gmail.com | dr dot raikar at gmail dot com | (in the language of the address) |
+| Currency | ₹1,500.50, Rs. 500/-, ₹5 lakh, $3.99 | 1,500 rupees 50 paise, 500 rupees, 5 lakh rupees, 3 dollars 99 cents | 1,500 ರೂಪಾಯಿ 50 ಪೈಸೆ, 5 ಲಕ್ಷ ರೂಪಾಯಿ |
+| Units of measurement | 5 cm, 2.5 m, 250g, 2 l, 25°C, 50%, 60 km/h | 5 centimetres, 2.5 metres, 250 grams, 2 litres, 25 degrees Celsius, 50 percent, 60 kilometres per hour | 5 ಸೆಂಟಿಮೀಟರ್, ಶೇಕಡ 50 |
+| File and data sizes | 10 MB, 4 GB, 100 Mbps | 10 megabytes, 4 gigabytes, 100 megabits per second | 10 ಮೆಗಾಬೈಟ್ |
+| Times and durations | 10:30 am, 9:05, 45 sec, 2 hrs, 2h 30m | 10 30 A M, 9 oh 5, 45 seconds, 2 hours, 2 hours 30 minutes | ಪೂರ್ವಾಹ್ನ 10 ಗಂಟೆ 30 ನಿಮಿಷ |
+| Short weekday and month names | Mon, 4 Dec | Monday, 4 December | |
+| Dates written in numbers | 04/12/2026, 2026-12-04 | 4 December 2026 | 4 ಡಿಸೆಂಬರ್ 2026 |
+| Plus and minus signs before numbers | +91, -5, ±2 | plus 91, minus 5, plus or minus 2 | ಪ್ಲಸ್ 91, ಮೈನಸ್ 5 |
+| Ranges between numbers as "to" | 5-10 | 5 to 10 | 5 ರಿಂದ 10 |
+
+**Order of dates written in numbers**: "Day, month, year" (04/12/2026 is 4 December, as in India) or "Month, day, year" (April 12, as in the USA). Dates written year first (2026-12-04) are always clear. Available only while "Dates written in numbers" is checked.
+
+To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; phone numbers such as 080-2345 are read as ranges only if "Ranges" is checked. A time without am or pm written with a full stop (10.30) is a decimal number.
 
 ## Settings ring
 

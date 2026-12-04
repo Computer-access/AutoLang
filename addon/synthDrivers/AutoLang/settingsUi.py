@@ -152,6 +152,9 @@ class AutoLangSettingsDialog(SettingsDialog):
 		# Translators: Button of the AutoLang settings window
 		self.numbersButton = helper.addItem(wx.Button(self, label=_("&Number and symbol processing...")))
 		self.numbersButton.Bind(wx.EVT_BUTTON, self.onNumbers)
+		# Translators: Button of the AutoLang settings window
+		self.textRulesButton = helper.addItem(wx.Button(self, label=_("E&mails, currency, units, dates and times...")))
+		self.textRulesButton.Bind(wx.EVT_BUTTON, self.onTextRules)
 
 		# Translators: A check box of the AutoLang settings window
 		self.autoUpdateCheck = helper.addItem(wx.CheckBox(self, label=_("Check for &updates automatically when NVDA starts")))
@@ -290,6 +293,11 @@ class AutoLangSettingsDialog(SettingsDialog):
 		dialog = NumbersSymbolsDialog(self, self.driver, multiInstanceAllowed=True)
 		dialog.ShowModal()
 		self.numbersButton.SetFocus()
+
+	def onTextRules(self, evt):
+		dialog = TextRulesDialog(self, self.driver, multiInstanceAllowed=True)
+		dialog.ShowModal()
+		self.textRulesButton.SetFocus()
 
 	def onCheckUpdates(self, evt):
 		autoUpdate.checkNow()
@@ -488,3 +496,33 @@ class NumbersSymbolsDialog(_FieldsDialog):
 
 	def takeValues(self, values):
 		self.driver.applyNumberSymbolValues(values)
+
+
+class TextRulesDialog(_FieldsDialog):
+	"""Special text read as words: email addresses, currency, units, data sizes, times and durations, weekday and
+	month names, dates written in numbers, plus and minus signs, ranges"""
+
+	def __init__(self, parent, driver, **kwargs):
+		# Translators: Title of the window of special text
+		self.title = _("Emails, currency, units, dates and times")
+		super().__init__(parent, driver, **kwargs)
+
+	def getFields(self):
+		return self.driver.getTextRuleFields()
+
+	def makeSettings(self, settingsSizer):
+		super().makeSettings(settingsSizer)
+		# The order of dates can be chosen only while dates are read as words
+		controls = {field["id"]: control for field, control in self.controls}
+		check, order = controls.get("dates"), controls.get("dateOrder")
+		if check is not None and order is not None:
+			order.Enable(check.GetValue())
+
+			def onCheck(evt):
+				order.Enable(check.GetValue())
+				evt.Skip()
+
+			check.Bind(wx.EVT_CHECKBOX, onCheck)
+
+	def takeValues(self, values):
+		self.driver.applyTextRuleValues(values)

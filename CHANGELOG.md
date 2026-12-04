@@ -7,6 +7,7 @@ All notable changes to AutoLang are listed here. Versions are written as `year.m
 ### Added
 - **Read long numbers digit by digit (such as account and mobile numbers)**, in the Number and symbol processing window, with **Minimum number of digits in a long number** (6 by default; for example 5 or 6). Shorter numbers follow the number reading style, so amounts and years stay whole.
 - A command to turn it on or off (assign a key in Input gestures, category AutoLang). The AutoLang status reports it too.
+- **Emails, currency, units, dates and times** window (a new button in the AutoLang settings window): email addresses, currency (₹, Rs, $, €, £, ¥, with paise and cents, lakh and crore), units of measurement, file and data sizes, times and durations, short weekday and month names, dates written in numbers (day-first or month-first), plus and minus signs, and ranges (5-10 as "5 to 10") can each be read as words. Words are in English, Kannada or Hindi, in the language that reads the numbers. All off by default.
 
 ### Changed
 - The Number and symbol processing window lists only the default language and the languages you have configured, instead of every language.

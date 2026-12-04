@@ -33,6 +33,7 @@ except Exception:
 	characterProcessing = None
 
 from . import languageDetection
+from . import textRules
 
 addonHandler.initTranslation()
 
@@ -176,6 +177,8 @@ numberMode = string(default="default")
 numberGrouping = string(default="whole")
 longNumbers = boolean(default=False)
 longNumberDigits = integer(default={LONG_NUMBER_DEFAULT})
+textRules = string(default="")
+dateOrder = string(default="dmy")
 symbolMode = string(default="default")
 symbolBase = integer(default=-1)
 symbolLanguages = string(default="")
@@ -340,6 +343,11 @@ def _installTextHook(driver):
 		drv = _activeDriver
 		if drv is not None:
 			try:
+				# emails, currency, units, dates and times: changed before NVDA turns their signs into words
+				text = drv.applyTextRules(text)
+			except Exception:
+				log.debugWarning("AutoLang: the reading of special text failed", exc_info=True)
+			try:
 				newLocale = drv._getSymbolLocale(text, locale)
 				level = drv._getSymbolLevelForText(text, symbolLevel)
 				if newLocale is not None:
@@ -443,6 +451,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		# Numbers of at least longNumberDigits digits are read digit by digit (when longNumbers is on)
 		self.longNumbers = False
 		self.longNumberDigits = LONG_NUMBER_DEFAULT
+		# Special text read as words: emails, currency, units... (textRules.ALL_RULES); all off at first
+		self.textRules = set()
+		self.dateOrder = textRules.DAY_FIRST
 		self.symbolMode = SYMBOLS_DEFAULT
 		self.symbolBase = -1
 		# with SYMBOLS_CHOSEN: the languages whose own names of symbols are used
@@ -552,6 +563,11 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		for key in ("numberMode", "numberGrouping", "symbolMode", "symbolBase", "minSwitchLetters", "longNumberDigits"):
 			if section[key] != getattr(self, key):
 				section[key] = getattr(self, key)
+		rules = ",".join(rule for rule in textRules.ALL_RULES if rule in self.textRules)
+		if (section["textRules"] or "") != rules:
+			section["textRules"] = rules
+		if section["dateOrder"] != self.dateOrder:
+			section["dateOrder"] = self.dateOrder
 		switch = json.dumps(sorted(self.switchLanguages)) if self.switchLanguages else ""
 		if (section["switchLanguages"] or "") != switch:
 			section["switchLanguages"] = switch
@@ -615,6 +631,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		value = section["longNumbers"]
 		self.longNumbers = value if isinstance(value, bool) else False
 		self.longNumberDigits = max(LONG_NUMBER_MIN, min(LONG_NUMBER_MAX, int(self.longNumberDigits)))
+		value = section["textRules"]
+		self.textRules = {rule for rule in (value or "").split(",") if rule in textRules.ALL_RULES} if isinstance(value, str) else set()
+		value = section["dateOrder"]
+		self.dateOrder = value if value in textRules.DATE_ORDERS else textRules.DAY_FIRST
 		self.switchLanguages = self._loadLanguageList(section["switchLanguages"])
 		self.symbolLanguages = self._loadLanguageList(section["symbolLanguages"])
 		if self.symbolBase == -1 and any(s.symbolLevel is not None for s in self._settings.values()):
@@ -1731,6 +1751,57 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def numberLanguage(self):
 		"""A language chosen for all numbers (the digits of every script), or None (default language / text around)"""
 		return self.numberMode if self.numberMode in self.availableVoices else None
+
+	def _textLanguage(self, text):
+		"""The language AutoLang reads this text in (from its script), or the default language"""
+		if not self.useUnicodeLanguageDetection:
+			return self._voice
+		lang = languageDetection.detectTextLanguage(text, self._scriptSettings)
+		return self.allowedLanguage(lang) if lang else self._voice
+
+	def applyTextRules(self, text):
+		"""Emails, currency, units, data sizes, times, names, dates, signs and ranges as words (textRules). The words
+		that go with a number are in the language that reads the numbers"""
+		if not self.textRules or not isinstance(text, str):
+			return text
+		numberLang = self.numberLanguage()
+		if numberLang is None:
+			numberLang = self._textLanguage(text) if self.numberMode == NUMBERS_AUTO else self._voice
+		return textRules.apply(text, self.textRules, numberLang, self._textLanguage, self.dateOrder)
+
+	def getTextRuleFields(self):
+		"""The window "Emails, currency, units, dates and times": one check box for each kind of text"""
+		# Translators: Check boxes of the window "Emails, currency, units, dates and times". The examples show
+		# what is read
+		labels = (
+			(textRules.EMAILS, _("&Email addresses (name at gmail dot com)")),
+			(textRules.CURRENCY, _("&Currency (₹1,500.50 as 1,500 rupees 50 paise; $, €, £, ¥)")),
+			(textRules.UNITS, _("&Units of measurement (5 cm, 2 kg, 3 l, 25°C, 50%)")),
+			(textRules.DATA_SIZES, _("&File and data sizes (10 MB, 4 GB, 100 Mbps)")),
+			(textRules.TIMES, _("&Times and durations (10:30 am, 45 sec, 2 hrs)")),
+			(textRules.NAMES, _("Short &weekday and month names (Mon, Dec)")),
+			(textRules.DATES, _("&Dates written in numbers (04/12/2026, 2026-12-04)")),
+			(textRules.SIGNS, _("&Plus and minus signs before numbers (+91, -5, ±2)")),
+			(textRules.RANGES, _("&Ranges between numbers as \"to\" (5-10)")),
+		)
+		fields = [dict(id=rule, kind="check", label=label, value=rule in self.textRules) for rule, label in labels]
+		fields.append(dict(
+			# Translators: A list of the window "Emails, currency, units, dates and times"
+			id="dateOrder", kind="choice", label=_("Order of dates written in numbers"),
+			options=[
+				# Translators: A choice of "Order of dates written in numbers"
+				(textRules.DAY_FIRST, _("Day, month, year (04/12/2026 is 4 December)")),
+				# Translators: A choice of "Order of dates written in numbers"
+				(textRules.MONTH_FIRST, _("Month, day, year (04/12/2026 is April 12)")),
+			],
+			value=self.dateOrder,
+		))
+		return fields
+
+	def applyTextRuleValues(self, values):
+		self.textRules = {rule for rule in textRules.ALL_RULES if values.get(rule, rule in self.textRules)}
+		if values.get("dateOrder") in textRules.DATE_ORDERS:
+			self.dateOrder = values["dateOrder"]
 
 	def _numberSplitting(self):
 		"""(size, longMinimum) for languageDetection.groupDigits; (0, 0) when numbers are read whole"""

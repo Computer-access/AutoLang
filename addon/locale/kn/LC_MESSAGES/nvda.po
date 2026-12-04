@@ -352,3 +352,45 @@ msgid ""
 msgstr ""
 "ದೀರ್ಘ ಸಂಖ್ಯೆಗಳನ್ನು (ಉದಾ: ಖಾತೆ, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ) ಒಂದೊಂದೇ ಅಂಕೆಯಾಗಿ ಓದುವುದನ್ನು "
 "ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"
+
+msgid "E&mails, currency, units, dates and times..."
+msgstr "ಈ&ಮೇಲ್, ಕರೆನ್ಸಿ, ಅಳತೆಗಳು, ದಿನಾಂಕ ಮತ್ತು ಸಮಯ..."
+
+msgid "Emails, currency, units, dates and times"
+msgstr "ಈಮೇಲ್, ಕರೆನ್ಸಿ, ಅಳತೆಗಳು, ದಿನಾಂಕ ಮತ್ತು ಸಮಯ"
+
+msgid "&Email addresses (name at gmail dot com)"
+msgstr "&ಈಮೇಲ್ ವಿಳಾಸಗಳು (name ಅಟ್ gmail ಡಾಟ್ com)"
+
+msgid "&Currency (₹1,500.50 as 1,500 rupees 50 paise; $, €, £, ¥)"
+msgstr "&ಕರೆನ್ಸಿ (₹1,500.50 ಅನ್ನು 1,500 ರೂಪಾಯಿ 50 ಪೈಸೆ ಎಂದು; $, €, £, ¥)"
+
+msgid "&Units of measurement (5 cm, 2 kg, 3 l, 25°C, 50%)"
+msgstr "&ಅಳತೆಯ ಘಟಕಗಳು (5 cm, 2 kg, 3 l, 25°C, 50%)"
+
+msgid "&File and data sizes (10 MB, 4 GB, 100 Mbps)"
+msgstr "&ಫೈಲ್ ಮತ್ತು ಡೇಟಾ ಗಾತ್ರಗಳು (10 MB, 4 GB, 100 Mbps)"
+
+msgid "&Times and durations (10:30 am, 45 sec, 2 hrs)"
+msgstr "&ಸಮಯ ಮತ್ತು ಅವಧಿ (10:30 am, 45 sec, 2 hrs)"
+
+msgid "Short &weekday and month names (Mon, Dec)"
+msgstr "&ವಾರ ಮತ್ತು ತಿಂಗಳುಗಳ ಸಂಕ್ಷಿಪ್ತ ಹೆಸರುಗಳು (Mon, Dec)"
+
+msgid "&Dates written in numbers (04/12/2026, 2026-12-04)"
+msgstr "ಸಂಖ್ಯೆಗಳಲ್ಲಿ ಬರೆದ &ದಿನಾಂಕಗಳು (04/12/2026, 2026-12-04)"
+
+msgid "&Plus and minus signs before numbers (+91, -5, ±2)"
+msgstr "ಸಂಖ್ಯೆಗಳ ಹಿಂದಿನ &ಪ್ಲಸ್ ಮತ್ತು ಮೈನಸ್ ಚಿಹ್ನೆಗಳು (+91, -5, ±2)"
+
+msgid "&Ranges between numbers as \"to\" (5-10)"
+msgstr "ಸಂಖ್ಯೆಗಳ ನಡುವಿನ &ವ್ಯಾಪ್ತಿ \"ರಿಂದ\" ಎಂದು (5-10 ಅನ್ನು 5 ರಿಂದ 10)"
+
+msgid "Order of dates written in numbers"
+msgstr "ಸಂಖ್ಯೆಗಳಲ್ಲಿ ಬರೆದ ದಿನಾಂಕಗಳ ಕ್ರಮ"
+
+msgid "Day, month, year (04/12/2026 is 4 December)"
+msgstr "ದಿನ, ತಿಂಗಳು, ವರ್ಷ (04/12/2026 ಎಂದರೆ 4 ಡಿಸೆಂಬರ್)"
+
+msgid "Month, day, year (04/12/2026 is April 12)"
+msgstr "ತಿಂಗಳು, ದಿನ, ವರ್ಷ (04/12/2026 ಎಂದರೆ ಏಪ್ರಿಲ್ 12)"

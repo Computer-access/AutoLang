@@ -41,6 +41,7 @@
 <li><strong>Voice, rate, pitch and other settings</strong> button: opens a separate window (see below).</li>
 <li><strong>Language detection and scripts</strong> button: opens a separate window (see below).</li>
 <li><strong>Number and symbol processing</strong> button: opens a separate window (see below).</li>
+<li><strong>Emails, currency, units, dates and times</strong> button: opens a separate window (see below).</li>
 <li><strong>Check for updates automatically when NVDA starts</strong>: on by default. See "Updates" below.</li>
 <li><strong>Check for updates now</strong> button.</li>
 </ol>
@@ -80,6 +81,77 @@
 <li><strong>Use the punctuation level set for each language</strong>: see "Punctuation levels".</li>
 </ol>
 <p>Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.</p>
+<h2>Emails, currency, units, dates and times window</h2>
+<p>Press the button "Emails, currency, units, dates and times" in the AutoLang settings window. Each check box makes one kind of text read as words. All are off by default; check the ones you want.</p>
+<p>The words that go with a number (rupees, centimetres, minutes ...) are spoken in the language that reads the numbers (see "Language for numbers"). Email addresses and weekday and month names use the language of their own text. AutoLang has these words in English, Kannada and Hindi (also used for Marathi, Sanskrit and Nepali); other languages use the English words.</p>
+<table>
+<thead>
+<tr>
+<th>Check box</th>
+<th>Written</th>
+<th>Read (English)</th>
+<th>Read (Kannada)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email addresses</td>
+<td>dr.raikar@gmail.com</td>
+<td>dr dot raikar at gmail dot com</td>
+<td>(in the language of the address)</td>
+</tr>
+<tr>
+<td>Currency</td>
+<td>₹1,500.50, Rs. 500/-, ₹5 lakh, $3.99</td>
+<td>1,500 rupees 50 paise, 500 rupees, 5 lakh rupees, 3 dollars 99 cents</td>
+<td>1,500 ರೂಪಾಯಿ 50 ಪೈಸೆ, 5 ಲಕ್ಷ ರೂಪಾಯಿ</td>
+</tr>
+<tr>
+<td>Units of measurement</td>
+<td>5 cm, 2.5 m, 250g, 2 l, 25°C, 50%, 60 km/h</td>
+<td>5 centimetres, 2.5 metres, 250 grams, 2 litres, 25 degrees Celsius, 50 percent, 60 kilometres per hour</td>
+<td>5 ಸೆಂಟಿಮೀಟರ್, ಶೇಕಡ 50</td>
+</tr>
+<tr>
+<td>File and data sizes</td>
+<td>10 MB, 4 GB, 100 Mbps</td>
+<td>10 megabytes, 4 gigabytes, 100 megabits per second</td>
+<td>10 ಮೆಗಾಬೈಟ್</td>
+</tr>
+<tr>
+<td>Times and durations</td>
+<td>10:30 am, 9:05, 45 sec, 2 hrs, 2h 30m</td>
+<td>10 30 A M, 9 oh 5, 45 seconds, 2 hours, 2 hours 30 minutes</td>
+<td>ಪೂರ್ವಾಹ್ನ 10 ಗಂಟೆ 30 ನಿಮಿಷ</td>
+</tr>
+<tr>
+<td>Short weekday and month names</td>
+<td>Mon, 4 Dec</td>
+<td>Monday, 4 December</td>
+<td></td>
+</tr>
+<tr>
+<td>Dates written in numbers</td>
+<td>04/12/2026, 2026-12-04</td>
+<td>4 December 2026</td>
+<td>4 ಡಿಸೆಂಬರ್ 2026</td>
+</tr>
+<tr>
+<td>Plus and minus signs before numbers</td>
+<td>+91, -5, ±2</td>
+<td>plus 91, minus 5, plus or minus 2</td>
+<td>ಪ್ಲಸ್ 91, ಮೈನಸ್ 5</td>
+</tr>
+<tr>
+<td>Ranges between numbers as "to"</td>
+<td>5-10</td>
+<td>5 to 10</td>
+<td>5 ರಿಂದ 10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Order of dates written in numbers</strong>: "Day, month, year" (04/12/2026 is 4 December, as in India) or "Month, day, year" (April 12, as in the USA). Dates written year first (2026-12-04) are always clear. Available only while "Dates written in numbers" is checked.</p>
+<p>To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; phone numbers such as 080-2345 are read as ranges only if "Ranges" is checked. A time without am or pm written with a full stop (10.30) is a decimal number.</p>
 <h2>Settings ring</h2>
 <p>Use NVDA+Control+Left or Right arrow to move between the settings, and NVDA+Control+Up or Down arrow to change the value. If your NVDA key is CapsLock, use CapsLock+Control+arrows.</p>
 <p>The ring works on the language chosen in "Language to set up" (in the AutoLang settings window or in the ring). It has:</p>
