@@ -25,7 +25,7 @@ NVDA's own Speech settings show only **Default language** for AutoLang. All the 
 
 The window has these controls, in this order:
 
-1. **Languages**: the list of all languages, with a check box for each one. The Indian languages come first, then all the others.
+1. **Languages**: the list of all languages, with a check box for each one. The Indian languages come first, then English, then all the others.
     * **Check** (Space) every language that AutoLang should switch to automatically, for example Kannada, Sanskrit, Hindi, Marathi and English. Text of a language that is not checked is read in the default language. At first all languages are checked: clear the ones you never read, so that a stray letter of another script never changes the voice.
     * The **selected** language (where you are in the list) is the one that the next controls set up.
     * The default language is marked "default language" and is always checked.
@@ -74,7 +74,7 @@ Document language tags (for example en-US in a web page) are understood by their
 
 ## Number and symbol processing window
 
-Press the button "Number and symbol processing" in the AutoLang settings window. The language lists in this window show only the default language and the languages you have configured (chosen a synthesizer or voice for), Indian languages first.
+Press the button "Number and symbol processing" in the AutoLang settings window. The language lists in this window show only the default language and the languages checked in the Languages list of the AutoLang settings window, in the same order. (While every language is still checked, they show the languages you have configured: chosen a synthesizer or voice for.)
 
 1. **Language for numbers**: "Default language", "Language of the surrounding text", or one of your configured languages, for example "Kannada". With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.
 2. **Number reading style**: "Whole number (12345)" (as the synthesizer reads it), "Single digits (1 2 3 4 5)", "Groups of two digits (12 34 5)" or "Groups of three digits (123 45)". Spelling is never changed.
@@ -87,11 +87,25 @@ Press OK to go back to the AutoLang settings window; the values are saved when y
 
 ## Emails, currency, units, dates and times window
 
-Press the button "Emails, currency, units, dates and times" in the AutoLang settings window. Each check box makes one kind of text read as words. All are off by default; check the ones you want.
+Press the button "Emails, currency, units, dates and times" in the AutoLang settings window. There is one list for each kind of text. Its first choice, **None (as written)**, leaves the text alone; the other choices are reading styles. All are None by default.
+
+| List | Choices after None |
+|---|---|
+| Read email addresses as | Words (name at gmail dot com); Indian style (name at the rate gmail dot com); English words in every language; Letter by letter (n a m e at g m a i l dot c o m) |
+| Read currency as | Words (1,500 rupees 50 paise); Indian lakh and crore (₹1,50,000 as 1 lakh 50 thousand rupees); Indian cheque style (rupees 1,500 and 50 paise only) |
+| Read units of measurement as | Words (5 centimetres) |
+| Read file and data sizes as | Words (10 megabytes); Letters (10 M B) |
+| Read times and durations as | As written (14 30, 10 30 A M); 12-hour clock (14:30 as 2 30 P M); Indian style, part of the day (2 30 in the afternoon; ಮಧ್ಯಾಹ್ನ 2 ಗಂಟೆ 30 ನಿಮಿಷ: morning 4 to 11, afternoon 12 to 3, evening 4 to 7, night 8 to 3) |
+| Read short weekday and month names as | Full names (Monday, December) |
+| Read dates written in numbers as | Day, month, year; Month, day, year; either one with the weekday (4 December 2026, Friday) |
+| Read plus and minus signs before numbers as | Words (plus 91, minus 5) |
+| Read ranges between numbers as | 5 to 10; Full (from 5 to 10, 5 ರಿಂದ 10 ರವರೆಗೆ, 5 से 10 तक) |
+
+The table below shows the words style of each list.
 
 The words that go with a number (rupees, centimetres, minutes ...) are spoken in the language that reads the numbers (see "Language for numbers"). Email addresses and weekday and month names use the language of their own text. AutoLang has these words in English, Kannada and Hindi (also used for Marathi, Sanskrit and Nepali); other languages use the English words.
 
-| Check box | Written | Read (English) | Read (Kannada) |
+| List | Written | Read (English) | Read (Kannada) |
 |---|---|---|---|
 | Email addresses | dr.raikar@gmail.com | dr dot raikar at gmail dot com | (in the language of the address) |
 | Currency | ₹1,500.50, Rs. 500/-, ₹5 lakh, $3.99 | 1,500 rupees 50 paise, 500 rupees, 5 lakh rupees, 3 dollars 99 cents | 1,500 ರೂಪಾಯಿ 50 ಪೈಸೆ, 5 ಲಕ್ಷ ರೂಪಾಯಿ |
@@ -103,9 +117,9 @@ The words that go with a number (rupees, centimetres, minutes ...) are spoken in
 | Plus and minus signs before numbers | +91, -5, ±2 | plus 91, minus 5, plus or minus 2 | ಪ್ಲಸ್ 91, ಮೈನಸ್ 5 |
 | Ranges between numbers as "to" | 5-10 | 5 to 10 | 5 ರಿಂದ 10 |
 
-**Order of dates written in numbers**: "Day, month, year" (04/12/2026 is 4 December, as in India) or "Month, day, year" (April 12, as in the USA). Dates written year first (2026-12-04) are always clear. Available only while "Dates written in numbers" is checked.
+**Dates**: "Day, month, year" (04/12/2026 is 4 December, as in India) or "Month, day, year" (12 April, as in the USA). Dates written year first (2026-12-04) are always clear.
 
-To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; phone numbers such as 080-2345 are read as ranges only if "Ranges" is checked. A time without am or pm written with a full stop (10.30) is a decimal number.
+To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; phone numbers such as 080-2345 are read as ranges only if "Ranges" is not None. A time without am or pm written with a full stop (10.30) is a decimal number.
 
 ## Settings ring
 

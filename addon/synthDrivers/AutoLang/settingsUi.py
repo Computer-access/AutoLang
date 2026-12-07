@@ -125,7 +125,7 @@ class AutoLangSettingsDialog(SettingsDialog):
 		self.defaultLang = driver.voice
 		# ONE list of all languages: a check box = AutoLang switches to that language automatically; the selected
 		# language is the one that the controls below set up
-		self.languageIds = driver.orderedLanguages()          # Indian languages first
+		self.languageIds = driver.orderedLanguages()          # Indian languages first, then English
 		self.languageChoice = helper.addLabeledControl(
 			# Translators: Label of the list of languages of the AutoLang settings window
 			_("&Languages (check the languages to switch to automatically; the selected language is set up below)"),
@@ -508,21 +508,8 @@ class TextRulesDialog(_FieldsDialog):
 		super().__init__(parent, driver, **kwargs)
 
 	def getFields(self):
+		# one list for each kind of text: None (as written) or a reading style
 		return self.driver.getTextRuleFields()
-
-	def makeSettings(self, settingsSizer):
-		super().makeSettings(settingsSizer)
-		# The order of dates can be chosen only while dates are read as words
-		controls = {field["id"]: control for field, control in self.controls}
-		check, order = controls.get("dates"), controls.get("dateOrder")
-		if check is not None and order is not None:
-			order.Enable(check.GetValue())
-
-			def onCheck(evt):
-				order.Enable(check.GetValue())
-				evt.Skip()
-
-			check.Bind(wx.EVT_CHECKBOX, onCheck)
 
 	def takeValues(self, values):
 		self.driver.applyTextRuleValues(values)

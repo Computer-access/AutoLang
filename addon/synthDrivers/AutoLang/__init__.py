@@ -452,8 +452,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self.longNumbers = False
 		self.longNumberDigits = LONG_NUMBER_DEFAULT
 		# Special text read as words: emails, currency, units... (textRules.ALL_RULES); all off at first
-		self.textRules = set()
-		self.dateOrder = textRules.DAY_FIRST
+		# {rule: reading style}; a rule that is not here is not read (style None)
+		self.textRules = {}
 		self.symbolMode = SYMBOLS_DEFAULT
 		self.symbolBase = -1
 		# with SYMBOLS_CHOSEN: the languages whose own names of symbols are used
@@ -563,11 +563,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		for key in ("numberMode", "numberGrouping", "symbolMode", "symbolBase", "minSwitchLetters", "longNumberDigits"):
 			if section[key] != getattr(self, key):
 				section[key] = getattr(self, key)
-		rules = ",".join(rule for rule in textRules.ALL_RULES if rule in self.textRules)
+		rules = textRules.formatStyles(self.textRules)
 		if (section["textRules"] or "") != rules:
 			section["textRules"] = rules
-		if section["dateOrder"] != self.dateOrder:
-			section["dateOrder"] = self.dateOrder
 		switch = json.dumps(sorted(self.switchLanguages)) if self.switchLanguages else ""
 		if (section["switchLanguages"] or "") != switch:
 			section["switchLanguages"] = switch
@@ -631,10 +629,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		value = section["longNumbers"]
 		self.longNumbers = value if isinstance(value, bool) else False
 		self.longNumberDigits = max(LONG_NUMBER_MIN, min(LONG_NUMBER_MAX, int(self.longNumberDigits)))
-		value = section["textRules"]
-		self.textRules = {rule for rule in (value or "").split(",") if rule in textRules.ALL_RULES} if isinstance(value, str) else set()
-		value = section["dateOrder"]
-		self.dateOrder = value if value in textRules.DATE_ORDERS else textRules.DAY_FIRST
+		# "emails=atTheRate,dates=dmy"; an older version saved "emails,dates" with the date order apart (dateOrder)
+		self.textRules = textRules.parseStyles(section["textRules"], section["dateOrder"])
 		self.switchLanguages = self._loadLanguageList(section["switchLanguages"])
 		self.symbolLanguages = self._loadLanguageList(section["symbolLanguages"])
 		if self.symbolBase == -1 and any(s.symbolLevel is not None for s in self._settings.values()):
@@ -1319,10 +1315,14 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
 	def getConfiguredLanguages(self, chosen=None):
 		"""The languages offered in the Number and symbol processing window: the default language and the languages
-		that are set up (a synthesizer or voice chosen), Indian languages first - not the hundred languages of the
-		synthesizers. A language already chosen there (chosen) stays in the list, so that a saved choice is kept"""
-		return [lang for lang in self.orderedLanguages()
-		        if lang == self._voice or lang == chosen or self.isLanguageSetUp(lang)]
+		checked in the language list of the settings window, in its order. While every language is checked (no
+		choice made yet), the languages that are set up (a synthesizer or voice chosen) - not the hundred languages of
+		the synthesizers. A language already chosen there (chosen) stays in the list, so that a saved choice is kept"""
+		if self.switchLanguages:
+			wanted = lambda lang: lang in self.switchLanguages
+		else:
+			wanted = self.isLanguageSetUp
+		return [lang for lang in self.orderedLanguages() if lang == self._voice or lang == chosen or wanted(lang)]
 
 	def _loadLanguageList(self, text):
 		try:
@@ -1339,10 +1339,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self.switchLanguages = set() if chosen >= set(self.availableVoices) else (chosen | {self._voice})
 
 	def orderedLanguages(self):
-		"""all languages for the lists: the Indian languages first, then the others; each part by name"""
+		"""all languages for the lists: the Indian languages first, then English, then the others; each part by name"""
 		key = lambda lang: _languageName(lang).lower()
-		indian = sorted((lang for lang in self.availableVoices if lang in INDIAN_LANGUAGES), key=key)
-		return indian + sorted((lang for lang in self.availableVoices if lang not in INDIAN_LANGUAGES), key=key)
+		group = lambda lang: 0 if lang in INDIAN_LANGUAGES else 1 if _baseLanguage(lang) == "en" else 2
+		return sorted(self.availableVoices, key=lambda lang: (group(lang), key(lang)))
 
 	def getNumberSymbolFields(self):
 		"""The window "Number and symbol processing": numbers and symbols are set up the same way"""
@@ -1767,41 +1767,71 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		numberLang = self.numberLanguage()
 		if numberLang is None:
 			numberLang = self._textLanguage(text) if self.numberMode == NUMBERS_AUTO else self._voice
-		return textRules.apply(text, self.textRules, numberLang, self._textLanguage, self.dateOrder)
+		return textRules.apply(text, self.textRules, numberLang, self._textLanguage)
 
 	def getTextRuleFields(self):
-		"""The window "Emails, currency, units, dates and times": one check box for each kind of text"""
-		# Translators: Check boxes of the window "Emails, currency, units, dates and times". The examples show
-		# what is read
-		labels = (
-			(textRules.EMAILS, _("&Email addresses (name at gmail dot com)")),
-			(textRules.CURRENCY, _("&Currency (₹1,500.50 as 1,500 rupees 50 paise; $, €, £, ¥)")),
-			(textRules.UNITS, _("&Units of measurement (5 cm, 2 kg, 3 l, 25°C, 50%)")),
-			(textRules.DATA_SIZES, _("&File and data sizes (10 MB, 4 GB, 100 Mbps)")),
-			(textRules.TIMES, _("&Times and durations (10:30 am, 45 sec, 2 hrs)")),
-			(textRules.NAMES, _("Short &weekday and month names (Mon, Dec)")),
-			(textRules.DATES, _("&Dates written in numbers (04/12/2026, 2026-12-04)")),
-			(textRules.SIGNS, _("&Plus and minus signs before numbers (+91, -5, ±2)")),
-			(textRules.RANGES, _("&Ranges between numbers as \"to\" (5-10)")),
+		"""The window "Emails, currency, units, dates and times": one list for each kind of text. The first choice,
+		None, leaves the text as it is written; the others are reading styles (textRules.STYLES)"""
+		T = textRules
+		# Translators: The first choice of every list of the window "Emails, currency, units, dates and times":
+		# the text is left as it is written
+		none = (T.NONE, _("None (as written)"))
+		# Translators: Lists of the window "Emails, currency, units, dates and times" and their choices. The
+		# examples show what is read
+		lists = (
+			(T.EMAILS, _("Read &email addresses as"), (
+				(T.WORDS_STYLE, _("Words: name at gmail dot com")),
+				(T.AT_THE_RATE, _("Indian style: name at the rate gmail dot com")),
+				(T.ENGLISH, _("English words in every language: name at gmail dot com")),
+				(T.SPELL, _("Letter by letter: n a m e at g m a i l dot c o m")),
+			)),
+			(T.CURRENCY, _("Read &currency (₹, Rs, $, €, £, ¥) as"), (
+				(T.WORDS_STYLE, _("Words: ₹1,500.50 as 1,500 rupees 50 paise")),
+				(T.LAKH, _("Indian lakh and crore: ₹1,50,000 as 1 lakh 50 thousand rupees")),
+				(T.CHEQUE, _("Indian cheque style: rupees 1,500 and 50 paise only")),
+			)),
+			(T.UNITS, _("Read &units of measurement (5 cm, 2 kg, 25°C, 50%) as"), (
+				(T.WORDS_STYLE, _("Words: 5 centimetres, 25 degrees Celsius")),
+			)),
+			(T.DATA_SIZES, _("Read &file and data sizes (10 MB, 100 Mbps) as"), (
+				(T.WORDS_STYLE, _("Words: 10 megabytes, 100 megabits per second")),
+				(T.LETTERS, _("Letters: 10 M B, 100 M b p s")),
+			)),
+			(T.TIMES, _("Read &times and durations (14:30, 10:30 am, 45 sec) as"), (
+				(T.WORDS_STYLE, _("As written: 14 30, 10 30 A M")),
+				(T.TWELVE_HOUR, _("12-hour clock: 2 30 P M")),
+				(T.DAY_PARTS, _("Indian style, part of the day: 2 30 in the afternoon")),
+			)),
+			(T.NAMES, _("Read short &weekday and month names (Mon, Dec) as"), (
+				(T.WORDS_STYLE, _("Full names: Monday, December")),
+			)),
+			(T.DATES, _("Read &dates written in numbers (04/12/2026, 2026-12-04) as"), (
+				(T.DAY_FIRST, _("Day, month, year: 4 December 2026")),
+				(T.MONTH_FIRST, _("Month, day, year: 04/12/2026 is 12 April 2026")),
+				(T.DAY_FIRST_WEEKDAY, _("Day, month, year with the weekday: 4 December 2026, Friday")),
+				(T.MONTH_FIRST_WEEKDAY, _("Month, day, year with the weekday")),
+			)),
+			(T.SIGNS, _("Read &plus and minus signs before numbers (+91, -5, ±2) as"), (
+				(T.WORDS_STYLE, _("Words: plus 91, minus 5")),
+			)),
+			(T.RANGES, _("Read &ranges between numbers (5-10) as"), (
+				(T.WORDS_STYLE, _("5 to 10")),
+				(T.FROM_TO, _("Full: from 5 to 10")),
+			)),
 		)
-		fields = [dict(id=rule, kind="check", label=label, value=rule in self.textRules) for rule, label in labels]
-		fields.append(dict(
-			# Translators: A list of the window "Emails, currency, units, dates and times"
-			id="dateOrder", kind="choice", label=_("Order of dates written in numbers"),
-			options=[
-				# Translators: A choice of "Order of dates written in numbers"
-				(textRules.DAY_FIRST, _("Day, month, year (04/12/2026 is 4 December)")),
-				# Translators: A choice of "Order of dates written in numbers"
-				(textRules.MONTH_FIRST, _("Month, day, year (04/12/2026 is April 12)")),
-			],
-			value=self.dateOrder,
-		))
-		return fields
+		return [dict(id=rule, kind="choice", label=label, options=[none, *styles], value=self.textRules.get(rule, T.NONE))
+		        for rule, label, styles in lists]
 
 	def applyTextRuleValues(self, values):
-		self.textRules = {rule for rule in textRules.ALL_RULES if values.get(rule, rule in self.textRules)}
-		if values.get("dateOrder") in textRules.DATE_ORDERS:
-			self.dateOrder = values["dateOrder"]
+		styles = dict(self.textRules)
+		for rule in textRules.ALL_RULES:
+			if rule not in values:
+				continue
+			if values[rule] in textRules.STYLES[rule]:
+				styles[rule] = values[rule]
+			else:
+				styles.pop(rule, None)                # None: left as written
+		self.textRules = styles
 
 	def _numberSplitting(self):
 		"""(size, longMinimum) for languageDetection.groupDigits; (0, 0) when numbers are read whole"""

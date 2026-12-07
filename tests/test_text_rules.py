@@ -172,5 +172,60 @@ class TogetherTest(unittest.TestCase):
 		self.assertEqual(run("Plain text.", *rules.ALL_RULES), "Plain text.")
 
 
+def styled(text, rule, style, lang="en"):
+	return rules.apply(text, {rule: style}, lang, latinIsEnglish).strip()
+
+
+class StyleTest(unittest.TestCase):
+	"""The reading styles chosen in the lists of the window"""
+
+	def test_email_styles(self):
+		self.assertEqual(styled("a.b@x.in", rules.EMAILS, rules.AT_THE_RATE), "a dot b at the rate x dot in")
+		self.assertEqual(styled("ab@xy.in", rules.EMAILS, rules.SPELL), "a b at x y dot i n")
+		self.assertEqual(styled("ಮೇಲ್ ab@x.in", rules.EMAILS, rules.ENGLISH), "ಮೇಲ್ ab at x dot in")
+
+	def test_currency_lakh(self):
+		self.assertEqual(styled("₹1,50,000", rules.CURRENCY, rules.LAKH), "1 lakh 50 thousand rupees")
+		self.assertEqual(styled("₹2,50,00,500.50", rules.CURRENCY, rules.LAKH), "2 crore 50 lakh 500 rupees 50 paise")
+		self.assertEqual(styled("₹1,500", rules.CURRENCY, rules.LAKH), "1,500 rupees")
+		self.assertEqual(styled("₹1,50,000", rules.CURRENCY, rules.LAKH, "kn"), "1 ಲಕ್ಷ 50 ಸಾವಿರ ರೂಪಾಯಿ")
+
+	def test_currency_cheque(self):
+		self.assertEqual(styled("Rs. 1,500.50", rules.CURRENCY, rules.CHEQUE), "rupees 1,500 and 50 paise only")
+		self.assertEqual(styled("₹1,500", rules.CURRENCY, rules.CHEQUE, "kn"), "ರೂಪಾಯಿ 1,500 ಮಾತ್ರ")
+
+	def test_data_letters(self):
+		self.assertEqual(styled("10 MB at 100 Mbps", rules.DATA_SIZES, rules.LETTERS), "10 M B at 100 M b p s")
+
+	def test_twelve_hour(self):
+		self.assertEqual(styled("14:30", rules.TIMES, rules.TWELVE_HOUR), "2 30 P M")
+		self.assertEqual(styled("00:05", rules.TIMES, rules.TWELVE_HOUR), "12 oh 5 A M")
+
+	def test_day_parts(self):
+		self.assertEqual(styled("14:30", rules.TIMES, rules.DAY_PARTS), "2 30 in the afternoon")
+		self.assertEqual(styled("9:00 pm", rules.TIMES, rules.DAY_PARTS), "9 at night")
+		self.assertEqual(styled("07:15", rules.TIMES, rules.DAY_PARTS, "kn"), "ಬೆಳಿಗ್ಗೆ 7 ಗಂಟೆ 15 ನಿಮಿಷ")
+		self.assertEqual(styled("18:00", rules.TIMES, rules.DAY_PARTS, "hi"), "शाम 6 घंटे")
+
+	def test_date_with_weekday(self):
+		self.assertEqual(styled("04/12/2026", rules.DATES, rules.DAY_FIRST_WEEKDAY), "4 December 2026, Friday")
+		self.assertEqual(styled("12/04/2026", rules.DATES, rules.MONTH_FIRST_WEEKDAY), "4 December 2026, Friday")
+		self.assertEqual(styled("2026-12-04", rules.DATES, rules.DAY_FIRST_WEEKDAY, "kn"), "4 ಡಿಸೆಂಬರ್ 2026, ಶುಕ್ರವಾರ")
+
+	def test_range_from_to(self):
+		self.assertEqual(styled("5-10", rules.RANGES, rules.FROM_TO), "from 5 to 10")
+		self.assertEqual(styled("5-10", rules.RANGES, rules.FROM_TO, "kn"), "5 ರಿಂದ 10 ರವರೆಗೆ")
+		self.assertEqual(styled("5-10", rules.RANGES, rules.FROM_TO, "hi"), "5 से 10 तक")
+
+	def test_saved_text(self):
+		# the new form, and the form of an older version (rules that are on, the date order apart)
+		self.assertEqual(rules.parseStyles("emails=atTheRate,dates=mdyWeekday"),
+		                 {rules.EMAILS: rules.AT_THE_RATE, rules.DATES: rules.MONTH_FIRST_WEEKDAY})
+		self.assertEqual(rules.parseStyles("emails,dates", "mdy"), {rules.EMAILS: rules.WORDS_STYLE, rules.DATES: rules.MONTH_FIRST})
+		self.assertEqual(rules.parseStyles("emails=bad,nothing=words"), {})
+		styles = {rules.TIMES: rules.DAY_PARTS, rules.CURRENCY: rules.LAKH}
+		self.assertEqual(rules.parseStyles(rules.formatStyles(styles)), styles)
+
+
 if __name__ == "__main__":
 	unittest.main()

@@ -359,38 +359,96 @@ msgstr "ಈ&ಮೇಲ್, ಕರೆನ್ಸಿ, ಅಳತೆಗಳು, ದಿ�
 msgid "Emails, currency, units, dates and times"
 msgstr "ಈಮೇಲ್, ಕರೆನ್ಸಿ, ಅಳತೆಗಳು, ದಿನಾಂಕ ಮತ್ತು ಸಮಯ"
 
-msgid "&Email addresses (name at gmail dot com)"
-msgstr "&ಈಮೇಲ್ ವಿಳಾಸಗಳು (name ಅಟ್ gmail ಡಾಟ್ com)"
+msgid "None (as written)"
+msgstr "ಯಾವುದೂ ಇಲ್ಲ (ಬರೆದಂತೆಯೇ)"
 
-msgid "&Currency (₹1,500.50 as 1,500 rupees 50 paise; $, €, £, ¥)"
-msgstr "&ಕರೆನ್ಸಿ (₹1,500.50 ಅನ್ನು 1,500 ರೂಪಾಯಿ 50 ಪೈಸೆ ಎಂದು; $, €, £, ¥)"
+msgid "Read &email addresses as"
+msgstr "&ಈಮೇಲ್ ವಿಳಾಸಗಳನ್ನು ಓದುವ ಬಗೆ"
 
-msgid "&Units of measurement (5 cm, 2 kg, 3 l, 25°C, 50%)"
-msgstr "&ಅಳತೆಯ ಘಟಕಗಳು (5 cm, 2 kg, 3 l, 25°C, 50%)"
+msgid "Words: name at gmail dot com"
+msgstr "ಪದಗಳಲ್ಲಿ: name ಅಟ್ gmail ಡಾಟ್ com"
 
-msgid "&File and data sizes (10 MB, 4 GB, 100 Mbps)"
-msgstr "&ಫೈಲ್ ಮತ್ತು ಡೇಟಾ ಗಾತ್ರಗಳು (10 MB, 4 GB, 100 Mbps)"
+msgid "Indian style: name at the rate gmail dot com"
+msgstr "ಭಾರತೀಯ ಶೈಲಿ: name ಅಟ್ ದ ರೇಟ್ gmail ಡಾಟ್ com"
 
-msgid "&Times and durations (10:30 am, 45 sec, 2 hrs)"
-msgstr "&ಸಮಯ ಮತ್ತು ಅವಧಿ (10:30 am, 45 sec, 2 hrs)"
+msgid "English words in every language: name at gmail dot com"
+msgstr "ಎಲ್ಲ ಭಾಷೆಗಳಲ್ಲೂ ಇಂಗ್ಲಿಷ್ ಪದಗಳು: name at gmail dot com"
 
-msgid "Short &weekday and month names (Mon, Dec)"
-msgstr "&ವಾರ ಮತ್ತು ತಿಂಗಳುಗಳ ಸಂಕ್ಷಿಪ್ತ ಹೆಸರುಗಳು (Mon, Dec)"
+msgid "Letter by letter: n a m e at g m a i l dot c o m"
+msgstr "ಅಕ್ಷರ ಅಕ್ಷರವಾಗಿ: n a m e ಅಟ್ g m a i l ಡಾಟ್ c o m"
 
-msgid "&Dates written in numbers (04/12/2026, 2026-12-04)"
-msgstr "ಸಂಖ್ಯೆಗಳಲ್ಲಿ ಬರೆದ &ದಿನಾಂಕಗಳು (04/12/2026, 2026-12-04)"
+msgid "Read &currency (₹, Rs, $, €, £, ¥) as"
+msgstr "&ಕರೆನ್ಸಿ (₹, Rs, $, €, £, ¥) ಓದುವ ಬಗೆ"
 
-msgid "&Plus and minus signs before numbers (+91, -5, ±2)"
-msgstr "ಸಂಖ್ಯೆಗಳ ಹಿಂದಿನ &ಪ್ಲಸ್ ಮತ್ತು ಮೈನಸ್ ಚಿಹ್ನೆಗಳು (+91, -5, ±2)"
+msgid "Words: ₹1,500.50 as 1,500 rupees 50 paise"
+msgstr "ಪದಗಳಲ್ಲಿ: ₹1,500.50 ಅನ್ನು 1,500 ರೂಪಾಯಿ 50 ಪೈಸೆ"
 
-msgid "&Ranges between numbers as \"to\" (5-10)"
-msgstr "ಸಂಖ್ಯೆಗಳ ನಡುವಿನ &ವ್ಯಾಪ್ತಿ \"ರಿಂದ\" ಎಂದು (5-10 ಅನ್ನು 5 ರಿಂದ 10)"
+msgid "Indian lakh and crore: ₹1,50,000 as 1 lakh 50 thousand rupees"
+msgstr "ಭಾರತೀಯ ಲಕ್ಷ, ಕೋಟಿ: ₹1,50,000 ಅನ್ನು 1 ಲಕ್ಷ 50 ಸಾವಿರ ರೂಪಾಯಿ"
 
-msgid "Order of dates written in numbers"
-msgstr "ಸಂಖ್ಯೆಗಳಲ್ಲಿ ಬರೆದ ದಿನಾಂಕಗಳ ಕ್ರಮ"
+msgid "Indian cheque style: rupees 1,500 and 50 paise only"
+msgstr "ಭಾರತೀಯ ಚೆಕ್ ಶೈಲಿ: ರೂಪಾಯಿ 1,500 ಮತ್ತು 50 ಪೈಸೆ ಮಾತ್ರ"
 
-msgid "Day, month, year (04/12/2026 is 4 December)"
-msgstr "ದಿನ, ತಿಂಗಳು, ವರ್ಷ (04/12/2026 ಎಂದರೆ 4 ಡಿಸೆಂಬರ್)"
+msgid "Read &units of measurement (5 cm, 2 kg, 25°C, 50%) as"
+msgstr "&ಅಳತೆಯ ಘಟಕಗಳನ್ನು (5 cm, 2 kg, 25°C, 50%) ಓದುವ ಬಗೆ"
 
-msgid "Month, day, year (04/12/2026 is April 12)"
-msgstr "ತಿಂಗಳು, ದಿನ, ವರ್ಷ (04/12/2026 ಎಂದರೆ ಏಪ್ರಿಲ್ 12)"
+msgid "Words: 5 centimetres, 25 degrees Celsius"
+msgstr "ಪದಗಳಲ್ಲಿ: 5 ಸೆಂಟಿಮೀಟರ್, 25 ಡಿಗ್ರಿ ಸೆಲ್ಸಿಯಸ್"
+
+msgid "Read &file and data sizes (10 MB, 100 Mbps) as"
+msgstr "&ಫೈಲ್ ಮತ್ತು ಡೇಟಾ ಗಾತ್ರಗಳನ್ನು (10 MB, 100 Mbps) ಓದುವ ಬಗೆ"
+
+msgid "Words: 10 megabytes, 100 megabits per second"
+msgstr "ಪದಗಳಲ್ಲಿ: 10 ಮೆಗಾಬೈಟ್, 100 ಮೆಗಾಬಿಟ್ ಪ್ರತಿ ಸೆಕೆಂಡ್"
+
+msgid "Letters: 10 M B, 100 M b p s"
+msgstr "ಅಕ್ಷರಗಳಲ್ಲಿ: 10 M B, 100 M b p s"
+
+msgid "Read &times and durations (14:30, 10:30 am, 45 sec) as"
+msgstr "&ಸಮಯ ಮತ್ತು ಅವಧಿಯನ್ನು (14:30, 10:30 am, 45 sec) ಓದುವ ಬಗೆ"
+
+msgid "As written: 14 30, 10 30 A M"
+msgstr "ಬರೆದಂತೆ: 14 ಗಂಟೆ 30 ನಿಮಿಷ, ಪೂರ್ವಾಹ್ನ 10 ಗಂಟೆ 30 ನಿಮಿಷ"
+
+msgid "12-hour clock: 2 30 P M"
+msgstr "12 ಗಂಟೆಯ ಗಡಿಯಾರ: ಅಪರಾಹ್ನ 2 ಗಂಟೆ 30 ನಿಮಿಷ"
+
+msgid "Indian style, part of the day: 2 30 in the afternoon"
+msgstr "ಭಾರತೀಯ ಶೈಲಿ, ದಿನದ ಹೊತ್ತು: ಮಧ್ಯಾಹ್ನ 2 ಗಂಟೆ 30 ನಿಮಿಷ"
+
+msgid "Read short &weekday and month names (Mon, Dec) as"
+msgstr "&ವಾರ ಮತ್ತು ತಿಂಗಳುಗಳ ಸಂಕ್ಷಿಪ್ತ ಹೆಸರುಗಳನ್ನು (Mon, Dec) ಓದುವ ಬಗೆ"
+
+msgid "Full names: Monday, December"
+msgstr "ಪೂರ್ಣ ಹೆಸರು: ಸೋಮವಾರ, ಡಿಸೆಂಬರ್"
+
+msgid "Read &dates written in numbers (04/12/2026, 2026-12-04) as"
+msgstr "ಸಂಖ್ಯೆಗಳಲ್ಲಿ ಬರೆದ &ದಿನಾಂಕಗಳನ್ನು (04/12/2026, 2026-12-04) ಓದುವ ಬಗೆ"
+
+msgid "Day, month, year: 4 December 2026"
+msgstr "ದಿನ, ತಿಂಗಳು, ವರ್ಷ: 4 ಡಿಸೆಂಬರ್ 2026"
+
+msgid "Month, day, year: 04/12/2026 is 12 April 2026"
+msgstr "ತಿಂಗಳು, ದಿನ, ವರ್ಷ: 04/12/2026 ಎಂದರೆ 12 ಏಪ್ರಿಲ್ 2026"
+
+msgid "Day, month, year with the weekday: 4 December 2026, Friday"
+msgstr "ದಿನ, ತಿಂಗಳು, ವರ್ಷ ಮತ್ತು ವಾರ: 4 ಡಿಸೆಂಬರ್ 2026, ಶುಕ್ರವಾರ"
+
+msgid "Month, day, year with the weekday"
+msgstr "ತಿಂಗಳು, ದಿನ, ವರ್ಷ ಮತ್ತು ವಾರ"
+
+msgid "Read &plus and minus signs before numbers (+91, -5, ±2) as"
+msgstr "ಸಂಖ್ಯೆಗಳ ಹಿಂದಿನ &ಪ್ಲಸ್, ಮೈನಸ್ ಚಿಹ್ನೆಗಳನ್ನು (+91, -5, ±2) ಓದುವ ಬಗೆ"
+
+msgid "Words: plus 91, minus 5"
+msgstr "ಪದಗಳಲ್ಲಿ: ಪ್ಲಸ್ 91, ಮೈನಸ್ 5"
+
+msgid "Read &ranges between numbers (5-10) as"
+msgstr "ಸಂಖ್ಯೆಗಳ ನಡುವಿನ &ವ್ಯಾಪ್ತಿಯನ್ನು (5-10) ಓದುವ ಬಗೆ"
+
+msgid "5 to 10"
+msgstr "5 ರಿಂದ 10"
+
+msgid "Full: from 5 to 10"
+msgstr "ಪೂರ್ಣ: 5 ರಿಂದ 10 ರವರೆಗೆ"
+

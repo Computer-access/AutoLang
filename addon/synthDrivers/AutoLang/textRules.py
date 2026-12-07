@@ -11,9 +11,10 @@ language that reads the numbers; weekday and month names and email addresses in 
 Languages without their own words here use English. No NVDA module is needed, so the rules are tested on their own.
 """
 
+import datetime
 import re
 
-# Rule names (each one is a check box of the window "Emails, currency, units, dates and times")
+# Rule names (each one is a list of the window "Emails, currency, units, dates and times")
 EMAILS = "emails"
 CURRENCY = "currency"
 UNITS = "units"
@@ -29,6 +30,63 @@ ALL_RULES = (EMAILS, CURRENCY, UNITS, DATA_SIZES, TIMES, NAMES, DATES, SIGNS, RA
 DAY_FIRST = "dmy"
 MONTH_FIRST = "mdy"
 DATE_ORDERS = (DAY_FIRST, MONTH_FIRST)
+
+# Reading styles. Each rule is read in one style, or not at all (NONE: the text is left as it is written).
+# The first style of each rule is the one an older version meant by "on".
+NONE = "none"
+WORDS_STYLE = "words"            # in words, in the language that reads the numbers (email: of the address)
+AT_THE_RATE = "atTheRate"        # email, Indian style: "name at the rate gmail dot com"
+ENGLISH = "english"              # email: always English words
+SPELL = "spell"                  # email: letter by letter
+CHEQUE = "cheque"                # currency, Indian cheque style: "rupees 1,500 and 50 paise only"
+LAKH = "lakh"                    # currency, Indian amounts: "1 lakh 50 thousand rupees"
+LETTERS = "letters"              # data sizes: "10 M B"
+TWELVE_HOUR = "twelveHour"       # times: 14:30 as "2 30 P M"
+DAY_PARTS = "dayParts"           # times, Indian style: "2 30 in the afternoon", "ಮಧ್ಯಾಹ್ನ 2 ಗಂಟೆ 30 ನಿಮಿಷ"
+DAY_FIRST_WEEKDAY = "dmyWeekday"     # dates: "4 December 2026, Friday"
+MONTH_FIRST_WEEKDAY = "mdyWeekday"
+FROM_TO = "fromTo"               # ranges: "from 5 to 10", "5 ರಿಂದ 10 ರವರೆಗೆ", "5 से 10 तक"
+STYLES = {
+	EMAILS: (WORDS_STYLE, AT_THE_RATE, ENGLISH, SPELL),
+	CURRENCY: (WORDS_STYLE, LAKH, CHEQUE),
+	UNITS: (WORDS_STYLE,),
+	DATA_SIZES: (WORDS_STYLE, LETTERS),
+	TIMES: (WORDS_STYLE, TWELVE_HOUR, DAY_PARTS),
+	NAMES: (WORDS_STYLE,),
+	DATES: (DAY_FIRST, MONTH_FIRST, DAY_FIRST_WEEKDAY, MONTH_FIRST_WEEKDAY),
+	SIGNS: (WORDS_STYLE,),
+	RANGES: (WORDS_STYLE, FROM_TO),
+}
+
+
+def normalizeStyles(rules, dateOrder=DAY_FIRST):
+	"""{rule: style} with only the rules that are read and known styles. rules is such a dict, or - as older versions
+	saved it - a set of rule names that are on (dates then use dateOrder)"""
+	if isinstance(rules, dict):
+		return {rule: style for rule, style in rules.items() if rule in STYLES and style in STYLES[rule]}
+	out = {}
+	for rule in rules or ():
+		if rule in STYLES:
+			out[rule] = (dateOrder if dateOrder in DATE_ORDERS else DAY_FIRST) if rule == DATES else STYLES[rule][0]
+	return out
+
+
+def parseStyles(value, dateOrder=DAY_FIRST):
+	"""The configuration text "emails=atTheRate,dates=dmy" - or the older "emails,dates" - as {rule: style}"""
+	if not isinstance(value, str):
+		return {}
+	styles = {}
+	for item in value.split(","):
+		rule, sep, style = item.strip().partition("=")
+		if not sep:
+			styles.update(normalizeStyles({rule}, dateOrder))
+		elif rule in STYLES and style in STYLES[rule]:
+			styles[rule] = style
+	return styles
+
+
+def formatStyles(styles):
+	return ",".join(f"{rule}={styles[rule]}" for rule in ALL_RULES if rule in styles)
 
 # ----------------------------------------------------------------------
 # Words. English entries are (singular, plural); the others one word. A word starting with "<" goes BEFORE the
@@ -56,6 +114,8 @@ WORDS = {
 		"ms": ("millisecond", "milliseconds"),
 		"am": "A M", "pm": "P M", "oclock": "o'clock", "oh": "oh", "and": "and",
 		"thousand": "thousand", "lakh": "lakh", "crore": "crore", "million": "million", "billion": "billion",
+		"atTheRate": "at the rate", "only": "only", "from": "from", "until": "",
+		"morning": "in the morning", "afternoon": "in the afternoon", "evening": "in the evening", "night": "at night",
 		"days": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
 		"months": ("January", "February", "March", "April", "May", "June", "July", "August", "September",
 		           "October", "November", "December"),
@@ -73,6 +133,8 @@ WORDS = {
 		"hour": "ಗಂಟೆ", "minute": "ನಿಮಿಷ", "second": "ಸೆಕೆಂಡ್", "ms": "ಮಿಲಿಸೆಕೆಂಡ್",
 		"am": "<ಪೂರ್ವಾಹ್ನ", "pm": "<ಅಪರಾಹ್ನ",
 		"thousand": "ಸಾವಿರ", "lakh": "ಲಕ್ಷ", "crore": "ಕೋಟಿ", "million": "ಮಿಲಿಯನ್", "billion": "ಬಿಲಿಯನ್",
+		"atTheRate": "ಅಟ್ ದ ರೇಟ್", "only": "ಮಾತ್ರ", "and": "ಮತ್ತು", "from": "", "until": "ರವರೆಗೆ",
+		"morning": "<ಬೆಳಿಗ್ಗೆ", "afternoon": "<ಮಧ್ಯಾಹ್ನ", "evening": "<ಸಂಜೆ", "night": "<ರಾತ್ರಿ",
 		"days": ("ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ", "ಭಾನುವಾರ"),
 		"months": ("ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್",
 		           "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"),
@@ -90,6 +152,8 @@ WORDS = {
 		"hour": "घंटे", "minute": "मिनट", "second": "सेकंड", "ms": "मिलीसेकंड",
 		"am": "<पूर्वाह्न", "pm": "<अपराह्न",
 		"thousand": "हज़ार", "lakh": "लाख", "crore": "करोड़", "million": "मिलियन", "billion": "बिलियन",
+		"atTheRate": "एट द रेट", "only": "मात्र", "and": "और", "from": "", "until": "तक",
+		"morning": "<सुबह", "afternoon": "<दोपहर", "evening": "<शाम", "night": "<रात",
 		"days": ("सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"),
 		"months": ("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर",
 		           "नवंबर", "दिसंबर"),
@@ -219,13 +283,13 @@ _RANGE = re.compile(r"(?<![\w.,/-])(" + NUM + r")(?:-|\s?–\s?)(" + NUM + r")(?
 # The rules
 # ----------------------------------------------------------------------
 
-def _email(match, langOf):
+def _email(match, langOf, style=WORDS_STYLE):
 	text = match.group()
-	lang = langOf(text)
+	lang = "en" if style == ENGLISH else langOf(text)
 	out = []
 	for part in re.split(r"([@._-])", text):
 		if part == "@":
-			out.append(word(lang, "at"))
+			out.append(word(lang, "atTheRate" if style == AT_THE_RATE else "at"))
 		elif part == ".":
 			out.append(word(lang, "dot"))
 		elif part == "_":
@@ -233,35 +297,68 @@ def _email(match, langOf):
 		elif part == "-":
 			out.append(word(lang, "hyphen"))
 		elif part:
-			out.append(part)
+			out.append(" ".join(part) if style == SPELL else part)
 	return " " + " ".join(out) + " "
 
 
-def _money(lang, currency, amount, magnitude=None):
-	"""₹1,500.50 -> "1,500 rupees 50 paise"; ₹5 lakh -> "5 lakh rupees"; other decimals stay as written"""
+def _indianAmount(lang, whole):
+	"""Indian style: 150000 or 1,50,000 -> "1 lakh 50 thousand"; 25000000 -> "2 crore 50 lakh". Amounts below one
+	lakh, and numbers that are not plain digits, stay as written"""
+	digits = whole.replace(",", "")
+	if not digits.isdigit():
+		return whole
+	n = int(digits)
+	if n < 100000:
+		return whole
+	parts = []
+	for size, key in ((10000000, "crore"), (100000, "lakh"), (1000, "thousand")):
+		count, n = divmod(n, size)
+		if count:
+			parts.append(f"{count} {word(lang, key)}")
+	if n:
+		parts.append(str(n))
+	return " ".join(parts)
+
+
+def _money(lang, currency, amount, magnitude=None, style=WORDS_STYLE):
+	"""₹1,500.50 -> "1,500 rupees 50 paise"; ₹5 lakh -> "5 lakh rupees"; other decimals stay as written.
+	CHEQUE: "rupees 1,500 and 50 paise only". LAKH: ₹1,50,000 -> "1 lakh 50 thousand rupees" """
 	if magnitude:
-		return f"{amount} {word(lang, _MAGNITUDES[magnitude.lower()])} {word(lang, currency, '2')}"
-	whole, _sep, fraction = amount.partition(".")
+		whole, cents = f"{amount} {word(lang, _MAGNITUDES[magnitude.lower()])}", None
+	else:
+		whole, _sep, fraction = amount.partition(".")
+		cents = None
+		if fraction and _SUBUNITS.get(currency) and len(fraction) <= 2:
+			cents = str(int(fraction.ljust(2, "0")))
+		elif fraction:
+			whole = amount                             # 12.345: stays as written
+		if style == LAKH and not (fraction and cents is None):
+			whole = _indianAmount(lang, whole)
 	sub = _SUBUNITS.get(currency)
-	if fraction and sub and len(fraction) <= 2:
-		cents = str(int(fraction.ljust(2, "0")))
-		text = withNumber(lang, currency, whole)
-		if cents != "0":
-			text += " " + withNumber(lang, sub, cents)
-		return text
-	return withNumber(lang, currency, amount)
+	if style == CHEQUE:
+		text = f"{word(lang, currency, '2')} {whole}"
+		if cents and cents != "0":
+			text += f" {word(lang, 'and')} {withNumber(lang, sub, cents)}"
+		return f"{text} {word(lang, 'only')}"
+	text = f"{whole} {word(lang, currency, '2')}" if magnitude else withNumber(lang, currency, whole)
+	if cents and cents != "0":
+		text += " " + withNumber(lang, sub, cents)
+	return text
 
 
-def _currencyBefore(match, lang):
-	return _money(lang, _CURRENCY_NAMES[match.group(1).lower()], match.group(2), match.group(3))
+def _currencyBefore(match, lang, style=WORDS_STYLE):
+	return _money(lang, _CURRENCY_NAMES[match.group(1).lower()], match.group(2), match.group(3), style)
 
 
-def _currencyAfter(match, lang):
-	return _money(lang, _CURRENCY_NAMES[match.group(3).lower()], match.group(1), match.group(2))
+def _currencyAfter(match, lang, style=WORDS_STYLE):
+	return _money(lang, _CURRENCY_NAMES[match.group(3).lower()], match.group(1), match.group(2), style)
 
 
-def _data(match, lang):
-	return withNumber(lang, _DATA_KEYS[match.group(2).lower()], match.group(1))
+def _data(match, lang, style=WORDS_STYLE):
+	unit = match.group(2)
+	if style == LETTERS and not unit.lower().startswith("byte"):
+		return f"{match.group(1)} {' '.join(unit)}"
+	return withNumber(lang, _DATA_KEYS[unit.lower()], match.group(1))
 
 
 def _unit(match, lang):
@@ -276,12 +373,38 @@ def _usesHourWords(lang):
 	return base in WORDS and base != "en"
 
 
-def _time(match, lang):
+def _dayPart(hour24):
+	"""Indian way of telling the time: morning 4-11, afternoon 12-15, evening 16-19, night 20-3"""
+	if 4 <= hour24 < 12:
+		return "morning"
+	if 12 <= hour24 < 16:
+		return "afternoon"
+	if 16 <= hour24 < 20:
+		return "evening"
+	return "night"
+
+
+def _time(match, lang, style=WORDS_STYLE):
 	hours, separator, minutes, seconds, half = match.groups()
 	if separator == "." and not half:
 		return match.group()                       # 10.30 without am or pm is a decimal number
 	h, m = int(hours), int(minutes)
 	s = int(seconds) if seconds is not None else None
+	if style in (TWELVE_HOUR, DAY_PARTS):
+		# a time without am or pm is a 24-hour time (14:30, 09:15)
+		hour24 = h if not half else (h % 12) + (12 if half.lower() == "p" else 0)
+		h = hour24 % 12 or 12
+		if style == DAY_PARTS:
+			return _before(word(lang, _dayPart(hour24)), _clock(lang, h, m, s, True))
+		half = "a" if hour24 < 12 else "p"
+	text = _clock(lang, h, m, s, bool(half))
+	if half:
+		text = _before(word(lang, "am" if half.lower() == "a" else "pm"), text)
+	return text
+
+
+def _clock(lang, h, m, s, named):
+	"""the hours, minutes and seconds; named: a word (A M, morning) follows, so no "o'clock" """
 	if _usesHourWords(lang):
 		text = f"{h} {word(lang, 'hour')}"
 		if m:
@@ -290,15 +413,13 @@ def _time(match, lang):
 			text += f" {s} {word(lang, 'second')}"
 	else:
 		if m == 0 and s is None:
-			text = f"{h}" if half else f"{h} {word(lang, 'oclock')}"
+			text = f"{h}" if named else f"{h} {word(lang, 'oclock')}"
 		elif m < 10:
 			text = f"{h} {word(lang, 'oh')} {m}"
 		else:
 			text = f"{h} {m}"
 		if s is not None:
 			text += f" {word(lang, 'and')} {withNumber(lang, 'second', str(s))}"
-	if half:
-		text = _before(word(lang, "am" if half.lower() == "a" else "pm"), text)
 	return text
 
 
@@ -329,21 +450,33 @@ def _validDate(day, month):
 	return 1 <= month <= 12 and 1 <= day <= 31
 
 
-def _date(match, lang, order):
+def _spokenDate(lang, day, month, year, weekday):
+	text = f"{day} {_names(lang, 'months')[month - 1]} {year}"
+	if weekday:
+		full = int(year) if len(year) == 4 else 2000 + int(year)
+		try:
+			text += ", " + _names(lang, "days")[datetime.date(full, month, day).weekday()]
+		except ValueError:                         # 31 February: no weekday
+			pass
+	return text
+
+
+def _date(match, lang, style):
 	first, separator, second, year = match.groups()
 	if separator == "." and len(year) == 2:
 		return match.group()                       # 1.2.33 is more likely a version number
-	day, month = (int(first), int(second)) if order == DAY_FIRST else (int(second), int(first))
+	dayFirst = style in (DAY_FIRST, DAY_FIRST_WEEKDAY)
+	day, month = (int(first), int(second)) if dayFirst else (int(second), int(first))
 	if not _validDate(day, month):
 		return match.group()
-	return f"{day} {_names(lang, 'months')[month - 1]} {year}"
+	return _spokenDate(lang, day, month, year, style in (DAY_FIRST_WEEKDAY, MONTH_FIRST_WEEKDAY))
 
 
-def _isoDate(match, lang):
+def _isoDate(match, lang, style=DAY_FIRST):
 	year, month, day = match.group(1), int(match.group(2)), int(match.group(3))
 	if not _validDate(day, month):
 		return match.group()
-	return f"{day} {_names(lang, 'months')[month - 1]} {year}"
+	return _spokenDate(lang, day, month, year, style in (DAY_FIRST_WEEKDAY, MONTH_FIRST_WEEKDAY))
 
 
 def _sign(match, lang):
@@ -351,44 +484,49 @@ def _sign(match, lang):
 	return word(lang, key) + " "
 
 
-def _range(match, lang):
-	# English "5 to 10", Kannada "5 ರಿಂದ 10", Hindi "5 से 10"
-	return f"{match.group(1)} {word(lang, 'to')} {match.group(2)}"
+def _range(match, lang, style=WORDS_STYLE):
+	# English "5 to 10", Kannada "5 ರಿಂದ 10", Hindi "5 से 10"; FROM_TO: "from 5 to 10", "5 ರಿಂದ 10 ರವರೆಗೆ", "5 से 10 तक"
+	text = f"{match.group(1)} {word(lang, 'to')} {match.group(2)}"
+	if style == FROM_TO:
+		text = " ".join(part for part in (word(lang, "from"), text, word(lang, "until")) if part)
+	return text
 
 
 def apply(text, rules, numberLang, langOf, dateOrder=DAY_FIRST):
 	"""Returns the text with the chosen rules applied.
-	rules: a set of rule names. numberLang: the language that reads the numbers; the words that go with a number are
-	written in it. langOf(text) -> the language of a piece of text (for email addresses and weekday and month names)"""
-	if not rules or not text:
+	rules: {rule: style} (or a set of rule names, each in its first style). numberLang: the language that reads the
+	numbers; the words that go with a number are written in it. langOf(text) -> the language of a piece of text (for
+	email addresses and weekday and month names)"""
+	styles = normalizeStyles(rules, dateOrder)
+	if not styles or not text:
 		return text
-	if NAMES not in rules and not any(c.isdigit() or c == "@" for c in text):
+	if NAMES not in styles and not any(c.isdigit() or c == "@" for c in text):
 		return text
 	lang = numberLang
-	if EMAILS in rules and "@" in text:
-		text = _EMAIL.sub(lambda m: _email(m, langOf), text)
-	if DATES in rules:
-		text = _ISO_DATE.sub(lambda m: _isoDate(m, lang), text)
-		text = _DATE.sub(lambda m: _date(m, lang, dateOrder), text)
-	if TIMES in rules:
-		text = _TIME.sub(lambda m: _time(m, lang), text)
+	if EMAILS in styles and "@" in text:
+		text = _EMAIL.sub(lambda m: _email(m, langOf, styles[EMAILS]), text)
+	if DATES in styles:
+		text = _ISO_DATE.sub(lambda m: _isoDate(m, lang, styles[DATES]), text)
+		text = _DATE.sub(lambda m: _date(m, lang, styles[DATES]), text)
+	if TIMES in styles:
+		text = _TIME.sub(lambda m: _time(m, lang, styles[TIMES]), text)
 		text = _DURATION_HM.sub(lambda m: _durationHM(m, lang), text)
 		text = _DURATION.sub(lambda m: _duration(m, lang), text)
-	if CURRENCY in rules:
-		text = _CURRENCY_BEFORE.sub(lambda m: _currencyBefore(m, lang), text)
-		text = _CURRENCY_AFTER.sub(lambda m: _currencyAfter(m, lang), text)
-	if DATA_SIZES in rules:
-		text = _DATA.sub(lambda m: _data(m, lang), text)
-	if UNITS in rules:
+	if CURRENCY in styles:
+		text = _CURRENCY_BEFORE.sub(lambda m: _currencyBefore(m, lang, styles[CURRENCY]), text)
+		text = _CURRENCY_AFTER.sub(lambda m: _currencyAfter(m, lang, styles[CURRENCY]), text)
+	if DATA_SIZES in styles:
+		text = _DATA.sub(lambda m: _data(m, lang, styles[DATA_SIZES]), text)
+	if UNITS in styles:
 		text = _UNITS.sub(lambda m: _unit(m, lang), text)
-	if NAMES in rules:
+	if NAMES in styles:
 		text = _DAY.sub(lambda m: _dayName(m, langOf), text)
 		text = _MONTH_BEFORE.sub(lambda m: _monthName(m.group(1), langOf), text)
 		text = _MONTH_AFTER.sub(lambda m: " " + _monthName(m.group(2), langOf), text)
-	if SIGNS in rules:
+	if SIGNS in styles:
 		text = _PLUSMINUS_BETWEEN.sub(" " + word(lang, "plusminus") + " ", text)
 		text = _SIGN.sub(lambda m: _sign(m, lang), text)
-	if RANGES in rules:
-		text = _RANGE.sub(lambda m: _range(m, lang), text)
+	if RANGES in styles:
+		text = _RANGE.sub(lambda m: _range(m, lang, styles[RANGES]), text)
 	return re.sub(r"(?<=\S)  +", " ", text)
 

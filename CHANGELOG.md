@@ -2,6 +2,13 @@
 
 All notable changes to AutoLang are listed here. Versions are written as `year.month.number`.
 
+## 2026.12.6
+
+### Changed
+- The **Emails, currency, units, dates and times** window has a list for each kind of text instead of a check box. The first choice is **None (as written)**; the others are reading styles. New styles: email addresses "at the rate" (Indian style), in English words, or letter by letter; currency in Indian lakh and crore (₹1,50,000 as 1 lakh 50 thousand rupees) or Indian cheque style (rupees 1,500 and 50 paise only); data sizes as letters (10 M B); times on the 12-hour clock (14:30 as 2 30 P M) or with the part of the day, Indian style (ಮಧ್ಯಾಹ್ನ 2 ಗಂಟೆ 30 ನಿಮಿಷ, 2 30 in the afternoon); dates with the weekday (4 December 2026, Friday); ranges in full (from 5 to 10, 5 ರಿಂದ 10 ರವರೆಗೆ). The date order is now part of the dates list. Settings of the earlier version are kept.
+- In the Languages list, English comes right after the Indian languages.
+- The Number and symbol processing window shows only the default language and the languages checked in the Languages list.
+
 ## 2026.12.5
 
 ### Added
