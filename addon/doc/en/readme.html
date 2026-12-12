@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>AutoLang</h1>
-<p>Version 2026.12.5</p>
+<p>Version 2026.12.7</p>
 <p>AutoLang is a multilingual virtual speech synthesizer for NVDA. It finds the language of the text from its script (for example Kannada, Hindi, Tamil or English letters) and reads each part in the right language. For every language you can choose a different synthesizer, voice, rate, pitch and volume.</p>
 <h2>Credits</h2>
 <ul>
@@ -30,7 +30,7 @@
 <h2>The AutoLang settings window</h2>
 <p>The window has these controls, in this order:</p>
 <ol>
-<li><strong>Languages</strong>: the list of all languages, with a check box for each one. The Indian languages come first, then all the others.<ul>
+<li><strong>Languages</strong>: the list of all languages, with a check box for each one. The Indian languages come first, then English, then all the others.<ul>
 <li><strong>Check</strong> (Space) every language that AutoLang should switch to automatically, for example Kannada, Sanskrit, Hindi, Marathi and English. Text of a language that is not checked is read in the default language. At first all languages are checked: clear the ones you never read, so that a stray letter of another script never changes the voice.</li>
 <li>The <strong>selected</strong> language (where you are in the list) is the one that the next controls set up.</li>
 <li>The default language is marked "default language" and is always checked.</li>
@@ -71,7 +71,7 @@
 <p>(Before version 2026.12.1, a level chosen for a language stayed in force whatever NVDA's level was, so NVDA+P seemed to do nothing.)</p>
 <p>Document language tags (for example en-US in a web page) are understood by their language (English), when NVDA's "Automatic language switching" is on.</p>
 <h2>Number and symbol processing window</h2>
-<p>Press the button "Number and symbol processing" in the AutoLang settings window. The language lists in this window show only the default language and the languages you have configured (chosen a synthesizer or voice for), Indian languages first.</p>
+<p>Press the button "Number and symbol processing" in the AutoLang settings window. The language lists in this window show only the default language and the languages checked in the Languages list of the AutoLang settings window, in the same order. (While every language is still checked, they show the languages you have configured: chosen a synthesizer or voice for.)</p>
 <ol>
 <li><strong>Language for numbers</strong>: "Default language", "Language of the surrounding text", or one of your configured languages, for example "Kannada". With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.</li>
 <li><strong>Number reading style</strong>: "Whole number (12345)" (as the synthesizer reads it), "Single digits (1 2 3 4 5)", "Groups of two digits (12 34 5)" or "Groups of three digits (123 45)". Spelling is never changed.</li>
@@ -82,12 +82,59 @@
 </ol>
 <p>Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.</p>
 <h2>Emails, currency, units, dates and times window</h2>
-<p>Press the button "Emails, currency, units, dates and times" in the AutoLang settings window. Each check box makes one kind of text read as words. All are off by default; check the ones you want.</p>
+<p>Press the button "Emails, currency, units, dates and times" in the AutoLang settings window. There is one list for each kind of text. Its first choice, <strong>None (as written)</strong>, leaves the text alone; the other choices are reading styles. All are None by default.</p>
+<table>
+<thead>
+<tr>
+<th>List</th>
+<th>Choices after None</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read email addresses as</td>
+<td>Words (name at gmail dot com); Indian style (name at the rate gmail dot com); English words in every language; Letter by letter (n a m e at g m a i l dot c o m)</td>
+</tr>
+<tr>
+<td>Read currency as</td>
+<td>Words (1,500 rupees 50 paise); Indian lakh and crore (₹1,50,000 as 1 lakh 50 thousand rupees); Indian cheque style (rupees 1,500 and 50 paise only)</td>
+</tr>
+<tr>
+<td>Read units of measurement as</td>
+<td>Words (5 centimetres)</td>
+</tr>
+<tr>
+<td>Read file and data sizes as</td>
+<td>Words (10 megabytes); Letters (10 M B)</td>
+</tr>
+<tr>
+<td>Read times and durations as</td>
+<td>As written (14 30, 10 30 A M); 12-hour clock (14:30 as 2 30 P M); Indian style, part of the day (2 30 in the afternoon; ಮಧ್ಯಾಹ್ನ 2 ಗಂಟೆ 30 ನಿಮಿಷ: morning 4 to 11, afternoon 12 to 3, evening 4 to 7, night 8 to 3)</td>
+</tr>
+<tr>
+<td>Read short weekday and month names as</td>
+<td>Full names (Monday, December)</td>
+</tr>
+<tr>
+<td>Read dates written in numbers as</td>
+<td>Day, month, year; Month, day, year; either one with the weekday (4 December 2026, Friday)</td>
+</tr>
+<tr>
+<td>Read plus and minus signs before numbers as</td>
+<td>Words (plus 91, minus 5)</td>
+</tr>
+<tr>
+<td>Read ranges between numbers as</td>
+<td>5 to 10; Full (from 5 to 10, 5 ರಿಂದ 10 ರವರೆಗೆ, 5 से 10 तक)</td>
+</tr>
+</tbody>
+</table>
+<p>The table below shows the words style of each list.</p>
 <p>The words that go with a number (rupees, centimetres, minutes ...) are spoken in the language that reads the numbers (see "Language for numbers"). Email addresses and weekday and month names use the language of their own text. AutoLang has these words in English, Kannada and Hindi (also used for Marathi, Sanskrit and Nepali); other languages use the English words.</p>
 <table>
 <thead>
 <tr>
-<th>Check box</th>
+<th>List</th>
 <th>Written</th>
 <th>Read (English)</th>
 <th>Read (Kannada)</th>
@@ -150,8 +197,8 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Order of dates written in numbers</strong>: "Day, month, year" (04/12/2026 is 4 December, as in India) or "Month, day, year" (April 12, as in the USA). Dates written year first (2026-12-04) are always clear. Available only while "Dates written in numbers" is checked.</p>
-<p>To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; phone numbers such as 080-2345 are read as ranges only if "Ranges" is checked. A time without am or pm written with a full stop (10.30) is a decimal number.</p>
+<p><strong>Dates</strong>: "Day, month, year" (04/12/2026 is 4 December, as in India) or "Month, day, year" (12 April, as in the USA). Dates written year first (2026-12-04) are always clear.</p>
+<p>To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; phone numbers such as 080-2345 are read as ranges only if "Ranges" is not None. A time without am or pm written with a full stop (10.30) is a decimal number.</p>
 <h2>Settings ring</h2>
 <p>Use NVDA+Control+Left or Right arrow to move between the settings, and NVDA+Control+Up or Down arrow to change the value. If your NVDA key is CapsLock, use CapsLock+Control+arrows.</p>
 <p>The ring works on the language chosen in "Language to set up" (in the AutoLang settings window or in the ring). It has:</p>

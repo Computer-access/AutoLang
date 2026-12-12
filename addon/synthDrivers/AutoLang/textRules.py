@@ -206,7 +206,9 @@ def _before(value, text):
 
 # A number: 1500, 1,500, 1,50,000, 12.5
 NUM = r"\d+(?:,\d{2,3})*(?:\.\d+)?"
-_START = r"(?<![\w.])"            # the number does not continue a word or another number
+# the number does not continue a word or another number. (?<!\d,) also keeps a long list such as "1,11,11,11"
+# from being tried again at every comma: that took a second for a few thousand characters, and NVDA waited
+_START = r"(?<![\w.])(?<!\d,)"
 _END = r"(?![^\W_])"              # no letter follows
 
 _EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")

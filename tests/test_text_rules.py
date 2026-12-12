@@ -227,5 +227,20 @@ class StyleTest(unittest.TestCase):
 		self.assertEqual(rules.parseStyles(rules.formatStyles(styles)), styles)
 
 
+class SpeedTest(unittest.TestCase):
+
+	def test_long_list_of_numbers_is_quick(self):
+		# A long line such as a row of a spreadsheet must not keep NVDA waiting
+		import time
+		text = "1,1" * 4000 + "a"
+		allRules = {name: rules.STYLES[name][0] for name in rules.ALL_RULES}
+		start = time.perf_counter()
+		rules.apply(text, allRules, "en", latinIsEnglish)
+		self.assertLess(time.perf_counter() - start, 0.5)
+
+	def test_numbers_in_a_list_still_read(self):
+		self.assertEqual(run("1,500 km", rules.UNITS), "1,500 kilometres")
+
+
 if __name__ == "__main__":
 	unittest.main()

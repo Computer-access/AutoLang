@@ -1,6 +1,6 @@
 # AutoLang
 
-Version 2026.12.5
+Version 2026.12.7
 
 AutoLang is a multilingual virtual speech synthesizer for NVDA. It finds the language of the text from its script (for example Kannada, Hindi, Tamil or English letters) and reads each part in the right language. For every language you can choose a different synthesizer, voice, rate, pitch and volume.
 

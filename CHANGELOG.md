@@ -2,6 +2,13 @@
 
 All notable changes to AutoLang are listed here. Versions are written as `year.month.number`.
 
+## 2026.12.7
+
+### Fixed
+- A long list of numbers separated by commas (such as "1,11,11,11" repeated in a table or a log) made NVDA wait for a second or more before speaking when currency, units, data sizes or durations were read as words. It is now read at once.
+- The user guide (readme.html) and the Kannada translation file in the add-on were out of date; they are rebuilt.
+- The translation template (translations/AutoLang.pot) now has every message of the add-on. The Russian translation lists the new messages as not yet translated.
+
 ## 2026.12.6
 
 ### Changed
