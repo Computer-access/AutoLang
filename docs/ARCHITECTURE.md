@@ -45,3 +45,12 @@ NVDA turns punctuation into words before the text reaches the synthesizer, with 
 ## Start order
 
 NVDA creates the synthesizer before its window system. `initSettings` must not fail and must not use `wx`. `_startLater` finishes the work when the window system exists: it adds the "AutoLang settings..." item to the Tools menu (`settingsUi.install`, retried until NVDA has created its menus), starts the background loading of the synthesizers in use, then the background check of the other synthesizers, and builds the settings ring.
+
+## Staying the synthesizer
+
+NVDA's OneCore driver calls `synthDriverHandler.findAndSetNextSynth("oneCore")` after five failed speeches in a row. NVDA then replaces the current synthesizer, which is AutoLang, with the next one of its default list. While AutoLang is the synthesizer it wraps that function (in `synthDriverHandler` and in every loaded `synthDrivers.<name>` module that imported it under its own name): a call from a nested synthesizer marks it failed for `FAILURE_COOLDOWN` seconds (`_onNestedSynthGaveUp`) and AutoLang stays. NVDA's own fallback, while it loads another synthesizer, is not affected, because AutoLang is no longer `getSynth()` then. `terminate` writes to the log why AutoLang stops (`_logStop`).
+
+## Copy and paste announcements
+
+`editAnnouncements.py` listens to `inputCore.decide_executeGesture` (always answering True, so no key is taken over). It runs in NVDA's keyboard thread, recognizes Control+C, X, V, Z, Y and Control+Shift+Z by their virtual key codes, and speaks from the main thread a moment later. It is registered in `_startLater` and removed in `terminate`; the setting is `announceEdits`.
+

@@ -133,6 +133,14 @@ class AutoLangSettingsDialog(SettingsDialog):
 		)
 		self.languageChoice.Bind(wx.EVT_LISTBOX, self.onLanguage)
 		self.languageChoice.Bind(wx.EVT_CHECKLISTBOX, self.onLanguageCheck)
+		checkButtons = guiHelper.ButtonHelper(wx.HORIZONTAL)
+		# Translators: A button after the list of languages of the AutoLang settings window: checks every language
+		self.checkAllButton = checkButtons.addButton(self, label=_("Check &all languages"))
+		self.checkAllButton.Bind(wx.EVT_BUTTON, self.onCheckAll)
+		# Translators: A button after the list of languages: clears every check box except the default language
+		self.clearChecksButton = checkButtons.addButton(self, label=_("Clear all checks e&xcept the default language"))
+		self.clearChecksButton.Bind(wx.EVT_BUTTON, self.onClearChecks)
+		helper.addItem(checkButtons)
 		# Translators: A check box after the list of languages: the language chosen there becomes the default language
 		self.defaultCheck = helper.addItem(wx.CheckBox(self, label=_("Set this as the &default language")))
 		self.defaultCheck.Bind(wx.EVT_CHECKBOX, self.onDefaultCheck)
@@ -156,6 +164,10 @@ class AutoLangSettingsDialog(SettingsDialog):
 		self.textRulesButton = helper.addItem(wx.Button(self, label=_("E&mails, currency, units, dates and times...")))
 		self.textRulesButton.Bind(wx.EVT_BUTTON, self.onTextRules)
 
+		# Translators: A check box of the AutoLang settings window
+		self.announceEditsCheck = helper.addItem(wx.CheckBox(self, label=_(
+			"Announce c&opy, cut, paste, undo and redo (Control+C, X, V, Z, Y)")))
+		self.announceEditsCheck.SetValue(bool(getattr(driver, "announceEdits", True)))
 		# Translators: A check box of the AutoLang settings window
 		self.autoUpdateCheck = helper.addItem(wx.CheckBox(self, label=_("Check for &updates automatically when NVDA starts")))
 		self.autoUpdateCheck.SetValue(autoUpdate.isAutomaticCheckEnabled())
@@ -191,7 +203,19 @@ class AutoLangSettingsDialog(SettingsDialog):
 			self.languageChoice.Check(index, True)
 			# Translators: Spoken when the user clears the check box of the default language
 			ui.message(_("The default language is always used."))
-		self.driver.setSwitchLanguages(self._checkedLanguages())
+		self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
+
+	def onCheckAll(self, evt):
+		self.languageChoice.SetCheckedItems(list(range(len(self.languageIds))))
+		self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
+		# Translators: Spoken after the button that checks every language
+		ui.message(_("All languages checked"))
+
+	def onClearChecks(self, evt):
+		self.languageChoice.SetCheckedItems([self.languageIds.index(self.defaultLang)] if self.defaultLang in self.languageIds else [])
+		self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
+		# Translators: Spoken after the button that clears every check box except the default language
+		ui.message(_("Only the default language is checked. Check the other languages that you use."))
 
 	def _label(self, lang):
 		label = self.driver.getLanguageLabel(lang)
@@ -208,7 +232,7 @@ class AutoLangSettingsDialog(SettingsDialog):
 			index = self.languageIds.index(lang)
 			if not self.languageChoice.IsChecked(index):
 				self.languageChoice.Check(index, True)    # the default language is always switched to
-				self.driver.setSwitchLanguages(self._checkedLanguages())
+			self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
 			for l in (old, lang):
 				self._updateLanguageLabel(l)
 		elif lang == self.defaultLang:
@@ -305,7 +329,10 @@ class AutoLangSettingsDialog(SettingsDialog):
 	def onOk(self, evt):
 		try:
 			autoUpdate.setAutomaticCheck(self.autoUpdateCheck.GetValue())
+			self.driver.announceEdits = bool(self.announceEditsCheck.GetValue())
 			self.driver.setDefaultLanguage(self.defaultLang)
+			# again now that the new default language is in use: the old default language is kept only if it is checked
+			self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
 			self.driver.saveSettings()
 		except Exception:
 			log.error("AutoLang: unable to take the values of the settings window", exc_info=True)

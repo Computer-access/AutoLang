@@ -184,6 +184,7 @@ symbolBase = integer(default=-1)
 symbolLanguages = string(default="")
 switchLanguages = string(default="")
 minSwitchLetters = integer(default=0)
+announceEdits = boolean(default=True)
 
 [languages]
 	[[__many__]]
@@ -380,6 +381,84 @@ def _removeTextHook():
 
 
 # ----------------------------------------------------------------------
+# Keeping AutoLang as NVDA's synthesizer
+# ----------------------------------------------------------------------
+# NVDA's OneCore driver gives up after five speeches in a row that fail: it calls
+# synthDriverHandler.findAndSetNextSynth("oneCore"), and NVDA then replaces the CURRENT synthesizer - AutoLang - with
+# the next one of its default list (eSpeak NG). While OneCore is only one of AutoLang's nested synthesizers, this
+# turned AutoLang off in the middle of the work. The function is wrapped while AutoLang is the synthesizer: a nested
+# synthesizer that gives up is put aside for a minute (the synthesizer of the default language, or eSpeak NG, reads
+# its languages meanwhile) and AutoLang stays. Every such event is written to the NVDA log.
+
+_originalFindAndSetNextSynth = None
+# modules whose own name findAndSetNextSynth was replaced: {module name: the original function}
+_guardedModules = {}
+
+
+def _guardedFindAndSetNextSynth(currentSynthName, *args, **kwargs):
+	drv = _activeDriver
+	try:
+		active = (
+			drv is not None and not drv._terminated and synthDriverHandler.getSynth() is drv
+			and currentSynthName != DRIVER_NAME
+		)
+	except Exception:
+		active = False
+	if active:
+		log.warning(
+			f"AutoLang: the nested {currentSynthName} synthesizer asked NVDA to switch to another synthesizer "
+			"(it failed to speak several times). AutoLang stays the synthesizer and uses another voice for its "
+			"languages for a while"
+		)
+		try:
+			drv._onNestedSynthGaveUp(currentSynthName)
+		except Exception:
+			log.error("AutoLang: unable to put the failed synthesizer aside", exc_info=True)
+		return True
+	return _originalFindAndSetNextSynth(currentSynthName, *args, **kwargs)
+
+
+def _installSynthSwitchGuard():
+	global _originalFindAndSetNextSynth
+	if _originalFindAndSetNextSynth is not None:
+		return True
+	original = getattr(synthDriverHandler, "findAndSetNextSynth", None)
+	if original is None:
+		return False
+	_originalFindAndSetNextSynth = original
+	synthDriverHandler.findAndSetNextSynth = _guardedFindAndSetNextSynth
+	return True
+
+
+def _guardSynthModule(name):
+	"""A synthesizer driver may have imported findAndSetNextSynth under its own name (OneCore does): replace that too"""
+	if _originalFindAndSetNextSynth is None:
+		return
+	import sys
+	moduleName = f"synthDrivers.{name}"
+	module = sys.modules.get(moduleName)
+	if module is None or moduleName in _guardedModules:
+		return
+	if getattr(module, "findAndSetNextSynth", None) is _originalFindAndSetNextSynth:
+		module.findAndSetNextSynth = _guardedFindAndSetNextSynth
+		_guardedModules[moduleName] = _originalFindAndSetNextSynth
+
+
+def _removeSynthSwitchGuard():
+	global _originalFindAndSetNextSynth
+	import sys
+	for moduleName, original in list(_guardedModules.items()):
+		module = sys.modules.get(moduleName)
+		if module is not None and getattr(module, "findAndSetNextSynth", None) is _guardedFindAndSetNextSynth:
+			module.findAndSetNextSynth = original
+	_guardedModules.clear()
+	if _originalFindAndSetNextSynth is not None:
+		if getattr(synthDriverHandler, "findAndSetNextSynth", None) is _guardedFindAndSetNextSynth:
+			synthDriverHandler.findAndSetNextSynth = _originalFindAndSetNextSynth
+		_originalFindAndSetNextSynth = None
+
+
+# ----------------------------------------------------------------------
 # The driver
 # ----------------------------------------------------------------------
 
@@ -431,6 +510,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._uiInstalled = False
 		self._uiAttempts = 0
 		self._uiRetryPending = False
+		self._editsRegistered = False
 		self._synth = None
 		self._lastSynth = None
 		self.confspec = ConfigObj(StringIO(configSpecString), list_values=False, encoding="UTF-8")
@@ -463,6 +543,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self.switchLanguages = set()
 		# A piece of another language shorter than this many letters is read in the language around it (0 = off)
 		self.minSwitchLetters = 0
+		# Say "Copied", "Pasted", "Undo"... after Control+C, Control+V, Control+Z... (editAnnouncements)
+		self.announceEdits = True
 		self._symbolNoticeGiven = False
 		self.preloadSynths = True
 
@@ -520,6 +602,12 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			self._hookActive = _installTextHook(self)
 		except Exception:
 			log.error("AutoLang: unable to install the punctuation hook", exc_info=True)
+		try:
+			_installSynthSwitchGuard()
+			for name in list(self.availableSynths):
+				_guardSynthModule(name)
+		except Exception:
+			log.error("AutoLang: unable to protect AutoLang from synthesizer switches", exc_info=True)
 		self._startLater()
 
 	def _migrateOldConfig(self):
@@ -557,7 +645,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		scripts = json.dumps({script: getattr(self._scriptSettings, script) for script, *_ in SHARED_SCRIPTS}, sort_keys=True)
 		if (section["scriptLanguages"] or "") != scripts:
 			section["scriptLanguages"] = scripts
-		for key in ("useUnicodeLanguageDetection", "preloadSynths", "longNumbers"):
+		for key in ("useUnicodeLanguageDetection", "preloadSynths", "longNumbers", "announceEdits"):
 			if section[key] != bool(getattr(self, key)):
 				section[key] = bool(getattr(self, key))
 		for key in ("numberMode", "numberGrouping", "symbolMode", "symbolBase", "minSwitchLetters", "longNumberDigits"):
@@ -582,8 +670,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._starting = True
 		self._savedParams.clear()
 		try:
-			self._loadLanguageSettings()
+			try:
+				self._loadLanguageSettings()
+			except Exception:
+				# Never let a damaged setting stop AutoLang (NVDA calls this at every configuration profile switch)
+				log.error("AutoLang: unable to load the language settings; the values in memory are kept", exc_info=True)
 			super().loadSettings(onlyChanged=onlyChanged)
+			self._dropUncheckedChoices()
 			self._appliedState.clear()
 		finally:
 			self._starting = False
@@ -628,6 +721,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				setattr(self, key, value)
 		value = section["longNumbers"]
 		self.longNumbers = value if isinstance(value, bool) else False
+		value = section["announceEdits"]
+		self.announceEdits = value if isinstance(value, bool) else True
 		self.longNumberDigits = max(LONG_NUMBER_MIN, min(LONG_NUMBER_MAX, int(self.longNumberDigits)))
 		# "emails=atTheRate,dates=dmy"; an older version saved "emails,dates" with the date order apart (dateOrder)
 		self.textRules = textRules.parseStyles(section["textRules"], section["dateOrder"])
@@ -656,7 +751,14 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
 	def terminate(self):
 		self._terminated = True
+		self._logStop()
 		_removeTextHook()
+		_removeSynthSwitchGuard()
+		try:
+			from . import editAnnouncements
+			editAnnouncements.unregister()
+		except Exception:
+			log.debugWarning("AutoLang: unable to stop the announcements of copy and paste", exc_info=True)
 		try:
 			from . import settingsUi
 			settingsUi.uninstall()
@@ -686,6 +788,28 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				log.debugWarning("AutoLang: unable to terminate a nested synthesizer", exc_info=True)
 		self._synthCache.clear()
 
+	@staticmethod
+	def _logStop():
+		"""Writes to the NVDA log why AutoLang stops, so that an unexpected switch to another synthesizer leaves a trace"""
+		try:
+			import traceback
+			wanted = config.conf["speech"]["synth"]
+			try:
+				profile = config.conf.profiles[-1].name or "normal configuration"
+			except Exception:
+				profile = "unknown"
+			caller = "".join(traceback.format_stack(limit=8)[:-2]).rstrip()
+			if wanted != DRIVER_NAME:
+				log.warning(
+					f"AutoLang: stopping. NVDA's synthesizer setting is now {wanted!r} "
+					f"(configuration profile: {profile}). If you did not choose this, check the synthesizer of that "
+					f"profile. Called from:\n{caller}"
+				)
+			else:
+				log.info(f"AutoLang: stopping (configuration profile: {profile}). Called from:\n{caller}")
+		except Exception:
+			log.debugWarning("AutoLang: unable to log why it stops", exc_info=True)
+
 	@classmethod
 	def check(cls):
 		return True
@@ -696,6 +820,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			return
 		if not self._uiInstalled:
 			self._installUi()
+		if not self._editsRegistered:
+			self._editsRegistered = True
+			try:
+				from . import editAnnouncements
+				editAnnouncements.register(self)
+			except Exception:
+				log.error("AutoLang: unable to start the announcements of copy and paste", exc_info=True)
 		self._schedulePreload(PRELOAD_START_DELAY)
 		if self._ringDirty:
 			self._scheduleRingRefresh()
@@ -1110,6 +1241,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		synth = None
 		try:
 			synth = _getSynthInstance(name)
+			_guardSynthModule(name)
 			voices = synth.availableVoices
 			languages = {_baseLanguage(getattr(voice, "language", None)) for voice in voices.values()}
 			languages.discard(None)
@@ -1206,8 +1338,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		return settings.synth != DEFAULT_SYNTH or bool(settings.params) or settings.symbolLevel is not None
 
 	def getSetUpLanguages(self):
-		"""The default language and every language that the user set up, in the order of the language list"""
-		return [lang for lang in self.availableVoices if lang == self._voice or self.isLanguageSetUp(lang)]
+		"""The default language and every checked language that the user set up, in the order of the language list"""
+		return [lang for lang in self.orderedLanguages()
+		        if lang == self._voice or (self.isLanguageSetUp(lang) and self.isSwitchLanguage(lang))]
 
 	def getLanguageLabel(self, lang):
 		"""Name of the language for the list of languages to set up. A language that is set up also shows its
@@ -1309,20 +1442,22 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def getNumberChoices(self):
 		"""default language, the surrounding text, then the configured languages by name"""
 		out = [(id, info.displayName) for id, info in self.availableNumbermodes.items()]
-		for lang in self.getConfiguredLanguages(self.numberMode):
+		for lang in self.getConfiguredLanguages():
 			out.append((lang, _languageName(lang)))
 		return out
 
 	def getConfiguredLanguages(self, chosen=None):
-		"""The languages offered in the Number and symbol processing window: the default language and the languages
-		checked in the language list of the settings window, in its order. While every language is checked (no
-		choice made yet), the languages that are set up (a synthesizer or voice chosen) - not the hundred languages of
-		the synthesizers. A language already chosen there (chosen) stays in the list, so that a saved choice is kept"""
-		if self.switchLanguages:
-			wanted = lambda lang: lang in self.switchLanguages
-		else:
-			wanted = self.isLanguageSetUp
-		return [lang for lang in self.orderedLanguages() if lang == self._voice or lang == chosen or wanted(lang)]
+		"""The languages offered for numbers and for the names of symbols: exactly the languages checked in the
+		language list of the settings window (the default language is always checked), in its order. While every
+		language is checked, every language is offered. chosen is no longer used: a language that is unchecked leaves
+		these lists (setSwitchLanguages moves a number or symbol setting that used it back to the default language)"""
+		return [lang for lang in self.orderedLanguages() if self.isSwitchLanguage(lang)]
+
+	def isSwitchLanguage(self, lang):
+		"""True if the language is checked in the language list (AutoLang switches to it)"""
+		if lang not in self.availableVoices:
+			return False
+		return not self.switchLanguages or lang == self._voice or lang in self.switchLanguages
 
 	def _loadLanguageList(self, text):
 		try:
@@ -1332,11 +1467,24 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			return set()
 		return {lang for lang in data if lang in self.availableVoices} if isinstance(data, list) else set()
 
-	def setSwitchLanguages(self, languages):
+	def setSwitchLanguages(self, languages, default=None):
 		"""the languages checked in the language list of the settings window: AutoLang switches only to them.
-		All checked = no limit (a language added later is switched to as well)"""
+		All checked = no limit (a language added later is switched to as well). default: the default language chosen
+		in the settings window (it may not be saved yet); it is always switched to.
+		A number or symbol setting that names a language which is no longer checked goes back to the default language,
+		so that the lists of the Number and symbol processing window always match the checked languages"""
 		chosen = {lang for lang in languages if lang in self.availableVoices}
-		self.switchLanguages = set() if chosen >= set(self.availableVoices) else (chosen | {self._voice})
+		keep = {lang for lang in (self._voice, default) if lang in self.availableVoices}
+		self.switchLanguages = set() if chosen >= set(self.availableVoices) else (chosen | keep)
+		self._dropUncheckedChoices()
+
+	def _dropUncheckedChoices(self):
+		if self.numberMode in self.availableVoices and not self.isSwitchLanguage(self.numberMode):
+			log.debug(f"AutoLang: {self.numberMode} is no longer checked; numbers are read in the default language")
+			self.numberMode = NUMBERS_DEFAULT
+		if self.symbolMode in self.availableVoices and not self.isSwitchLanguage(self.symbolMode):
+			log.debug(f"AutoLang: {self.symbolMode} is no longer checked; symbol names are read in the default language")
+			self.symbolMode = SYMBOLS_DEFAULT
 
 	def orderedLanguages(self):
 		"""all languages for the lists: the Indian languages first, then English, then the others; each part by name"""
@@ -1393,7 +1541,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def getSymbolChoices(self):
 		"""like the numbers: default language, the surrounding text, then the configured languages by name"""
 		out = [(id, info.displayName) for id, info in self.availableSymbolmodes.items() if id != SYMBOLS_CHOSEN]
-		for lang in self.getConfiguredLanguages(self.symbolMode):
+		for lang in self.getConfiguredLanguages():
 			out.append((lang, _languageName(lang)))
 		return out
 
@@ -1484,6 +1632,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		if entry is not None:
 			return entry
 		synth = _getSynthInstance(name)
+		_guardSynthModule(name)
 		defaultConf = {}
 		try:
 			for setting in synth.supportedSettings:
@@ -1618,6 +1767,33 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			_callLater(500, ui.message, message)
 		except Exception:
 			pass
+
+	def _onNestedSynthGaveUp(self, name):
+		"""A nested synthesizer failed to speak several times and asked NVDA to switch to another synthesizer. It is put
+		aside for FAILURE_COOLDOWN seconds; the speech goes on with the fallback synthesizer"""
+		if self._terminated:
+			return
+		self._failedSynths[name] = time.monotonic()
+		self._appliedState.pop(name, None)
+		entry = self._synthCache.get(name)
+		if entry is not None and self._synth is entry[0]:
+			# it may never say that it finished: do not wait for it
+			try:
+				entry[0].cancel()
+			except Exception:
+				log.debugWarning(f"AutoLang: unable to stop the {name} synthesizer", exc_info=True)
+			self._synth = None
+			if not _callAfter(self._continueAfterError):
+				self._continueAfterError()
+		if name not in self._reportedFailures:
+			self._reportedFailures.add(name)
+			# Translators: Spoken when a synthesizer used by AutoLang stops working. {synth} is its name
+			message = _("AutoLang: {synth} stopped speaking. Another voice is used for a minute.").format(synth=self.getSynthDisplayName(name))
+			try:
+				import ui
+				_callLater(500, ui.message, message)
+			except Exception:
+				pass
 
 	def _applySettings(self, synth, defaultConf, params, lang):
 		"""Gives the nested synthesizer the settings of the language. A setting that was not chosen gets the
@@ -1900,7 +2076,21 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			self.pumpSpeech()
 
 	def speak(self, speechSequence):
-		if self._preloadWanted or not self._uiInstalled or self._ringDirty:
+		speechSequence = list(speechSequence)
+		try:
+			self._speak(speechSequence)
+		except Exception:
+			# A fault in AutoLang must never leave NVDA without speech: read the text in the default language as it is
+			log.error("AutoLang: unable to prepare the speech; reading it in the default language", exc_info=True)
+			try:
+				plain = [item for item in speechSequence if isinstance(item, (str, IndexCommand))]
+				self.speechQueue.put((self._voice, plain, any(isinstance(item, str) and item.strip() for item in plain)))
+				self.pumpSpeech()
+			except Exception:
+				log.error("AutoLang: unable to read the text in the default language", exc_info=True)
+
+	def _speak(self, speechSequence):
+		if self._preloadWanted or not self._uiInstalled or self._ringDirty or not self._editsRegistered:
 			self._startLater()
 		if self.numberGrouping != GROUPING_WHOLE or self.longNumbers:
 			speechSequence = self._groupNumbers(speechSequence)

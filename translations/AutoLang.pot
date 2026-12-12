@@ -8,11 +8,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #. Translators: A button of the AutoLang settings window
-#: synthDrivers/AutoLang/settingsUi.py:163
+#: synthDrivers/AutoLang/settingsUi.py:175
 msgid "&Check for updates now"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:803
+#: synthDrivers/AutoLang/__init__.py:934
 msgid "&Default language"
 msgstr ""
 
@@ -34,7 +34,7 @@ msgid "&Later"
 msgstr ""
 
 #. Translators: Button of the AutoLang settings window
-#: synthDrivers/AutoLang/settingsUi.py:153
+#: synthDrivers/AutoLang/settingsUi.py:161
 msgid "&Number and symbol processing..."
 msgstr ""
 
@@ -45,7 +45,7 @@ msgstr ""
 
 #. Translators: Button that sets the voice, rate, pitch and the other values
 #. back to the synthesizer's own
-#: synthDrivers/AutoLang/settingsUi.py:424
+#: synthDrivers/AutoLang/settingsUi.py:451
 msgid "&Reset to the synthesizer's own values"
 msgstr ""
 
@@ -56,29 +56,39 @@ msgstr ""
 
 #. Translators: Button that reads a sample sentence with the values shown in
 #. the window
-#: synthDrivers/AutoLang/settingsUi.py:421
+#: synthDrivers/AutoLang/settingsUi.py:448
 msgid "&Test voice"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1802
+#: synthDrivers/AutoLang/__init__.py:1978
 msgid "12-hour clock: 2 30 P M"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1818
+#: synthDrivers/AutoLang/__init__.py:1994
 msgid "5 to 10"
+msgstr ""
+
+#. Translators: Spoken after the button that checks every language
+#: synthDrivers/AutoLang/settingsUi.py:212
+msgid "All languages checked"
+msgstr ""
+
+#. Translators: A check box of the AutoLang settings window
+#: synthDrivers/AutoLang/settingsUi.py:168
+msgid "Announce c&opy, cut, paste, undo and redo (Control+C, X, V, Z, Y)"
 msgstr ""
 
 #: synthDrivers/AutoLang/__init__.py:166
 msgid "Arabic script text (Arabic, Urdu etc.)"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1801
+#: synthDrivers/AutoLang/__init__.py:1977
 msgid "As written: 14 30, 10 30 A M"
 msgstr ""
 
 #. Translators: The category of the AutoLang commands in NVDA's Input gestures
 #. window
-#: globalPlugins/autoLangTools.py:26 synthDrivers/AutoLang/__init__.py:388
+#: globalPlugins/autoLangTools.py:26 synthDrivers/AutoLang/__init__.py:467
 #: synthDrivers/AutoLang/settingsUi.py:89
 #: synthDrivers/AutoLang/settingsUi.py:85
 msgid "AutoLang"
@@ -91,8 +101,7 @@ msgstr ""
 #. Translators: Spoken when an AutoLang command is used while another
 #. synthesizer is in use
 #: globalPlugins/autoLangTools.py:44
-msgid ""
-"AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
+msgid "AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
 msgstr ""
 
 #. Translators: Title of the main AutoLang window
@@ -121,15 +130,21 @@ msgstr ""
 
 #. Translators: Spoken once when the user changes NVDA's punctuation level
 #. while languages have their own
-#: synthDrivers/AutoLang/__init__.py:764
+#: synthDrivers/AutoLang/__init__.py:895
 msgid "AutoLang: NVDA's punctuation level is now used for every language."
 msgstr ""
 
-#. Translators: Spoken when the synthesizer chosen for a language cannot
-#. start. {synth} is that synthesizer, {language} the language, {fallback} the
+#. Translators: Spoken when the synthesizer chosen for a language cannot start.
+#. {synth} is that synthesizer, {language} the language, {fallback} the
 #. synthesizer used instead
-#: synthDrivers/AutoLang/__init__.py:1611
+#: synthDrivers/AutoLang/__init__.py:1760
 msgid "AutoLang: {synth} could not start. {language} is read with {fallback}."
+msgstr ""
+
+#. Translators: Spoken when a synthesizer used by AutoLang stops working.
+#. {synth} is its name
+#: synthDrivers/AutoLang/__init__.py:1791
+msgid "AutoLang: {synth} stopped speaking. Another voice is used for a minute."
 msgstr ""
 
 #. Translators: Spoken when automatic language detection is switched off
@@ -155,12 +170,18 @@ msgstr ""
 #. Translators: Description of a command in the Input gestures window
 #: globalPlugins/autoLangTools.py:199
 msgid ""
-"Changes the number reading style: whole number, single digits, groups of two"
-" or three digits"
+"Changes the number reading style: whole number, single digits, groups of two "
+"or three digits"
+msgstr ""
+
+#. Translators: A button after the list of languages of the AutoLang settings
+#. window: checks every language
+#: synthDrivers/AutoLang/settingsUi.py:138
+msgid "Check &all languages"
 msgstr ""
 
 #. Translators: A check box of the AutoLang settings window
-#: synthDrivers/AutoLang/settingsUi.py:160
+#: synthDrivers/AutoLang/settingsUi.py:172
 msgid "Check for &updates automatically when NVDA starts"
 msgstr ""
 
@@ -170,7 +191,7 @@ msgid "Checking for AutoLang updates..."
 msgstr ""
 
 #. Translators: Description of a command in the Input gestures window
-#: globalPlugins/autoLangTools.py:241
+#: globalPlugins/autoLangTools.py:262
 msgid "Checks whether a new version of AutoLang is available"
 msgstr ""
 
@@ -180,26 +201,54 @@ msgstr ""
 
 #: synthDrivers/AutoLang/settingsUi.py:49
 msgid ""
-"Choose the synthesizer, voice and other settings that AutoLang uses for each"
-" language"
+"Choose the synthesizer, voice and other settings that AutoLang uses for each "
+"language"
+msgstr ""
+
+#. Translators: A button after the list of languages: clears every check box
+#. except the default language
+#: synthDrivers/AutoLang/settingsUi.py:141
+msgid "Clear all checks e&xcept the default language"
+msgstr ""
+
+#. Translators: Spoken after Control+C when AutoLang announces copy and paste
+#: synthDrivers/AutoLang/editAnnouncements.py:58
+msgid "Copied"
+msgstr ""
+
+#. Translators: Spoken by the command that turns the announcement of copy and
+#. paste on
+#: globalPlugins/autoLangTools.py:255
+msgid "Copy, cut, paste, undo and redo announced"
+msgstr ""
+
+#. Translators: Spoken by the command that turns the announcement of copy and
+#. paste off
+#: globalPlugins/autoLangTools.py:258
+msgid "Copy, cut, paste, undo and redo not announced"
+msgstr ""
+
+#. Translators: Spoken after Control+X when AutoLang announces copy and paste
+#: synthDrivers/AutoLang/editAnnouncements.py:60
+msgid "Cut"
 msgstr ""
 
 #: synthDrivers/AutoLang/__init__.py:165
 msgid "Cyrillic script text (Russian etc.)"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1811
+#: synthDrivers/AutoLang/__init__.py:1987
 msgid "Day, month, year with the weekday: 4 December 2026, Friday"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1809
+#: synthDrivers/AutoLang/__init__.py:1985
 msgid "Day, month, year: 4 December 2026"
 msgstr ""
 
 #. Translators: A choice of "Language for numbers" and of "Language for symbol
 #. names"
-#: synthDrivers/AutoLang/__init__.py:2010
-#: synthDrivers/AutoLang/__init__.py:2025
+#: synthDrivers/AutoLang/__init__.py:2200
+#: synthDrivers/AutoLang/__init__.py:2215
 msgid "Default language"
 msgstr ""
 
@@ -220,7 +269,7 @@ msgid "Devanagari script text (Hindi, Marathi etc.)"
 msgstr ""
 
 #. Translators: A setting of language detection
-#: synthDrivers/AutoLang/__init__.py:1415
+#: synthDrivers/AutoLang/__init__.py:1563
 msgid "Do not switch for a piece of fewer letters than (0 = always switch)"
 msgstr ""
 
@@ -230,84 +279,84 @@ msgid "Downloading AutoLang {version}. Please wait."
 msgstr ""
 
 #. Translators: Button of the AutoLang settings window
-#: synthDrivers/AutoLang/settingsUi.py:156
+#: synthDrivers/AutoLang/settingsUi.py:164
 msgid "E&mails, currency, units, dates and times..."
 msgstr ""
 
 #. Translators: Title of the window of special text
-#: synthDrivers/AutoLang/settingsUi.py:507
+#: synthDrivers/AutoLang/settingsUi.py:534
 msgid "Emails, currency, units, dates and times"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1785
+#: synthDrivers/AutoLang/__init__.py:1961
 msgid "English words in every language: name at gmail dot com"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1413
+#: synthDrivers/AutoLang/__init__.py:1561
 msgid "Find the language automatically from the script"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1806
+#: synthDrivers/AutoLang/__init__.py:1982
 msgid "Full names: Monday, December"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1819
+#: synthDrivers/AutoLang/__init__.py:1995
 msgid "Full: from 5 to 10"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1386
+#: synthDrivers/AutoLang/__init__.py:1534
 msgid "Groups of three digits (123 45)"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1385
+#: synthDrivers/AutoLang/__init__.py:1533
 msgid "Groups of two digits (12 34 5)"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1791
+#: synthDrivers/AutoLang/__init__.py:1967
 msgid "Indian cheque style: rupees 1,500 and 50 paise only"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1790
+#: synthDrivers/AutoLang/__init__.py:1966
 msgid "Indian lakh and crore: ₹1,50,000 as 1 lakh 50 thousand rupees"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1803
+#: synthDrivers/AutoLang/__init__.py:1979
 msgid "Indian style, part of the day: 2 30 in the afternoon"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1784
+#: synthDrivers/AutoLang/__init__.py:1960
 msgid "Indian style: name at the rate gmail dot com"
 msgstr ""
 
 #. Translators: Button of the AutoLang settings window
-#: synthDrivers/AutoLang/settingsUi.py:150
+#: synthDrivers/AutoLang/settingsUi.py:158
 msgid "Language d&etection and scripts..."
 msgstr ""
 
 #. Translators: Title of the language detection window
-#: synthDrivers/AutoLang/settingsUi.py:461
+#: synthDrivers/AutoLang/settingsUi.py:488
 msgid "Language detection and scripts"
 msgstr ""
 
 #. Translators: A list in the Number and symbol processing window
-#: synthDrivers/AutoLang/__init__.py:1351
+#: synthDrivers/AutoLang/__init__.py:1499
 msgid "Language for numbers"
 msgstr ""
 
 #. Translators: A list in the Number and symbol processing window
-#: synthDrivers/AutoLang/__init__.py:1361
+#: synthDrivers/AutoLang/__init__.py:1509
 msgid "Language for symbol names"
 msgstr ""
 
 #. Translators: A choice of "Language for numbers" and of "Language for symbol
 #. names"
-#: synthDrivers/AutoLang/__init__.py:2012
-#: synthDrivers/AutoLang/__init__.py:2026
-#: synthDrivers/AutoLang/__init__.py:2028
+#: synthDrivers/AutoLang/__init__.py:2202
+#: synthDrivers/AutoLang/__init__.py:2216
+#: synthDrivers/AutoLang/__init__.py:2218
 msgid "Language of the surrounding text"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:800
+#: synthDrivers/AutoLang/__init__.py:931
 msgid "Language to set up"
 msgstr ""
 
@@ -315,11 +364,11 @@ msgstr ""
 msgid "Latin script text (English etc.)"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1786
+#: synthDrivers/AutoLang/__init__.py:1962
 msgid "Letter by letter: n a m e at g m a i l dot c o m"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1798
+#: synthDrivers/AutoLang/__init__.py:1974
 msgid "Letters: 10 M B, 100 M b p s"
 msgstr ""
 
@@ -335,15 +384,15 @@ msgstr ""
 
 #. Translators: The number after the check box "Read long numbers digit by
 #. digit"
-#: synthDrivers/AutoLang/__init__.py:1358
+#: synthDrivers/AutoLang/__init__.py:1506
 msgid "Minimum number of digits in a long number"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1812
+#: synthDrivers/AutoLang/__init__.py:1988
 msgid "Month, day, year with the weekday"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1810
+#: synthDrivers/AutoLang/__init__.py:1986
 msgid "Month, day, year: 04/12/2026 is 12 April 2026"
 msgstr ""
 
@@ -363,23 +412,23 @@ msgstr ""
 msgid "No description of the changes was published."
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1181
+#: synthDrivers/AutoLang/__init__.py:1313
 msgid "None"
 msgstr ""
 
-#. Translators: The first choice of every list of the window "Emails,
-#. currency, units, dates and times": the text is left as it is written
-#: synthDrivers/AutoLang/__init__.py:1778
+#. Translators: The first choice of every list of the window "Emails, currency,
+#. units, dates and times": the text is left as it is written
+#: synthDrivers/AutoLang/__init__.py:1954
 msgid "None (as written)"
 msgstr ""
 
 #. Translators: Title of the window of numbers and symbols
-#: synthDrivers/AutoLang/settingsUi.py:477
+#: synthDrivers/AutoLang/settingsUi.py:504
 msgid "Number and symbol processing"
 msgstr ""
 
 #. Translators: A list in the Number and symbol processing window
-#: synthDrivers/AutoLang/__init__.py:1353
+#: synthDrivers/AutoLang/__init__.py:1501
 msgid "Number reading style"
 msgstr ""
 
@@ -395,67 +444,85 @@ msgid ""
 "Only one language is set up. Set up more languages in the AutoLang settings."
 msgstr ""
 
+#. Translators: Spoken after the button that clears every check box except the
+#. default language
+#: synthDrivers/AutoLang/settingsUi.py:218
+msgid ""
+"Only the default language is checked. Check the other languages that you use."
+msgstr ""
+
 #. Translators: Description of a command in the Input gestures window
 #: globalPlugins/autoLangTools.py:92
 msgid "Opens the AutoLang settings window"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1190
+#. Translators: Spoken after Control+V when AutoLang announces copy and paste
+#: synthDrivers/AutoLang/editAnnouncements.py:62
+msgid "Pasted"
+msgstr ""
+
+#: synthDrivers/AutoLang/__init__.py:1322
 msgid "Punctuation level of this language"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1788
+#: synthDrivers/AutoLang/__init__.py:1964
 msgid "Read &currency (₹, Rs, $, €, £, ¥) as"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1808
+#: synthDrivers/AutoLang/__init__.py:1984
 msgid "Read &dates written in numbers (04/12/2026, 2026-12-04) as"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1782
+#: synthDrivers/AutoLang/__init__.py:1958
 msgid "Read &email addresses as"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1796
+#: synthDrivers/AutoLang/__init__.py:1972
 msgid "Read &file and data sizes (10 MB, 100 Mbps) as"
 msgstr ""
 
 #. Translators: A check box in the Number and symbol processing window
-#: synthDrivers/AutoLang/__init__.py:1355
+#: synthDrivers/AutoLang/__init__.py:1503
 msgid "Read &long numbers digit by digit (such as account and mobile numbers)"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1814
+#: synthDrivers/AutoLang/__init__.py:1990
 msgid "Read &plus and minus signs before numbers (+91, -5, ±2) as"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1817
+#: synthDrivers/AutoLang/__init__.py:1993
 msgid "Read &ranges between numbers (5-10) as"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1800
+#: synthDrivers/AutoLang/__init__.py:1976
 msgid "Read &times and durations (14:30, 10:30 am, 45 sec) as"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1793
+#: synthDrivers/AutoLang/__init__.py:1969
 msgid "Read &units of measurement (5 cm, 2 kg, 25°C, 50%) as"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1805
+#: synthDrivers/AutoLang/__init__.py:1981
 msgid "Read short &weekday and month names (Mon, Dec) as"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:284
+#. Translators: Spoken after Control+Y or Control+Shift+Z when AutoLang
+#. announces copy and paste
+#: synthDrivers/AutoLang/editAnnouncements.py:66
+msgid "Redo"
+msgstr ""
+
+#: synthDrivers/AutoLang/__init__.py:285
 msgid "Same as NVDA setting"
 msgstr ""
 
 #. Translators: A check box after the list of languages: the language chosen
 #. there becomes the default language
-#: synthDrivers/AutoLang/settingsUi.py:137
+#: synthDrivers/AutoLang/settingsUi.py:145
 msgid "Set this as the &default language"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1384
+#: synthDrivers/AutoLang/__init__.py:1532
 msgid "Single digits (1 2 3 4 5)"
 msgstr ""
 
@@ -464,11 +531,11 @@ msgstr ""
 msgid "Switches automatic language detection on or off"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:843
+#: synthDrivers/AutoLang/__init__.py:974
 msgid "Synthesizer"
 msgstr ""
 
-#: synthDrivers/AutoLang/settingsUi.py:142
+#: synthDrivers/AutoLang/settingsUi.py:150
 msgid "Synthesizer for this language"
 msgstr ""
 
@@ -488,7 +555,7 @@ msgstr ""
 
 #. Translators: Spoken when the user clears the check box of the default
 #. language
-#: synthDrivers/AutoLang/settingsUi.py:193
+#: synthDrivers/AutoLang/settingsUi.py:205
 msgid "The default language is always used."
 msgstr ""
 
@@ -507,7 +574,7 @@ msgid ""
 msgstr ""
 
 #. Translators: Spoken after the Reset button was pressed
-#: synthDrivers/AutoLang/settingsUi.py:443
+#: synthDrivers/AutoLang/settingsUi.py:470
 msgid "The synthesizer's own values are shown. Press OK to keep them."
 msgstr ""
 
@@ -520,7 +587,7 @@ msgid "The update server sent an answer that could not be read."
 msgstr ""
 
 #. Translators: {synth} is the name of a synthesizer.
-#: synthDrivers/AutoLang/settingsUi.py:280
+#: synthDrivers/AutoLang/settingsUi.py:304
 msgid ""
 "The {synth} synthesizer could not be started. Please check that it is "
 "installed."
@@ -528,10 +595,10 @@ msgstr ""
 
 #. Translators: Spoken when the user tries to clear the default language check
 #. box
-#: synthDrivers/AutoLang/settingsUi.py:218
+#: synthDrivers/AutoLang/settingsUi.py:242
 msgid ""
-"This is the default language. To change it, choose another language and "
-"check this box."
+"This is the default language. To change it, choose another language and check"
+" this box."
 msgstr ""
 
 #. Translators: Spoken by the command that tells the languages of the line.
@@ -547,14 +614,24 @@ msgid ""
 "numbers) on or off"
 msgstr ""
 
-#. Translators: A check box in the Number and symbol processing window
-#: synthDrivers/AutoLang/__init__.py:1363
-msgid ""
-"Use the &punctuation level set for each language (pressing NVDA+P turns this"
-" off)"
+#. Translators: Description of a command in the Input gestures window
+#: globalPlugins/autoLangTools.py:241
+msgid "Turns the announcement of copy, cut, paste, undo and redo on or off"
 msgstr ""
 
-#: synthDrivers/AutoLang/settingsUi.py:147
+#. Translators: Spoken after Control+Z when AutoLang announces copy and paste
+#: synthDrivers/AutoLang/editAnnouncements.py:64
+msgid "Undo"
+msgstr ""
+
+#. Translators: A check box in the Number and symbol processing window
+#: synthDrivers/AutoLang/__init__.py:1511
+msgid ""
+"Use the &punctuation level set for each language (pressing NVDA+P turns this "
+"off)"
+msgstr ""
+
+#: synthDrivers/AutoLang/settingsUi.py:155
 msgid "Voice, rate, pitch and other settings..."
 msgstr ""
 
@@ -564,27 +641,27 @@ msgid "What is new:"
 msgstr ""
 
 #. Translators: Choices of "Number reading style"
-#: synthDrivers/AutoLang/__init__.py:1383
+#: synthDrivers/AutoLang/__init__.py:1531
 msgid "Whole number (12345)"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1797
+#: synthDrivers/AutoLang/__init__.py:1973
 msgid "Words: 10 megabytes, 100 megabits per second"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1794
+#: synthDrivers/AutoLang/__init__.py:1970
 msgid "Words: 5 centimetres, 25 degrees Celsius"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1783
+#: synthDrivers/AutoLang/__init__.py:1959
 msgid "Words: name at gmail dot com"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1815
+#: synthDrivers/AutoLang/__init__.py:1991
 msgid "Words: plus 91, minus 5"
 msgstr ""
 
-#: synthDrivers/AutoLang/__init__.py:1789
+#: synthDrivers/AutoLang/__init__.py:1965
 msgid "Words: ₹1,500.50 as 1,500 rupees 50 paise"
 msgstr ""
 
@@ -630,26 +707,26 @@ msgstr ""
 
 #. Translators: An item of the list of languages to set up. {language} is the
 #. name of the language, {synth} is the synthesizer chosen for it
-#: synthDrivers/AutoLang/__init__.py:1221
+#: synthDrivers/AutoLang/__init__.py:1354
 msgid "{language} (uses {synth})"
 msgstr ""
 
 #. Translators: Title of the window with the settings of one language.
 #. {language} is the name of the language, {synth} is the name of the
 #. synthesizer.
-#: synthDrivers/AutoLang/__init__.py:1155
+#: synthDrivers/AutoLang/__init__.py:1287
 msgid "{language} - settings of {synth}"
 msgstr ""
 
 #. Translators: Added to the language that is the default language in the list
 #. of languages
-#: synthDrivers/AutoLang/settingsUi.py:200
+#: synthDrivers/AutoLang/settingsUi.py:224
 msgid "{language}, default language"
 msgstr ""
 
 #. Translators: Label of a setting of the settings ring that belongs to one
 #. language. {language} is the name of the language, {setting} is the name of
 #. the setting, e.g. "Rate".
-#: synthDrivers/AutoLang/__init__.py:874
+#: synthDrivers/AutoLang/__init__.py:1005
 msgid "{language}: {setting}"
 msgstr ""
