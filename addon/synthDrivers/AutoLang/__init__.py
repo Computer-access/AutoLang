@@ -1861,7 +1861,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def _limitSwitching(self, speechSequence):
 		"""Only the chosen languages are switched to, and a piece of another language shorter than minSwitchLetters
 		letters is read in the language of the text before it (a stray English letter inside Kannada text...)"""
-		out, current, pending = [], self._voice, None
+		out, current = [], self._voice
 		minimum = max(0, int(self.minSwitchLetters or 0))
 		items = list(speechSequence)
 		for n, item in enumerate(items):

@@ -11,7 +11,6 @@ when another synthesizer is in use.
 
 import wx
 import ui
-import gui
 import addonHandler
 import globalPluginHandler
 import globalVars
