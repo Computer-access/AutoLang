@@ -2,6 +2,20 @@
 
 All notable changes to AutoLang are listed here. Versions are written as `year.month.number`.
 
+## 2026.12.8
+
+### Added
+- **Announce copy, cut, paste, undo and redo (Control+C, X, V, Z, Y)** check box in the AutoLang settings window. AutoLang says "Copied", "Cut", "Pasted", "Undo" or "Redo" after Control+C, Control+X, Control+V, Control+Z, and Control+Y or Control+Shift+Z. The keys still work in the program as before. On by default; works with any keyboard layout. A command turns it on or off (Input gestures, category AutoLang).
+- **Check all languages** and **Clear all checks except the default language** buttons after the Languages list.
+- When AutoLang stops, the NVDA log tells why: the synthesizer NVDA changed to, the active configuration profile, and what asked for the change.
+
+### Fixed
+- AutoLang sometimes turned itself off in the middle of the work and NVDA went on with eSpeak NG. The cause: when Windows OneCore voices fail to speak five times in a row, they ask NVDA to change to the next synthesizer, and NVDA replaced AutoLang itself. Now AutoLang stays the synthesizer: the failing voice rests for a minute, another voice reads its languages, and AutoLang tells you once. Any other synthesizer that makes the same request is handled the same way.
+- The lists "Language for numbers" and "Language for symbol names" now show exactly the languages checked in the Languages list. Before, while every language was still checked, they showed only the languages with a synthesizer chosen, and a language that had been chosen earlier stayed in the list after its check box was cleared. Clearing the check box of the language used for numbers or symbol names now sets that setting back to the default language.
+- A new default language chosen in the settings window is counted as checked at once, and the earlier default language is no longer kept as checked after OK when its check box was cleared.
+- The command "Change the default language to the next language that you have set up" skips languages whose check box is cleared.
+- A fault while preparing the speech, or a damaged setting when a configuration profile changes, could leave NVDA silent. AutoLang now writes the error to the log and reads the text in the default language.
+
 ## 2026.12.7
 
 ### Fixed

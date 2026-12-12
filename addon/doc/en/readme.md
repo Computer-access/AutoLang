@@ -29,14 +29,17 @@ The window has these controls, in this order:
     * **Check** (Space) every language that AutoLang should switch to automatically, for example Kannada, Sanskrit, Hindi, Marathi and English. Text of a language that is not checked is read in the default language. At first all languages are checked: clear the ones you never read, so that a stray letter of another script never changes the voice.
     * The **selected** language (where you are in the list) is the one that the next controls set up.
     * The default language is marked "default language" and is always checked.
+    * **Check all languages** button: checks every language again.
+    * **Clear all checks except the default language** button: leaves only the default language checked. Then check the few languages that you use. This is quicker than clearing many languages one by one.
 2. **Set this as the default language** check box: checked when the language chosen above is the default language. Check it for another language to make that one the default; the earlier default stops being the default. The default language is the main language of NVDA, used for text of a language that is not switched to.
 3. **Synthesizer for this language**: the synthesizer that will read this language. Only the synthesizers that can speak the language are shown. This list appears at once. AutoLang finds out the languages of your synthesizers in the background after NVDA starts and remembers them for a week. A synthesizer that has not been checked yet is shown for every language. The synthesizer that is already chosen for the language is always shown.
 4. **Voice, rate, pitch and other settings** button: opens a separate window (see below).
 5. **Language detection and scripts** button: opens a separate window (see below).
 6. **Number and symbol processing** button: opens a separate window (see below).
 7. **Emails, currency, units, dates and times** button: opens a separate window (see below).
-8. **Check for updates automatically when NVDA starts**: on by default. See "Updates" below.
-9. **Check for updates now** button.
+8. **Announce copy, cut, paste, undo and redo (Control+C, X, V, Z, Y)**: when checked, AutoLang says "Copied", "Cut", "Pasted", "Undo" or "Redo" after Control+C, Control+X, Control+V, Control+Z, and Control+Y or Control+Shift+Z. The keys work in the program exactly as before; AutoLang only says what they did. On by default. It works with every keyboard layout. It is not said while NVDA is asleep in a program or in input help mode.
+9. **Check for updates automatically when NVDA starts**: on by default. See "Updates" below.
+10. **Check for updates now** button.
 
 In the list "Language to set up", a language that you have set up also shows its synthesizer, for example "Kannada, kn (uses IBMTTS)". So you can find your languages quickly.
 
@@ -74,7 +77,7 @@ Document language tags (for example en-US in a web page) are understood by their
 
 ## Number and symbol processing window
 
-Press the button "Number and symbol processing" in the AutoLang settings window. The language lists in this window show only the default language and the languages checked in the Languages list of the AutoLang settings window, in the same order. (While every language is still checked, they show the languages you have configured: chosen a synthesizer or voice for.)
+Press the button "Number and symbol processing" in the AutoLang settings window. The language lists in this window (Language for numbers, Language for symbol names) show exactly the languages checked in the Languages list of the AutoLang settings window, in the same order; the default language is always among them. If you clear the check box of a language that was chosen here, numbers or symbol names go back to the default language.
 
 1. **Language for numbers**: "Default language", "Language of the surrounding text", or one of your configured languages, for example "Kannada". With a chosen language, the digits of every script (1 2 3, १ २ ३, ೧ ೨ ೩ ...) are read in it.
 2. **Number reading style**: "Whole number (12345)" (as the synthesizer reads it), "Single digits (1 2 3 4 5)", "Groups of two digits (12 34 5)" or "Groups of three digits (123 45)". Spelling is never changed.
@@ -142,6 +145,8 @@ The ring starts on Rate. When you change the language or the synthesizer in the 
 
 A moment after NVDA starts, AutoLang loads the synthesizers you chose, one by one in the background. So there is no delay when a language is used for the first time. If a synthesizer cannot start, AutoLang keeps speaking with the synthesizer of the default language (or eSpeak NG) and tries again after one minute. It also tells you once, for example "AutoLang: IBMTTS could not start. Kannada is read with eSpeak NG."
 
+Windows OneCore voices ask NVDA to change to another synthesizer when they fail to speak a few times in a row. Before version 2026.12.8 this turned AutoLang off in the middle of the work and NVDA spoke with eSpeak NG until it was restarted. Now AutoLang stays your synthesizer: the voice that failed rests for a minute, another voice reads its languages meanwhile, and AutoLang tells you once, for example "AutoLang: Windows OneCore voices stopped speaking. Another voice is used for a minute."
+
 ## Commands
 
 AutoLang has these commands. They have no keys at first. To give them keys, open the NVDA menu, Preferences, **Input gestures**, and open the category **AutoLang**.
@@ -153,6 +158,7 @@ AutoLang has these commands. They have no keys at first. To give them keys, open
 * **Tell the languages of the current line**: the languages in which AutoLang reads the line at the review cursor, for example "This line is read in: Kannada, English".
 * **Change how numbers are read**: whole, digit by digit, groups of two, groups of three, in turn.
 * **Read long numbers digit by digit, on or off.**
+* **Announce copy, cut, paste, undo and redo, on or off.**
 * **Check for updates.**
 
 The commands that change AutoLang work only while AutoLang is your synthesizer. Otherwise they say so.
@@ -174,4 +180,5 @@ The first time AutoLang starts, it copies your synthesizer choices from MultiLan
 ## If something goes wrong
 
 * Open the NVDA log (NVDA+F1) and find lines with the word "AutoLang". Send these lines to the person who maintains the add-on.
+* If AutoLang still stops and another synthesizer speaks, the log has a line "AutoLang: stopping". It tells which synthesizer NVDA changed to and which configuration profile was active. A configuration profile (for a program, or for say all) can have a synthesizer of its own: open NVDA menu, Configuration profiles, and check the synthesizer of that profile.
 * To keep AutoLang after restarting NVDA, save your settings: press NVDA+Control+C, or turn on "Save configuration on exit" in General settings.

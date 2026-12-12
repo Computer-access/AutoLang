@@ -20,8 +20,8 @@ msgid ""
 "&Languages (check the languages to switch to automatically; the selected "
 "language is set up below)"
 msgstr ""
-"&ಭಾಷೆಗಳು (ತಾನಾಗಿ ಬದಲಿಸಬೇಕಾದ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಿ; ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯನ್ನು ಕೆಳಗೆ"
-" ಸೆಟ್ ಮಾಡಬಹುದು)"
+"&ಭಾಷೆಗಳು (ತಾನಾಗಿ ಬದಲಿಸಬೇಕಾದ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಿ; ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯನ್ನು ಕೆಳಗೆ "
+"ಸೆಟ್ ಮಾಡಬಹುದು)"
 
 msgid "&Later"
 msgstr "&ನಂತರ"
@@ -53,8 +53,7 @@ msgstr "AutoLang"
 msgid "AutoLang is not the current synthesizer."
 msgstr "AutoLang ಪ್ರಸ್ತುತ ಸಿಂಥಸೈಸರ್ ಅಲ್ಲ."
 
-msgid ""
-"AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
+msgid "AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
 msgstr "AutoLang ಪ್ರಸ್ತುತ ಸಿಂಥಸೈಸರ್ ಅಲ್ಲ. NVDA+Control+S ಒತ್ತಿ ಅದನ್ನು ಆರಿಸಿ."
 
 msgid "AutoLang settings"
@@ -106,11 +105,10 @@ msgid "Chinese, Japanese and Korean text"
 msgstr "ಚೈನೀಸ್, ಜಪಾನೀಸ್ ಮತ್ತು ಕೊರಿಯನ್ ಪಠ್ಯ"
 
 msgid ""
-"Choose the synthesizer, voice and other settings that AutoLang uses for each"
-" language"
+"Choose the synthesizer, voice and other settings that AutoLang uses for each "
+"language"
 msgstr ""
-"ಪ್ರತಿ ಭಾಷೆಗೆ AutoLang ಬಳಸುವ ಸಿಂಥಸೈಸರ್, ಧ್ವನಿ ಮತ್ತು ಇತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು "
-"ಆರಿಸಿ"
+"ಪ್ರತಿ ಭಾಷೆಗೆ AutoLang ಬಳಸುವ ಸಿಂಥಸೈಸರ್, ಧ್ವನಿ ಮತ್ತು ಇತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಆರಿಸಿ"
 
 msgid "Cyrillic script text (Russian etc.)"
 msgstr "ಸಿರಿಲಿಕ್ ಲಿಪಿ ಪಠ್ಯ (ರಷ್ಯನ್ ಇತ್ಯಾದಿ)"
@@ -256,8 +254,8 @@ msgstr ""
 "{synth} ಸಿಂಥಸೈಸರ್ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. ಅದು ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ."
 
 msgid ""
-"This is the default language. To change it, choose another language and "
-"check this box."
+"This is the default language. To change it, choose another language and check"
+" this box."
 msgstr ""
 "ಇದು ಡೀಫಾಲ್ಟ್ ಭಾಷೆ. ಬದಲಿಸಲು ಬೇರೆ ಭಾಷೆಯನ್ನು ಆರಿಸಿ ಈ ಚೆಕ್‌ಬಾಕ್ಸ್ ಗುರುತಿಸಿ."
 
@@ -313,8 +311,8 @@ msgid "Language of the surrounding text"
 msgstr "ಸುತ್ತಲಿನ ಪಠ್ಯದ ಭಾಷೆ"
 
 msgid ""
-"Use the &punctuation level set for each language (pressing NVDA+P turns this"
-" off)"
+"Use the &punctuation level set for each language (pressing NVDA+P turns this "
+"off)"
 msgstr ""
 "ಪ್ರತಿ ಭಾಷೆಗೆ ಹೊಂದಿಸಿದ &ವಿರಾಮಚಿಹ್ನೆ ಮಟ್ಟವನ್ನು ಬಳಸು (NVDA+P ಒತ್ತಿದರೆ ಇದು ಆಫ್ "
 "ಆಗುತ್ತದೆ)"
@@ -323,11 +321,11 @@ msgid "numbers: {how}; language: {where}"
 msgstr "ಸಂಖ್ಯೆಗಳು: {how}; ಭಾಷೆ: {where}"
 
 msgid ""
-"Changes the number reading style: whole number, single digits, groups of two"
-" or three digits"
+"Changes the number reading style: whole number, single digits, groups of two "
+"or three digits"
 msgstr ""
-"ಸಂಖ್ಯೆಗಳನ್ನು ಓದುವ ವಿಧಾನವನ್ನು ಬದಲಿಸುತ್ತದೆ: ಪೂರ್ಣ ಸಂಖ್ಯೆ, ಒಂದೊಂದೇ ಅಂಕೆ, "
-"ಎರಡೆರಡು ಅಥವಾ ಮೂರುಮೂರು ಅಂಕೆಗಳ ಗುಂಪು"
+"ಸಂಖ್ಯೆಗಳನ್ನು ಓದುವ ವಿಧಾನವನ್ನು ಬದಲಿಸುತ್ತದೆ: ಪೂರ್ಣ ಸಂಖ್ಯೆ, ಒಂದೊಂದೇ ಅಂಕೆ, ಎರಡೆರಡು"
+" ಅಥವಾ ಮೂರುಮೂರು ಅಂಕೆಗಳ ಗುಂಪು"
 
 msgid "Read &long numbers digit by digit (such as account and mobile numbers)"
 msgstr ""
@@ -350,8 +348,8 @@ msgid ""
 "Turns digit-by-digit reading of long numbers (such as account and mobile "
 "numbers) on or off"
 msgstr ""
-"ದೀರ್ಘ ಸಂಖ್ಯೆಗಳನ್ನು (ಉದಾ: ಖಾತೆ, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ) ಒಂದೊಂದೇ ಅಂಕೆಯಾಗಿ ಓದುವುದನ್ನು "
-"ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"
+"ದೀರ್ಘ ಸಂಖ್ಯೆಗಳನ್ನು (ಉದಾ: ಖಾತೆ, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ) ಒಂದೊಂದೇ ಅಂಕೆಯಾಗಿ ಓದುವುದನ್ನು ಆನ್"
+" ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"
 
 msgid "E&mails, currency, units, dates and times..."
 msgstr "ಈ&ಮೇಲ್, ಕರೆನ್ಸಿ, ಅಳತೆಗಳು, ದಿನಾಂಕ ಮತ್ತು ಸಮಯ..."
@@ -452,3 +450,69 @@ msgstr "5 ರಿಂದ 10"
 msgid "Full: from 5 to 10"
 msgstr "ಪೂರ್ಣ: 5 ರಿಂದ 10 ರವರೆಗೆ"
 
+#. Translators: Spoken after the button that checks every language
+msgid "All languages checked"
+msgstr "ಎಲ್ಲಾ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ"
+
+#. Translators: A check box of the AutoLang settings window
+msgid "Announce c&opy, cut, paste, undo and redo (Control+C, X, V, Z, Y)"
+msgstr ""
+"&ಕಾಪಿ, ಕಟ್, ಪೇಸ್ಟ್, ಅಂಡೂ ಮತ್ತು ರೀಡೂಗಳನ್ನು ಘೋಷಿಸು (Control+C, X, V, Z, Y)"
+
+#. Translators: Spoken when a synthesizer used by AutoLang stops working.
+#. {synth} is its name
+msgid "AutoLang: {synth} stopped speaking. Another voice is used for a minute."
+msgstr ""
+"ಆಟೋಲ್ಯಾಂಗ್: {synth} ಮಾತನಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಿದೆ. ಒಂದು ನಿಮಿಷ ಬೇರೆ ಧ್ವನಿಯನ್ನು "
+"ಬಳಸಲಾಗುತ್ತದೆ."
+
+#. Translators: A button after the list of languages of the AutoLang settings
+#. window: checks every language
+msgid "Check &all languages"
+msgstr "&ಎಲ್ಲಾ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಿ"
+
+#. Translators: A button after the list of languages: clears every check box
+#. except the default language
+msgid "Clear all checks e&xcept the default language"
+msgstr "ಡೀಫಾಲ್ಟ್ ಭಾಷೆಯನ್ನು ಬಿಟ್ಟು ಉಳಿದ ಎಲ್ಲಾ ಗುರುತುಗಳನ್ನು &ತೆಗೆಯಿರಿ"
+
+#. Translators: Spoken after Control+C when AutoLang announces copy and paste
+msgid "Copied"
+msgstr "ಕಾಪಿಯಾಗಿದೆ"
+
+#. Translators: Spoken by the command that turns the announcement of copy and
+#. paste on
+msgid "Copy, cut, paste, undo and redo announced"
+msgstr "ಕಾಪಿ, ಕಟ್, ಪೇಸ್ಟ್, ಅಂಡೂ ಮತ್ತು ರೀಡೂ ಘೋಷಣೆ ಆನ್"
+
+#. Translators: Spoken by the command that turns the announcement of copy and
+#. paste off
+msgid "Copy, cut, paste, undo and redo not announced"
+msgstr "ಕಾಪಿ, ಕಟ್, ಪೇಸ್ಟ್, ಅಂಡೂ ಮತ್ತು ರೀಡೂ ಘೋಷಣೆ ಆಫ್"
+
+#. Translators: Spoken after Control+X when AutoLang announces copy and paste
+msgid "Cut"
+msgstr "ಕಟ್ ಆಗಿದೆ"
+
+#. Translators: Spoken after the button that clears every check box except the
+#. default language
+msgid ""
+"Only the default language is checked. Check the other languages that you use."
+msgstr "ಡೀಫಾಲ್ಟ್ ಭಾಷೆ ಮಾತ್ರ ಗುರುತಿಸಲಾಗಿದೆ. ನೀವು ಬಳಸುವ ಇತರ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಿ."
+
+#. Translators: Spoken after Control+V when AutoLang announces copy and paste
+msgid "Pasted"
+msgstr "ಪೇಸ್ಟ್ ಆಗಿದೆ"
+
+#. Translators: Spoken after Control+Y or Control+Shift+Z when AutoLang
+#. announces copy and paste
+msgid "Redo"
+msgstr "ರೀಡೂ"
+
+#. Translators: Description of a command in the Input gestures window
+msgid "Turns the announcement of copy, cut, paste, undo and redo on or off"
+msgstr "ಕಾಪಿ, ಕಟ್, ಪೇಸ್ಟ್, ಅಂಡೂ ಮತ್ತು ರೀಡೂ ಘೋಷಣೆಯನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"
+
+#. Translators: Spoken after Control+Z when AutoLang announces copy and paste
+msgid "Undo"
+msgstr "ಅಂಡೂ"

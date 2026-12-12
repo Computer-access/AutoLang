@@ -43,8 +43,8 @@ msgstr "Китайский, японский и корейский текст"
 
 #: synthDrivers/AutoLang/settingsUi.py:49
 msgid ""
-"Choose the synthesizer, voice and other settings that AutoLang uses for each"
-" language"
+"Choose the synthesizer, voice and other settings that AutoLang uses for each "
+"language"
 msgstr ""
 "Выберите синтезатор, голос и другие настройки, которые AutoLang использует "
 "для каждого языка"
@@ -90,8 +90,7 @@ msgstr "Синтезатор для этого языка"
 msgid ""
 "The {synth} synthesizer could not be started. Please check that it is "
 "installed."
-msgstr ""
-"Не удалось запустить синтезатор {synth}. Проверьте, что он установлен."
+msgstr "Не удалось запустить синтезатор {synth}. Проверьте, что он установлен."
 
 #: synthDrivers/AutoLang/settingsUi.py:147
 msgid "Voice, rate, pitch and other settings..."
@@ -175,8 +174,7 @@ msgstr ""
 #. Translators: Spoken when an AutoLang command is used while another
 #. synthesizer is in use
 #: globalPlugins/autoLangTools.py:44
-msgid ""
-"AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
+msgid "AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
 msgstr ""
 
 #. Translators: Title of the window that offers a new AutoLang version
@@ -229,8 +227,8 @@ msgstr ""
 #. Translators: Description of a command in the Input gestures window
 #: globalPlugins/autoLangTools.py:199
 msgid ""
-"Changes the number reading style: whole number, single digits, groups of two"
-" or three digits"
+"Changes the number reading style: whole number, single digits, groups of two "
+"or three digits"
 msgstr ""
 
 #. Translators: A check box of the AutoLang settings window
@@ -551,8 +549,8 @@ msgstr ""
 #. box
 #: synthDrivers/AutoLang/settingsUi.py:218
 msgid ""
-"This is the default language. To change it, choose another language and "
-"check this box."
+"This is the default language. To change it, choose another language and check"
+" this box."
 msgstr ""
 
 #. Translators: Spoken by the command that tells the languages of the line.
@@ -571,8 +569,8 @@ msgstr ""
 #. Translators: A check box in the Number and symbol processing window
 #: synthDrivers/AutoLang/__init__.py:1363
 msgid ""
-"Use the &punctuation level set for each language (pressing NVDA+P turns this"
-" off)"
+"Use the &punctuation level set for each language (pressing NVDA+P turns this "
+"off)"
 msgstr ""
 
 #. Translators: Label of the text with the changes of the new version
@@ -655,6 +653,70 @@ msgstr ""
 #. of languages
 #: synthDrivers/AutoLang/settingsUi.py:200
 msgid "{language}, default language"
+msgstr ""
+
+#. Translators: Spoken after the button that checks every language
+msgid "All languages checked"
+msgstr ""
+
+#. Translators: A check box of the AutoLang settings window
+msgid "Announce c&opy, cut, paste, undo and redo (Control+C, X, V, Z, Y)"
+msgstr ""
+
+#. Translators: Spoken when a synthesizer used by AutoLang stops working.
+#. {synth} is its name
+msgid "AutoLang: {synth} stopped speaking. Another voice is used for a minute."
+msgstr ""
+
+#. Translators: A button after the list of languages of the AutoLang settings
+#. window: checks every language
+msgid "Check &all languages"
+msgstr ""
+
+#. Translators: A button after the list of languages: clears every check box
+#. except the default language
+msgid "Clear all checks e&xcept the default language"
+msgstr ""
+
+#. Translators: Spoken after Control+C when AutoLang announces copy and paste
+msgid "Copied"
+msgstr ""
+
+#. Translators: Spoken by the command that turns the announcement of copy and
+#. paste on
+msgid "Copy, cut, paste, undo and redo announced"
+msgstr ""
+
+#. Translators: Spoken by the command that turns the announcement of copy and
+#. paste off
+msgid "Copy, cut, paste, undo and redo not announced"
+msgstr ""
+
+#. Translators: Spoken after Control+X when AutoLang announces copy and paste
+msgid "Cut"
+msgstr ""
+
+#. Translators: Spoken after the button that clears every check box except the
+#. default language
+msgid ""
+"Only the default language is checked. Check the other languages that you use."
+msgstr ""
+
+#. Translators: Spoken after Control+V when AutoLang announces copy and paste
+msgid "Pasted"
+msgstr ""
+
+#. Translators: Spoken after Control+Y or Control+Shift+Z when AutoLang
+#. announces copy and paste
+msgid "Redo"
+msgstr ""
+
+#. Translators: Description of a command in the Input gestures window
+msgid "Turns the announcement of copy, cut, paste, undo and redo on or off"
+msgstr ""
+
+#. Translators: Spoken after Control+Z when AutoLang announces copy and paste
+msgid "Undo"
 msgstr ""
 
 #~ msgid "Always in the default language"

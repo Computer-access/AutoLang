@@ -238,6 +238,27 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@script(
 		# Translators: Description of a command in the Input gestures window
+		description=_("Turns the announcement of copy, cut, paste, undo and redo on or off"),
+		category=CATEGORY,
+	)
+	def script_toggleEditAnnouncements(self, gesture):
+		driver = _driverOrMessage()
+		if driver is None:
+			return
+		driver.announceEdits = not getattr(driver, "announceEdits", True)
+		try:
+			driver.saveSettings()
+		except Exception:
+			log.debugWarning("AutoLang: unable to save the announcement setting", exc_info=True)
+		if driver.announceEdits:
+			# Translators: Spoken by the command that turns the announcement of copy and paste on
+			ui.message(_("Copy, cut, paste, undo and redo announced"))
+		else:
+			# Translators: Spoken by the command that turns the announcement of copy and paste off
+			ui.message(_("Copy, cut, paste, undo and redo not announced"))
+
+	@script(
+		# Translators: Description of a command in the Input gestures window
 		description=_("Checks whether a new version of AutoLang is available"),
 		category=CATEGORY,
 	)
