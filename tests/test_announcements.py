@@ -1,11 +1,11 @@
-"""Tests of what is said after Control+C and after a selection."""
+"""Tests of what is said after Control+C, X and V and after a selection."""
 
 import sys
 import types
 import unittest
 
 import test_driver  # noqa: F401  (loads the driver with the replaced parts of NVDA)
-from synthDrivers.AutoLang import editAnnouncements as E, selectionAnnouncements as S
+from synthDrivers.AutoLang import editAnnouncements as E, focusState as F, selectionAnnouncements as S
 
 
 class CopyTest(unittest.TestCase):
@@ -27,6 +27,85 @@ class CopyTest(unittest.TestCase):
 		self.assertEqual(E.copyMessage(True, False, isText=True), "Copied")       # an editor that copies the line
 		self.assertEqual(E.copyMessage(False, True), "Not copied")                # a password
 		self.assertEqual(E.copyMessage(None, None), "Copied")                     # Windows does not tell
+
+
+class CutTest(unittest.TestCase):
+
+	def test_cut(self):
+		self.assertEqual(E.cutMessage(True, True, isText=True), "Cut selected text")
+		self.assertEqual(E.cutMessage(True, None, isText=True), "Cut selected text")
+		self.assertEqual(E.cutMessage(True, None, files=1), "Cut 1 selected item")
+		self.assertEqual(E.cutMessage(True, None, files=3, isText=True), "Cut 3 selected items")
+		self.assertEqual(E.cutMessage(True, None), "Cut selected object")
+		self.assertEqual(E.cutMessage(True, False, isText=True), "Cut")               # an editor that cuts the line
+
+	def test_not_cut(self):
+		self.assertEqual(E.cutMessage(False, False), "No text selected")
+		self.assertEqual(E.cutMessage(False, None), "No text selected")
+		self.assertEqual(E.cutMessage(False, True), "Not cut")                        # a password, a protected text
+		self.assertEqual(E.cutMessage(True, True, isText=True, stays=True), "Copied selected text")
+
+
+class PasteTest(unittest.TestCase):
+
+	def test_pasted(self):
+		self.assertEqual(E.pasteMessage(True, F.TEXT), "Pasted")
+		self.assertEqual(E.pasteMessage(True, F.UNKNOWN, files=3), "Pasted")
+		self.assertEqual(E.pasteMessage(True, F.FILES, files=1), "Pasted 1 item")
+		self.assertEqual(E.pasteMessage(True, F.FILES, files=3), "Pasted 3 items")
+
+	def test_not_pasted(self):
+		self.assertEqual(E.pasteMessage(False, F.TEXT), "Not pasted")
+		self.assertEqual(E.pasteMessage(False, F.NOWHERE), "Not pasted")
+		self.assertEqual(E.pasteMessage(None, F.NOWHERE), "Not pasted")
+		self.assertEqual(E.pasteMessage(False, F.TEXT, isEmpty=True), "Nothing to paste")
+
+	def test_not_known(self):
+		self.assertEqual(E.pasteMessage(False, F.UNKNOWN), "Paste")
+		self.assertEqual(E.pasteMessage(None, F.TEXT), "Paste")
+		self.assertEqual(E.pasteMessage(None, F.UNKNOWN, isEmpty=True), "Paste")      # a program with its own clipboard
+
+	def test_states(self):
+		focus = object()
+		first, same = F.State(focus, F.TEXT, (1, "a")), F.State(focus, F.TEXT, (1, "a"))
+		self.assertIs(same.differs(first), False)
+		self.assertIs(F.State(focus, F.TEXT, (2, "ab")).differs(first), True)
+		self.assertIs(F.State(object(), F.TEXT, (1, "a")).differs(first), True)
+		self.assertIsNone(F.State(focus, F.TEXT).differs(first))
+
+
+class PastedTextTest(unittest.TestCase):
+	"""The text before the caret is compared with the clipboard when nothing else tells whether it was pasted"""
+
+	def follows(self, before, clipboard):
+		class Selection:
+			text = before
+
+			def collapse(self, end=False): pass
+
+			def move(self, unit, count, endPoint=None): self.text = before[count:]
+
+		class Focus:
+			def makeTextInfo(self, position): return Selection()
+		textInfos = types.ModuleType("textInfos")
+		textInfos.POSITION_SELECTION, textInfos.UNIT_CHARACTER = "selection", "character"
+		saved = sys.modules.get("textInfos")
+		sys.modules["textInfos"] = textInfos
+		try:
+			return F.followsText(Focus(), clipboard)
+		finally:
+			if saved is None:
+				del sys.modules["textInfos"]
+			else:
+				sys.modules["textInfos"] = saved
+
+	def test_follows(self):
+		self.assertTrue(self.follows("x one\r\ntwo\r\n", "one\r\ntwo\r\n"))
+		self.assertTrue(self.follows("x one\rtwo\r", "one\r\ntwo"))               # rich text adds a line end
+		self.assertTrue(self.follows("abc\n", "\r\n"))
+		self.assertFalse(self.follows("abc", "def"))
+		self.assertFalse(self.follows("abc", "\r\n"))
+		self.assertFalse(self.follows("", "abc"))
 
 
 class CountTest(unittest.TestCase):

@@ -2133,7 +2133,12 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				(T.WORDS_STYLE, _("Words: name at gmail dot com")),
 				(T.AT_THE_RATE, _("Indian style: name at the rate gmail dot com")),
 				(T.ENGLISH, _("English words in every language: name at gmail dot com")),
+				(T.SPELL_NAME, _("Name letter by letter, the rest in words: n a m e at gmail dot com")),
 				(T.SPELL, _("Letter by letter: n a m e at g m a i l dot c o m")),
+			)),
+			(T.EMAIL_DIGITS, _("Di&gits in email addresses (name123) are read"), (
+				(T.ONE_BY_ONE, _("One by one: one two three")),
+				(T.WHOLE, _("As one number: 123")),
 			)),
 			(T.CURRENCY, _("Read &currency (₹, Rs, $, €, £, ¥) as"), (
 				(T.WORDS_STYLE, _("Words: ₹1,500.50 as 1,500 rupees 50 paise")),
@@ -2142,24 +2147,44 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			)),
 			(T.UNITS, _("Read &units of measurement (5 cm, 2 kg, 25°C, 50%) as"), (
 				(T.WORDS_STYLE, _("Words: 5 centimetres, 25 degrees Celsius")),
+				(T.LETTERS, _("Short, letter by letter: 5 k g (Kannada 5 ಕೆಜಿ)")),
+			)),
+			(T.PERCENT, _("Perce&nt (50%) in Kannada and Hindi is read as"), (
+				(T.STANDARD, _("Standard: ಶೇಕಡ 50, 50 प्रतिशत")),
+				(T.COLLOQUIAL, _("Everyday: 50 ಪರ್ಸೆಂಟ್, 50 परसेंट")),
 			)),
 			(T.DATA_SIZES, _("Read &file and data sizes (10 MB, 100 Mbps) as"), (
 				(T.WORDS_STYLE, _("Words: 10 megabytes, 100 megabits per second")),
 				(T.LETTERS, _("Letters: 10 M B, 100 M b p s")),
+				(T.ROUNDED, _("Words, large numbers shortened: 15,234 KB as 14.9 megabytes")),
+				(T.ROUNDED_LETTERS, _("Letters, large numbers shortened: 15,234 KB as 14.9 M B")),
 			)),
 			(T.TIMES, _("Read &times and durations (14:30, 10:30 am, 45 sec) as"), (
 				(T.WORDS_STYLE, _("As written: 14 30, 10 30 A M")),
 				(T.TWELVE_HOUR, _("12-hour clock: 2 30 P M")),
+				(T.TWENTY_FOUR_HOUR, _("24-hour clock: 2:30 PM as 14 30")),
 				(T.DAY_PARTS, _("Indian style, part of the day: 2 30 in the afternoon")),
+				(T.EVERYDAY, _("Everyday words: half past 2 in the afternoon (ಮಧ್ಯಾಹ್ನ ಎರಡೂವರೆ ಗಂಟೆ)")),
+			)),
+			(T.SECONDS, _("&Seconds of a time (10:30:15) are"), (
+				(T.READ, _("Read")),
+				(T.SKIP, _("Left out")),
 			)),
 			(T.NAMES, _("Read short &weekday and month names (Mon, Dec) as"), (
 				(T.WORDS_STYLE, _("Full names: Monday, December")),
+				(T.NUMBER_LANGUAGE, _("Full names in the language that reads the numbers: ಸೋಮವಾರ, 4 ಡಿಸೆಂಬರ್")),
 			)),
 			(T.DATES, _("Read &dates written in numbers (04/12/2026, 2026-12-04) as"), (
 				(T.DAY_FIRST, _("Day, month, year: 4 December 2026")),
 				(T.MONTH_FIRST, _("Month, day, year: 04/12/2026 is 12 April 2026")),
 				(T.DAY_FIRST_WEEKDAY, _("Day, month, year with the weekday: 4 December 2026, Friday")),
 				(T.MONTH_FIRST_WEEKDAY, _("Month, day, year with the weekday")),
+			)),
+			(T.DATE_FORM, _("&How these dates are said"), (
+				(T.FULL, _("In full: 4 December 2026")),
+				(T.NOT_THIS_YEAR, _("Without the year when it is this year: 4 December")),
+				(T.ORDINAL, _("4th of December 2026 (Kannada: ಡಿಸೆಂಬರ್ 4, 2026)")),
+				(T.DATE_NUMBERS, _("Only numbers: 4 12 2026")),
 			)),
 			(T.SIGNS, _("Read &plus and minus signs before numbers (+91, -5, ±2) as"), (
 				(T.WORDS_STYLE, _("Words: plus 91, minus 5")),
@@ -2169,8 +2194,28 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				(T.FROM_TO, _("Full: from 5 to 10")),
 			)),
 		)
-		return [dict(id=rule, kind="choice", label=label, options=[none, *styles], value=self.textRules.get(rule, T.NONE))
-		        for rule, label, styles in lists]
+		fields = []
+		for rule, label, styles in lists:
+			if rule in T.DETAILS:
+				# belongs to the list before it: "needs" is the list that must not be None
+				fields.append(dict(id=rule, kind="choice", label=label, options=list(styles),
+				                   value=T.detail(self.textRules, rule), needs=T.DETAILS[rule][0]))
+			else:
+				fields.append(dict(id=rule, kind="choice", label=label, options=[none, *styles],
+				                   value=self.textRules.get(rule, T.NONE)))
+		return fields
+
+	def speakTextRuleExample(self, values):
+		"""Reads a sentence with every kind of text as these values of the window read it. NVDA prepares the text before
+		speakMessage returns, so the values are needed only until then"""
+		import speech
+		saved = self.textRules
+		try:
+			self.applyTextRuleValues(values)
+			speech.cancelSpeech()
+			speech.speakMessage(textRules.EXAMPLE)
+		finally:
+			self.textRules = saved
 
 	def applyTextRuleValues(self, values):
 		styles = dict(self.textRules)
@@ -2181,6 +2226,11 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				styles[rule] = values[rule]
 			else:
 				styles.pop(rule, None)                # None: left as written
+		for name, (_rule, choices) in textRules.DETAILS.items():
+			if values.get(name) in choices[1:]:
+				styles[name] = values[name]
+			elif name in values:
+				styles.pop(name, None)                # the first choice is not saved
 		self.textRules = styles
 
 	def _numberSplitting(self):

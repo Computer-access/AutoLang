@@ -608,3 +608,117 @@ msgid ""
 msgstr ""
 "ಎಷ್ಟು ಸೆಲೆಕ್ಟ್ ಆಗಿದೆ ಎಂಬ ಘೋಷಣೆಯನ್ನು (ಅಕ್ಷರಗಳು, ಐಟಂಗಳು, ಆಬ್ಜೆಕ್ಟ್‌ಗಳು) ಆನ್ "
 "ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"
+
+msgid "&How these dates are said"
+msgstr "ಈ ದಿನಾಂಕಗಳನ್ನು &ಹೇಳುವ ಬಗೆ"
+
+msgid "&Seconds of a time (10:30:15) are"
+msgstr "ಸಮಯದ &ಸೆಕೆಂಡುಗಳನ್ನು (10:30:15)"
+
+msgid "24-hour clock: 2:30 PM as 14 30"
+msgstr "24 ಗಂಟೆಯ ಗಡಿಯಾರ: 2:30 PM ಎಂಬುದು 14 ಗಂಟೆ 30 ನಿಮಿಷ"
+
+msgid "4th of December 2026 (Kannada: ಡಿಸೆಂಬರ್ 4, 2026)"
+msgstr "ಡಿಸೆಂಬರ್ 4, 2026 (ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ 4th of December 2026)"
+
+msgid "As one number: 123"
+msgstr "ಒಂದೇ ಸಂಖ್ಯೆಯಾಗಿ: 123"
+
+#. Translators: Spoken after Control+X when one file or folder was cut
+msgid "Cut 1 selected item"
+msgstr "ಸೆಲೆಕ್ಟ್ ಮಾಡಿದ 1 ಐಟಂ ಕಟ್ ಆಗಿದೆ"
+
+#. Translators: Spoken after Control+X when a picture, a shape or another
+#. thing without text was cut
+msgid "Cut selected object"
+msgstr "ಸೆಲೆಕ್ಟ್ ಮಾಡಿದ ಆಬ್ಜೆಕ್ಟ್ ಕಟ್ ಆಗಿದೆ"
+
+#. Translators: Spoken after Control+X when text was cut
+msgid "Cut selected text"
+msgstr "ಸೆಲೆಕ್ಟ್ ಮಾಡಿದ ಪಠ್ಯ ಕಟ್ ಆಗಿದೆ"
+
+#. Translators: Spoken after Control+X when files or folders were cut. {count}
+#. is their number
+msgid "Cut {count} selected items"
+msgstr "ಸೆಲೆಕ್ಟ್ ಮಾಡಿದ {count} ಐಟಂಗಳು ಕಟ್ ಆಗಿವೆ"
+
+msgid "Di&gits in email addresses (name123) are read"
+msgstr "ಈಮೇಲ್ ವಿಳಾಸದ ಅಂ&ಕಿಗಳನ್ನು (name123) ಓದುವ ಬಗೆ"
+
+msgid "Everyday words: half past 2 in the afternoon (ಮಧ್ಯಾಹ್ನ ಎರಡೂವರೆ ಗಂಟೆ)"
+msgstr "ಆಡುಮಾತು: ಮಧ್ಯಾಹ್ನ ಎರಡೂವರೆ ಗಂಟೆ"
+
+msgid "Everyday: 50 ಪರ್ಸೆಂಟ್, 50 परसेंट"
+msgstr "ಆಡುಮಾತು: 50 ಪರ್ಸೆಂಟ್, 50 परसेंट"
+
+msgid "Full names in the language that reads the numbers: ಸೋಮವಾರ, 4 ಡಿಸೆಂಬರ್"
+msgstr "ಸಂಖ್ಯೆಗಳನ್ನು ಓದುವ ಭಾಷೆಯಲ್ಲಿ ಪೂರ್ಣ ಹೆಸರು: ಸೋಮವಾರ, 4 ಡಿಸೆಂಬರ್"
+
+#. Translators: Button that reads a sentence with every kind of text in the
+#. styles that the window shows
+msgid "Hear e&xamples"
+msgstr "&ಉದಾಹರಣೆಗಳನ್ನು ಕೇಳಿ"
+
+msgid "In full: 4 December 2026"
+msgstr "ಪೂರ್ಣವಾಗಿ: 4 ಡಿಸೆಂಬರ್ 2026"
+
+msgid "Left out"
+msgstr "ಬಿಡು"
+
+msgid "Letters, large numbers shortened: 15,234 KB as 14.9 M B"
+msgstr "ಅಕ್ಷರಗಳು, ದೊಡ್ಡ ಸಂಖ್ಯೆ ಚಿಕ್ಕದಾಗಿ: 15,234 KB ಎಂಬುದು 14.9 ಎಂಬಿ"
+
+msgid "Name letter by letter, the rest in words: n a m e at gmail dot com"
+msgstr "ಹೆಸರು ಒಂದೊಂದೇ ಅಕ್ಷರವಾಗಿ, ಉಳಿದದ್ದು ಪದಗಳಲ್ಲಿ: n a m e at gmail dot com"
+
+#. Translators: Spoken after Control+X when text is selected but the program
+#. did not cut it (a password...)
+msgid "Not cut"
+msgstr "ಕಟ್ ಆಗಿಲ್ಲ"
+
+#. Translators: Spoken after Control+V when the program did not paste (a text
+#. that cannot be changed, a button...)
+msgid "Not pasted"
+msgstr "ಪೇಸ್ಟ್ ಆಗಿಲ್ಲ"
+
+#. Translators: Spoken after Control+V when the clipboard is empty
+msgid "Nothing to paste"
+msgstr "ಪೇಸ್ಟ್ ಮಾಡಲು ಏನೂ ಇಲ್ಲ"
+
+msgid "One by one: one two three"
+msgstr "ಒಂದೊಂದಾಗಿ: one two three"
+
+msgid "Only numbers: 4 12 2026"
+msgstr "ಸಂಖ್ಯೆಗಳು ಮಾತ್ರ: 4 12 2026"
+
+#. Translators: Spoken after Control+V when the program does not tell whether
+#. something was pasted: only the name of the command, like "Undo"
+msgid "Paste"
+msgstr "ಪೇಸ್ಟ್"
+
+#. Translators: Spoken after Control+V when one file or folder was pasted
+msgid "Pasted 1 item"
+msgstr "1 ಐಟಂ ಪೇಸ್ಟ್ ಆಗಿದೆ"
+
+#. Translators: Spoken after Control+V when files or folders were pasted.
+#. {count} is their number
+msgid "Pasted {count} items"
+msgstr "{count} ಐಟಂಗಳು ಪೇಸ್ಟ್ ಆಗಿವೆ"
+
+msgid "Perce&nt (50%) in Kannada and Hindi is read as"
+msgstr "ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ &ಶೇಕಡಾವನ್ನು (50%) ಓದುವ ಬಗೆ"
+
+msgid "Read"
+msgstr "ಓದು"
+
+msgid "Short, letter by letter: 5 k g (Kannada 5 ಕೆಜಿ)"
+msgstr "ಸಂಕ್ಷಿಪ್ತವಾಗಿ, ಅಕ್ಷರಗಳಲ್ಲಿ: 5 ಕೆಜಿ (ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ 5 k g)"
+
+msgid "Standard: ಶೇಕಡ 50, 50 प्रतिशत"
+msgstr "ಸಾಮಾನ್ಯ: ಶೇಕಡ 50, 50 प्रतिशत"
+
+msgid "Without the year when it is this year: 4 December"
+msgstr "ಈ ವರ್ಷದ್ದಾದರೆ ವರ್ಷ ಹೇಳದೆ: 4 ಡಿಸೆಂಬರ್"
+
+msgid "Words, large numbers shortened: 15,234 KB as 14.9 megabytes"
+msgstr "ಪದಗಳು, ದೊಡ್ಡ ಸಂಖ್ಯೆ ಚಿಕ್ಕದಾಗಿ: 15,234 KB ಎಂಬುದು 14.9 ಮೆಗಾಬೈಟ್"

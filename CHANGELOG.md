@@ -5,12 +5,27 @@ All notable changes to AutoLang are listed here. Versions are written as `year.m
 ## 2026.12.9
 
 ### Added
+- **Emails, currency, units, dates and times** window: new reading styles, new lists and a **Hear examples** button that reads a sentence with every kind of text in the styles that the window shows. Your saved choices stay as they were.
+  - Email addresses: the name letter by letter and the rest in words. The new list **Digits in email addresses** reads name123 as "name one two three" (the new default) or as one number.
+  - Units: short, letter by letter (5 k g, Kannada 5 ಕೆಜಿ). The new list **Percent in Kannada and Hindi** has ಶೇಕಡ 50 or 50 ಪರ್ಸೆಂಟ್.
+  - File and data sizes: large numbers shortened, 15,234 KB as "14.9 megabytes" or "14.9 M B". In Kannada and Hindi, letters are now read as ಎಂಬಿ, जीबी without a change of voice.
+  - Times: 24-hour clock, and everyday words: "half past 2 in the afternoon", "ಮಧ್ಯಾಹ್ನ ಎರಡೂವರೆ ಗಂಟೆ", "दोपहर ढाई बजे". The new list **Seconds of a time** can leave the seconds out.
+  - Weekday and month names in the language that reads the numbers: ಸೋಮವಾರ, 4 ಡಿಸೆಂಬರ್.
+  - Dates: the new list **How these dates are said**: in full, without the year when it is this year, 4th of December 2026 (ಡಿಸೆಂಬರ್ 4, 2026), or only numbers.
 - **Announce how much is selected (characters, items, objects)** check box in the AutoLang settings window. Whenever text is selected, AutoLang tells how much is selected in all: NVDA reads the text just selected, then "Selected 25 characters". NVDA's own word "selected" is left out, so nothing is said twice. In lists, trees and tables (files in File Explorer, for example), Shift with the arrows, Control+Space, Control+A and the like are followed by "Selected 3 items" (or cells, or objects). Letters are counted as they are read: ಕ್ಷೇ is one. On by default; a command turns it on or off (Input gestures, category AutoLang).
 
 ### Changed
 - After **Control+C**, AutoLang looks at the clipboard and tells what really happened: "Copied selected text", or "No text selected" when nothing was copied. Files are counted ("Copied 3 selected items"); a picture or another thing without text is "Copied selected object". If text is selected but the program does not let it be copied (a password), AutoLang says "Not copied". If an editor copies the whole line without a selection, it says only "Copied". In web pages (browse mode) these messages take the place of NVDA's "No selection" and "Copied to clipboard", which were said besides "Copied". Before, "Copied" was said after every Control+C.
+- **Control+X** and **Control+V** tell what really happened too. Control+X: "Cut selected text", "Cut 3 selected items", "Cut selected object", "No text selected" or "Not cut". Control+V: "Pasted" ("Pasted 3 items" for files), "Not pasted" when nothing changed (a text that cannot be changed, a button, a web page in browse mode), "Nothing to paste" when the clipboard is empty. Where a program does not tell NVDA, only the name of the command is said: "Paste". Before, "Cut" and "Pasted" were said after every press of the keys.
 
 ### Fixed
+- Emails, sizes, dates, times and units that were read as written, or wrongly:
+  - Email addresses: the digits were read as one number and by the voice of the numbers; the plus sign was not read.
+  - Sizes: 10 MB/s, 16 gb, 2 PB, 1.5 GB/day, 10 ಎಂಬಿ.
+  - Dates: 4/12/26 was "December 26" and is now 2026; 2026/12/04, 04-Dec-2026, 4th Dec, 2026-12-04T10:30; 12/25/2026 can only be the 25th of December.
+  - Times: 10am and 5 pm; 10:30:00 without "0 seconds"; ranges (9am-5pm, "10 ಗಂಟೆ 30 ನಿಮಿಷದಿಂದ 11 ಗಂಟೆ 45 ನಿಮಿಷದವರೆಗೆ"); "10:30 ಗಂಟೆಗೆ" no longer says ಗಂಟೆ twice; Hindi says "10 बजकर 30 मिनट", not a length of time.
+  - Units: about 40 more (square and cubic metres and feet, kg/m3, mg/dL, m/s, mph, V, W, kWh, mAh, Hz to GHz, dB, rpm, px, °, 5'6", 3 x 4 cm...), KG and KM in capitals, and 10 ಕಿ.ಮೀ., 2 ಕೆಜಿ, 5 किमी, ರೂ. 500 written in Kannada and Hindi. In Kannada the order is natural: "ಗಂಟೆಗೆ 60 ಕಿಲೋಮೀಟರ್", "ಶೇಕಡ 5 ರಿಂದ 10", and 50%ರಷ್ಟು is read.
+  - A telephone number such as 080-23456789 is not read as a range.
 - Two voices were sometimes heard at the same time when the language changed, for example a Kannada sentence that began before the end of the English one. There were three causes:
   - NVDA's Microsoft Speech API version 5 (SAPI 5) driver reports that it has finished while up to 0.4 seconds of its sound are still to be heard. AutoLang now waits until the sound of one voice is over before another voice begins. A voice that goes on in its own language does not wait.
   - When a key interrupted the speech, a late report of the interrupted speech was sometimes taken for the end of the new one, and the next language began at once. AutoLang now knows which speech a report belongs to.

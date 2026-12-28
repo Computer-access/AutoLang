@@ -808,6 +808,120 @@ msgid ""
 "on or off"
 msgstr ""
 
+msgid "&How these dates are said"
+msgstr ""
+
+msgid "&Seconds of a time (10:30:15) are"
+msgstr ""
+
+msgid "24-hour clock: 2:30 PM as 14 30"
+msgstr ""
+
+msgid "4th of December 2026 (Kannada: ಡಿಸೆಂಬರ್ 4, 2026)"
+msgstr ""
+
+msgid "As one number: 123"
+msgstr ""
+
+#. Translators: Spoken after Control+X when one file or folder was cut
+msgid "Cut 1 selected item"
+msgstr ""
+
+#. Translators: Spoken after Control+X when a picture, a shape or another
+#. thing without text was cut
+msgid "Cut selected object"
+msgstr ""
+
+#. Translators: Spoken after Control+X when text was cut
+msgid "Cut selected text"
+msgstr ""
+
+#. Translators: Spoken after Control+X when files or folders were cut. {count}
+#. is their number
+msgid "Cut {count} selected items"
+msgstr ""
+
+msgid "Di&gits in email addresses (name123) are read"
+msgstr ""
+
+msgid "Everyday words: half past 2 in the afternoon (ಮಧ್ಯಾಹ್ನ ಎರಡೂವರೆ ಗಂಟೆ)"
+msgstr ""
+
+msgid "Everyday: 50 ಪರ್ಸೆಂಟ್, 50 परसेंट"
+msgstr ""
+
+msgid "Full names in the language that reads the numbers: ಸೋಮವಾರ, 4 ಡಿಸೆಂಬರ್"
+msgstr ""
+
+#. Translators: Button that reads a sentence with every kind of text in the
+#. styles that the window shows
+msgid "Hear e&xamples"
+msgstr ""
+
+msgid "In full: 4 December 2026"
+msgstr ""
+
+msgid "Left out"
+msgstr ""
+
+msgid "Letters, large numbers shortened: 15,234 KB as 14.9 M B"
+msgstr ""
+
+msgid "Name letter by letter, the rest in words: n a m e at gmail dot com"
+msgstr ""
+
+#. Translators: Spoken after Control+X when text is selected but the program
+#. did not cut it (a password...)
+msgid "Not cut"
+msgstr ""
+
+#. Translators: Spoken after Control+V when the program did not paste (a text
+#. that cannot be changed, a button...)
+msgid "Not pasted"
+msgstr ""
+
+#. Translators: Spoken after Control+V when the clipboard is empty
+msgid "Nothing to paste"
+msgstr ""
+
+msgid "One by one: one two three"
+msgstr ""
+
+msgid "Only numbers: 4 12 2026"
+msgstr ""
+
+#. Translators: Spoken after Control+V when the program does not tell whether
+#. something was pasted: only the name of the command, like "Undo"
+msgid "Paste"
+msgstr ""
+
+#. Translators: Spoken after Control+V when one file or folder was pasted
+msgid "Pasted 1 item"
+msgstr ""
+
+#. Translators: Spoken after Control+V when files or folders were pasted.
+#. {count} is their number
+msgid "Pasted {count} items"
+msgstr ""
+
+msgid "Perce&nt (50%) in Kannada and Hindi is read as"
+msgstr ""
+
+msgid "Read"
+msgstr ""
+
+msgid "Short, letter by letter: 5 k g (Kannada 5 ಕೆಜಿ)"
+msgstr ""
+
+msgid "Standard: ಶೇಕಡ 50, 50 प्रतिशत"
+msgstr ""
+
+msgid "Without the year when it is this year: 4 December"
+msgstr ""
+
+msgid "Words, large numbers shortened: 15,234 KB as 14.9 megabytes"
+msgstr ""
+
 #~ msgid "Always in the default language"
 #~ msgstr "Всегда на языке по умолчанию"
 

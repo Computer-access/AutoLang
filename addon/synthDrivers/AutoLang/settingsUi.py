@@ -540,8 +540,37 @@ class TextRulesDialog(_FieldsDialog):
 		super().__init__(parent, driver, **kwargs)
 
 	def getFields(self):
-		# one list for each kind of text: None (as written) or a reading style
+		# one list for each kind of text: None (as written) or a reading style; and lists of details
 		return self.driver.getTextRuleFields()
+
+	def makeSettings(self, settingsSizer):
+		super().makeSettings(settingsSizer)
+		# A list of details (the digits of email addresses...) can be used only while its kind of text is read
+		self.controlsById = {field["id"]: control for field, control in self.controls}
+		self.enableDetails()
+		for field, control in self.controls:
+			if any(other.get("needs") == field["id"] for other, _control in self.controls):
+				control.Bind(wx.EVT_CHOICE, self.onStyle)
+
+	def enableDetails(self):
+		for field, control in self.controls:
+			if "needs" in field:
+				control.Enable(self.controlsById[field["needs"]].GetSelection() > 0)
+
+	def onStyle(self, evt):
+		self.enableDetails()
+		evt.Skip()
+
+	def makeExtraControls(self, helper):
+		# Translators: Button that reads a sentence with every kind of text in the styles that the window shows
+		self.exampleButton = helper.addItem(wx.Button(self, label=_("Hear e&xamples")))
+		self.exampleButton.Bind(wx.EVT_BUTTON, self.onExample)
+
+	def onExample(self, evt):
+		try:
+			self.driver.speakTextRuleExample(self.getValues())
+		except Exception:
+			log.error("AutoLang: unable to read the examples", exc_info=True)
 
 	def takeValues(self, values):
 		self.driver.applyTextRuleValues(values)
