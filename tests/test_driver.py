@@ -74,6 +74,11 @@ class LangChangeCommand(_Command):
 		self.lang = lang
 
 
+class IndexCommand(_Command):
+	def __init__(self, index):
+		self.index = index
+
+
 class _ConfigObj(dict):
 	def __init__(self, *args, **kwargs):
 		super().__init__(languages={"__many__": {}})
@@ -106,7 +111,7 @@ def loadDriver():
 	)
 	_module("speech")
 	_module(
-		"speech.commands", IndexCommand=type("IndexCommand", (_Command,), {}),
+		"speech.commands", IndexCommand=IndexCommand,
 		CharacterModeCommand=type("CharacterModeCommand", (_Command,), {}), PitchCommand=type("PitchCommand", (_Command,), {}),
 		LangChangeCommand=LangChangeCommand, BaseProsodyCommand=type("BaseProsodyCommand", (), {"defaultValue": 50}),
 	)

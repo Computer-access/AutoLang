@@ -259,6 +259,27 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@script(
 		# Translators: Description of a command in the Input gestures window
+		description=_("Turns the announcement of how much is selected (characters, items, objects) on or off"),
+		category=CATEGORY,
+	)
+	def script_toggleSelectionAnnouncements(self, gesture):
+		driver = _driverOrMessage()
+		if driver is None:
+			return
+		driver.announceSelection = not getattr(driver, "announceSelection", True)
+		try:
+			driver.saveSettings()
+		except Exception:
+			log.debugWarning("AutoLang: unable to save the announcement setting", exc_info=True)
+		if driver.announceSelection:
+			# Translators: Spoken by the command that turns the announcement of the selection on
+			ui.message(_("How much is selected is announced"))
+		else:
+			# Translators: Spoken by the command that turns the announcement of the selection off
+			ui.message(_("How much is selected is not announced"))
+
+	@script(
+		# Translators: Description of a command in the Input gestures window
 		description=_("Checks whether a new version of AutoLang is available"),
 		category=CATEGORY,
 	)

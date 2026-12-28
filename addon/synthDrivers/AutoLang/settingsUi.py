@@ -169,6 +169,10 @@ class AutoLangSettingsDialog(SettingsDialog):
 			"Announce c&opy, cut, paste, undo and redo (Control+C, X, V, Z, Y)")))
 		self.announceEditsCheck.SetValue(bool(getattr(driver, "announceEdits", True)))
 		# Translators: A check box of the AutoLang settings window
+		self.announceSelectionCheck = helper.addItem(wx.CheckBox(self, label=_(
+			"Announce ho&w much is selected (characters, items, objects)")))
+		self.announceSelectionCheck.SetValue(bool(getattr(driver, "announceSelection", True)))
+		# Translators: A check box of the AutoLang settings window
 		self.autoUpdateCheck = helper.addItem(wx.CheckBox(self, label=_("Check for &updates automatically when NVDA starts")))
 		self.autoUpdateCheck.SetValue(autoUpdate.isAutomaticCheckEnabled())
 		# Translators: A button of the AutoLang settings window
@@ -330,6 +334,7 @@ class AutoLangSettingsDialog(SettingsDialog):
 		try:
 			autoUpdate.setAutomaticCheck(self.autoUpdateCheck.GetValue())
 			self.driver.announceEdits = bool(self.announceEditsCheck.GetValue())
+			self.driver.announceSelection = bool(self.announceSelectionCheck.GetValue())
 			self.driver.setDefaultLanguage(self.defaultLang)
 			# again now that the new default language is in use: the old default language is kept only if it is checked
 			self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
@@ -535,8 +540,37 @@ class TextRulesDialog(_FieldsDialog):
 		super().__init__(parent, driver, **kwargs)
 
 	def getFields(self):
-		# one list for each kind of text: None (as written) or a reading style
+		# one list for each kind of text: None (as written) or a reading style; and lists of details
 		return self.driver.getTextRuleFields()
+
+	def makeSettings(self, settingsSizer):
+		super().makeSettings(settingsSizer)
+		# A list of details (the digits of email addresses...) can be used only while its kind of text is read
+		self.controlsById = {field["id"]: control for field, control in self.controls}
+		self.enableDetails()
+		for field, control in self.controls:
+			if any(other.get("needs") == field["id"] for other, _control in self.controls):
+				control.Bind(wx.EVT_CHOICE, self.onStyle)
+
+	def enableDetails(self):
+		for field, control in self.controls:
+			if "needs" in field:
+				control.Enable(self.controlsById[field["needs"]].GetSelection() > 0)
+
+	def onStyle(self, evt):
+		self.enableDetails()
+		evt.Skip()
+
+	def makeExtraControls(self, helper):
+		# Translators: Button that reads a sentence with every kind of text in the styles that the window shows
+		self.exampleButton = helper.addItem(wx.Button(self, label=_("Hear e&xamples")))
+		self.exampleButton.Bind(wx.EVT_BUTTON, self.onExample)
+
+	def onExample(self, evt):
+		try:
+			self.driver.speakTextRuleExample(self.getValues())
+		except Exception:
+			log.error("AutoLang: unable to read the examples", exc_info=True)
 
 	def takeValues(self, values):
 		self.driver.applyTextRuleValues(values)

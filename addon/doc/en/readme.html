@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>AutoLang</h1>
-<p>Version 2026.12.7</p>
+<p>Version 2026.12.9</p>
 <p>AutoLang is a multilingual virtual speech synthesizer for NVDA. It finds the language of the text from its script (for example Kannada, Hindi, Tamil or English letters) and reads each part in the right language. For every language you can choose a different synthesizer, voice, rate, pitch and volume.</p>
 <h2>Credits</h2>
 <ul>
@@ -44,7 +44,8 @@
 <li><strong>Language detection and scripts</strong> button: opens a separate window (see below).</li>
 <li><strong>Number and symbol processing</strong> button: opens a separate window (see below).</li>
 <li><strong>Emails, currency, units, dates and times</strong> button: opens a separate window (see below).</li>
-<li><strong>Announce copy, cut, paste, undo and redo (Control+C, X, V, Z, Y)</strong>: when checked, AutoLang says "Copied", "Cut", "Pasted", "Undo" or "Redo" after Control+C, Control+X, Control+V, Control+Z, and Control+Y or Control+Shift+Z. The keys work in the program exactly as before; AutoLang only says what they did. On by default. It works with every keyboard layout. It is not said while NVDA is asleep in a program or in input help mode.</li>
+<li><strong>Announce copy, cut, paste, undo and redo (Control+C, X, V, Z, Y)</strong>: when checked, AutoLang says "Copied selected text" or "No text selected" after Control+C (see "Copying, cutting, pasting and selecting" below), tells in the same way what Control+X and Control+V did, and says "Undo" or "Redo" after Control+Z, and Control+Y or Control+Shift+Z. The keys work in the program exactly as before. On by default. It works with every keyboard layout. It is not said while NVDA is asleep in a program or in input help mode.</li>
+<li><strong>Announce how much is selected (characters, items, objects)</strong>: when checked, AutoLang says how much is selected, for example "Selected 25 characters" or "Selected 3 items". On by default. See "Copying and selecting" below.</li>
 <li><strong>Check for updates automatically when NVDA starts</strong>: on by default. See "Updates" below.</li>
 <li><strong>Check for updates now</strong> button.</li>
 </ol>
@@ -69,6 +70,78 @@
 <li><strong>Do not switch for a piece of fewer letters than</strong>: a word or letter of another language that is shorter than this is read in the language around it, for example a single English letter inside Kannada text. 0 = always switch (as before).</li>
 <li><strong>The language for each shared script.</strong> Many languages share one script. For example, English, German and French all use Latin letters, and Hindi and Marathi both use Devanagari. Here you choose the language that is used for each of these scripts: Latin, Cyrillic, Arabic, Devanagari, and Chinese, Japanese and Korean. Kannada, Tamil, Telugu and other scripts that belong to one language need no choice.</li>
 </ol>
+<h2>Copying, cutting, pasting and selecting</h2>
+<p>After <strong>Control+C</strong> AutoLang looks at the clipboard and says what happened:</p>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>What is said</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text was copied</td>
+<td>Copied selected text</td>
+</tr>
+<tr>
+<td>Nothing was copied, because nothing is selected</td>
+<td>No text selected</td>
+</tr>
+<tr>
+<td>Files or folders were copied</td>
+<td>Copied 3 selected items</td>
+</tr>
+<tr>
+<td>A picture, a shape or another thing without text was copied</td>
+<td>Copied selected object</td>
+</tr>
+<tr>
+<td>Text is selected, but the program did not copy it (a password, a protected page)</td>
+<td>Not copied</td>
+</tr>
+<tr>
+<td>Nothing is selected, but the program copied something (some editors copy the whole line)</td>
+<td>Copied</td>
+</tr>
+</tbody>
+</table>
+<p>In a program whose selection NVDA cannot read, AutoLang goes by the clipboard alone: "Copied selected text" if it changed, "No text selected" if it did not change within 0.7 seconds.</p>
+<p>After <strong>Control+X</strong> it is the same with "Cut": "Cut selected text", "Cut 3 selected items", "Cut selected object", "No text selected", "Not cut" (a password, a text that cannot be changed), or only "Cut" when an editor cuts the whole line. If a program copies the text but leaves it where it is, AutoLang says "Copied selected text".</p>
+<p>After <strong>Control+V</strong> AutoLang looks at the place where you paste, before and after the key:</p>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>What is said</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Something was pasted</td>
+<td>Pasted</td>
+</tr>
+<tr>
+<td>Files or folders were pasted in File Explorer or on the desktop</td>
+<td>Pasted 3 items</td>
+</tr>
+<tr>
+<td>Nothing changed: a text that cannot be changed, a button, a web page in browse mode, text pasted into a folder</td>
+<td>Not pasted</td>
+</tr>
+<tr>
+<td>Nothing changed and the clipboard is empty</td>
+<td>Nothing to paste</td>
+</tr>
+<tr>
+<td>The program does not tell NVDA what happened (worksheets, drawing and music programs)</td>
+<td>Paste</td>
+</tr>
+</tbody>
+</table>
+<p>"Not pasted" comes about a second after the key, because the program may need time (3 seconds in a folder). If a window opens instead, such as "Replace the files?", NVDA reads that window and AutoLang says nothing.</p>
+<p>When you <strong>select text</strong>, NVDA reads the text just selected and AutoLang adds how much is selected in all: "hello, Selected 5 characters". When you take a part of the selection back, NVDA says that part and "unselected", and AutoLang tells how much is still selected. Of a text of 512 characters or more, only the number is said. A letter with its vowel signs and joined consonants counts as one character: ಕನ್ನಡ has three. This works in edit boxes, documents and web pages, wherever NVDA itself notices the selection.</p>
+<p>When you <strong>select items</strong> with the keys (Shift with an arrow, Home, End, Page Up or Page Down; Control+Space; Control+A), AutoLang says how many are selected: "Selected 3 items", in tables "cells", and for shapes and the like "objects". Moving with the arrows alone says nothing more, because there the current item is always the selected one. If a program does not tell NVDA what is selected, nothing is said.</p>
 <h2>Punctuation levels</h2>
 <p>Each language can have its own punctuation level (in its Voice, rate, pitch window); "Same as NVDA setting" follows NVDA's level. The levels of the languages are used only until you change NVDA's own level - with NVDA+P or in NVDA's Speech settings. From that moment NVDA's level is used for every language, and AutoLang says so once. This way, NVDA+P is always heard at once. To use the levels of the languages again, check <strong>Use the punctuation level set for each language</strong> in the Number and symbol processing window (choosing a level for a language does this too).</p>
 <p>(Before version 2026.12.1, a level chosen for a language stayed in force whatever NVDA's level was, so NVDA+P seemed to do nothing.)</p>
@@ -85,7 +158,7 @@
 </ol>
 <p>Press OK to go back to the AutoLang settings window; the values are saved when you press OK there.</p>
 <h2>Emails, currency, units, dates and times window</h2>
-<p>Press the button "Emails, currency, units, dates and times" in the AutoLang settings window. There is one list for each kind of text. Its first choice, <strong>None (as written)</strong>, leaves the text alone; the other choices are reading styles. All are None by default.</p>
+<p>Press the button "Emails, currency, units, dates and times" in the AutoLang settings window. There is one list for each kind of text. Its first choice, <strong>None (as written)</strong>, leaves the text alone; the other choices are reading styles. All are None by default. The <strong>Hear examples</strong> button at the end reads a sentence with every kind of text in the styles that the window shows, before you press OK.</p>
 <table>
 <thead>
 <tr>
@@ -96,7 +169,11 @@
 <tbody>
 <tr>
 <td>Read email addresses as</td>
-<td>Words (name at gmail dot com); Indian style (name at the rate gmail dot com); English words in every language; Letter by letter (n a m e at g m a i l dot c o m)</td>
+<td>Words (name at gmail dot com); Indian style (name at the rate gmail dot com); English words in every language; Name letter by letter, the rest in words (n a m e at gmail dot com); Letter by letter (n a m e at g m a i l dot c o m)</td>
+</tr>
+<tr>
+<td>Digits in email addresses (name123) are read</td>
+<td>One by one (one two three); As one number (123)</td>
 </tr>
 <tr>
 <td>Read currency as</td>
@@ -104,23 +181,35 @@
 </tr>
 <tr>
 <td>Read units of measurement as</td>
-<td>Words (5 centimetres)</td>
+<td>Words (5 centimetres); Short, letter by letter (5 k g, Kannada 5 ಕೆಜಿ)</td>
+</tr>
+<tr>
+<td>Percent (50%) in Kannada and Hindi is read as</td>
+<td>Standard (ಶೇಕಡ 50, 50 प्रतिशत); Everyday (50 ಪರ್ಸೆಂಟ್, 50 परसेंट)</td>
 </tr>
 <tr>
 <td>Read file and data sizes as</td>
-<td>Words (10 megabytes); Letters (10 M B)</td>
+<td>Words (10 megabytes); Letters (10 M B, Kannada 10 ಎಂಬಿ); the same two with large numbers shortened (15,234 KB as 14.9 megabytes)</td>
 </tr>
 <tr>
 <td>Read times and durations as</td>
-<td>As written (14 30, 10 30 A M); 12-hour clock (14:30 as 2 30 P M); Indian style, part of the day (2 30 in the afternoon; ಮಧ್ಯಾಹ್ನ 2 ಗಂಟೆ 30 ನಿಮಿಷ: morning 4 to 11, afternoon 12 to 3, evening 4 to 7, night 8 to 3)</td>
+<td>As written (14 30, 10 30 A M); 12-hour clock (14:30 as 2 30 P M); 24-hour clock (2:30 PM as 14 30); Indian style, part of the day (2 30 in the afternoon; ಮಧ್ಯಾಹ್ನ 2 ಗಂಟೆ 30 ನಿಮಿಷ: morning 4 to 11, afternoon 12 to 3, evening 4 to 7, night 8 to 3); Everyday words (half past 2 in the afternoon, ಮಧ್ಯಾಹ್ನ ಎರಡೂವರೆ ಗಂಟೆ, दोपहर ढाई बजे)</td>
+</tr>
+<tr>
+<td>Seconds of a time (10:30:15) are</td>
+<td>Read; Left out</td>
 </tr>
 <tr>
 <td>Read short weekday and month names as</td>
-<td>Full names (Monday, December)</td>
+<td>Full names (Monday, December); Full names in the language that reads the numbers (ಸೋಮವಾರ, 4 ಡಿಸೆಂಬರ್)</td>
 </tr>
 <tr>
 <td>Read dates written in numbers as</td>
 <td>Day, month, year; Month, day, year; either one with the weekday (4 December 2026, Friday)</td>
+</tr>
+<tr>
+<td>How these dates are said</td>
+<td>In full (4 December 2026); Without the year when it is this year (4 December); 4th of December 2026 (Kannada: ಡಿಸೆಂಬರ್ 4, 2026); Only numbers (4 12 2026)</td>
 </tr>
 <tr>
 <td>Read plus and minus signs before numbers as</td>
@@ -132,6 +221,7 @@
 </tr>
 </tbody>
 </table>
+<p>The lists for digits in email addresses, percent, seconds and "How these dates are said" can be used only while the list before them is not None.</p>
 <p>The table below shows the words style of each list.</p>
 <p>The words that go with a number (rupees, centimetres, minutes ...) are spoken in the language that reads the numbers (see "Language for numbers"). Email addresses and weekday and month names use the language of their own text. AutoLang has these words in English, Kannada and Hindi (also used for Marathi, Sanskrit and Nepali); other languages use the English words.</p>
 <table>
@@ -146,8 +236,8 @@
 <tbody>
 <tr>
 <td>Email addresses</td>
-<td>dr.raikar@gmail.com</td>
-<td>dr dot raikar at gmail dot com</td>
+<td>dr.raikar12@gmail.com</td>
+<td>dr dot raikar one two at gmail dot com</td>
 <td>(in the language of the address)</td>
 </tr>
 <tr>
@@ -158,20 +248,20 @@
 </tr>
 <tr>
 <td>Units of measurement</td>
-<td>5 cm, 2.5 m, 250g, 2 l, 25°C, 50%, 60 km/h</td>
-<td>5 centimetres, 2.5 metres, 250 grams, 2 litres, 25 degrees Celsius, 50 percent, 60 kilometres per hour</td>
-<td>5 ಸೆಂಟಿಮೀಟರ್, ಶೇಕಡ 50</td>
+<td>5 cm, 2.5 m, 250g, 2 L, 25°C, 50%, 60 km/h, 20 m², 230 V, 3.5 GHz, 5'6", 10 ಕಿ.ಮೀ.</td>
+<td>5 centimetres, 2.5 metres, 250 grams, 2 litres, 25 degrees Celsius, 50 percent, 60 kilometres per hour, 20 square metres, 230 volts, 3.5 gigahertz, 5 feet 6 inches, 10 ಕಿಲೋಮೀಟರ್</td>
+<td>5 ಸೆಂಟಿಮೀಟರ್, ಶೇಕಡ 50, ಗಂಟೆಗೆ 60 ಕಿಲೋಮೀಟರ್</td>
 </tr>
 <tr>
 <td>File and data sizes</td>
-<td>10 MB, 4 GB, 100 Mbps</td>
-<td>10 megabytes, 4 gigabytes, 100 megabits per second</td>
-<td>10 ಮೆಗಾಬೈಟ್</td>
+<td>10 MB, 4 GB, 100 Mbps, 10 MB/s</td>
+<td>10 megabytes, 4 gigabytes, 100 megabits per second, 10 megabytes per second</td>
+<td>10 ಮೆಗಾಬೈಟ್, ಸೆಕೆಂಡಿಗೆ 100 ಮೆಗಾಬಿಟ್</td>
 </tr>
 <tr>
 <td>Times and durations</td>
-<td>10:30 am, 9:05, 45 sec, 2 hrs, 2h 30m</td>
-<td>10 30 A M, 9 oh 5, 45 seconds, 2 hours, 2 hours 30 minutes</td>
+<td>10:30 am, 5 pm, 9:05, 9am-5pm, 45 sec, 2 hrs, 2h 30m</td>
+<td>10 30 A M, 5 P M, 9 oh 5, 9 A M to 5 P M, 45 seconds, 2 hours, 2 hours 30 minutes</td>
 <td>ಪೂರ್ವಾಹ್ನ 10 ಗಂಟೆ 30 ನಿಮಿಷ</td>
 </tr>
 <tr>
@@ -182,7 +272,7 @@
 </tr>
 <tr>
 <td>Dates written in numbers</td>
-<td>04/12/2026, 2026-12-04</td>
+<td>04/12/2026, 4/12/26, 2026-12-04</td>
 <td>4 December 2026</td>
 <td>4 ಡಿಸೆಂಬರ್ 2026</td>
 </tr>
@@ -201,7 +291,7 @@
 </tbody>
 </table>
 <p><strong>Dates</strong>: "Day, month, year" (04/12/2026 is 4 December, as in India) or "Month, day, year" (12 April, as in the USA). Dates written year first (2026-12-04) are always clear.</p>
-<p>To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; phone numbers such as 080-2345 are read as ranges only if "Ranges" is not None. A time without am or pm written with a full stop (10.30) is a decimal number.</p>
+<p>To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; a number that begins with 0, such as 080-23456789, is a telephone number and not a range. "5 B", "5A" and "700 Mb" are read as written, because they can mean different things. A time without am or pm written with a full stop (10.30) is a decimal number.</p>
 <h2>Settings ring</h2>
 <p>Use NVDA+Control+Left or Right arrow to move between the settings, and NVDA+Control+Up or Down arrow to change the value. If your NVDA key is CapsLock, use CapsLock+Control+arrows.</p>
 <p>The ring works on the language chosen in "Language to set up" (in the AutoLang settings window or in the ring). It has:</p>
@@ -230,6 +320,7 @@
 <li><strong>Change how numbers are read</strong>: whole, digit by digit, groups of two, groups of three, in turn.</li>
 <li><strong>Read long numbers digit by digit, on or off.</strong></li>
 <li><strong>Announce copy, cut, paste, undo and redo, on or off.</strong></li>
+<li><strong>Announce how much is selected, on or off.</strong></li>
 <li><strong>Check for updates.</strong></li>
 </ul>
 <p>The commands that change AutoLang work only while AutoLang is your synthesizer. Otherwise they say so.</p>
