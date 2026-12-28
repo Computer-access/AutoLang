@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>AutoLang</h1>
-<p>Version 2026.12.7</p>
+<p>Version 2026.12.9</p>
 <p>AutoLang is a multilingual virtual speech synthesizer for NVDA. It finds the language of the text from its script (for example Kannada, Hindi, Tamil or English letters) and reads each part in the right language. For every language you can choose a different synthesizer, voice, rate, pitch and volume.</p>
 <h2>Credits</h2>
 <ul>
@@ -44,7 +44,8 @@
 <li><strong>Language detection and scripts</strong> button: opens a separate window (see below).</li>
 <li><strong>Number and symbol processing</strong> button: opens a separate window (see below).</li>
 <li><strong>Emails, currency, units, dates and times</strong> button: opens a separate window (see below).</li>
-<li><strong>Announce copy, cut, paste, undo and redo (Control+C, X, V, Z, Y)</strong>: when checked, AutoLang says "Copied", "Cut", "Pasted", "Undo" or "Redo" after Control+C, Control+X, Control+V, Control+Z, and Control+Y or Control+Shift+Z. The keys work in the program exactly as before; AutoLang only says what they did. On by default. It works with every keyboard layout. It is not said while NVDA is asleep in a program or in input help mode.</li>
+<li><strong>Announce copy, cut, paste, undo and redo (Control+C, X, V, Z, Y)</strong>: when checked, AutoLang says "Copied selected text" or "No text selected" after Control+C (see "Copying and selecting" below), and "Cut", "Pasted", "Undo" or "Redo" after Control+X, Control+V, Control+Z, and Control+Y or Control+Shift+Z. The keys work in the program exactly as before. On by default. It works with every keyboard layout. It is not said while NVDA is asleep in a program or in input help mode.</li>
+<li><strong>Announce how much is selected (characters, items, objects)</strong>: when checked, AutoLang says how much is selected, for example "Selected 25 characters" or "Selected 3 items". On by default. See "Copying and selecting" below.</li>
 <li><strong>Check for updates automatically when NVDA starts</strong>: on by default. See "Updates" below.</li>
 <li><strong>Check for updates now</strong> button.</li>
 </ol>
@@ -69,6 +70,45 @@
 <li><strong>Do not switch for a piece of fewer letters than</strong>: a word or letter of another language that is shorter than this is read in the language around it, for example a single English letter inside Kannada text. 0 = always switch (as before).</li>
 <li><strong>The language for each shared script.</strong> Many languages share one script. For example, English, German and French all use Latin letters, and Hindi and Marathi both use Devanagari. Here you choose the language that is used for each of these scripts: Latin, Cyrillic, Arabic, Devanagari, and Chinese, Japanese and Korean. Kannada, Tamil, Telugu and other scripts that belong to one language need no choice.</li>
 </ol>
+<h2>Copying and selecting</h2>
+<p>After <strong>Control+C</strong> AutoLang looks at the clipboard and says what happened:</p>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>What is said</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text was copied</td>
+<td>Copied selected text</td>
+</tr>
+<tr>
+<td>Nothing was copied, because nothing is selected</td>
+<td>No text selected</td>
+</tr>
+<tr>
+<td>Files or folders were copied</td>
+<td>Copied 3 selected items</td>
+</tr>
+<tr>
+<td>A picture, a shape or another thing without text was copied</td>
+<td>Copied selected object</td>
+</tr>
+<tr>
+<td>Text is selected, but the program did not copy it (a password, a protected page)</td>
+<td>Not copied</td>
+</tr>
+<tr>
+<td>Nothing is selected, but the program copied something (some editors copy the whole line)</td>
+<td>Copied</td>
+</tr>
+</tbody>
+</table>
+<p>In a program whose selection NVDA cannot read, AutoLang goes by the clipboard alone: "Copied selected text" if it changed, "No text selected" if it did not change within 0.7 seconds.</p>
+<p>When you <strong>select text</strong>, NVDA reads the text just selected and AutoLang adds how much is selected in all: "hello, Selected 5 characters". When you take a part of the selection back, NVDA says that part and "unselected", and AutoLang tells how much is still selected. Of a text of 512 characters or more, only the number is said. A letter with its vowel signs and joined consonants counts as one character: ಕನ್ನಡ has three. This works in edit boxes, documents and web pages, wherever NVDA itself notices the selection.</p>
+<p>When you <strong>select items</strong> with the keys (Shift with an arrow, Home, End, Page Up or Page Down; Control+Space; Control+A), AutoLang says how many are selected: "Selected 3 items", in tables "cells", and for shapes and the like "objects". Moving with the arrows alone says nothing more, because there the current item is always the selected one. If a program does not tell NVDA what is selected, nothing is said.</p>
 <h2>Punctuation levels</h2>
 <p>Each language can have its own punctuation level (in its Voice, rate, pitch window); "Same as NVDA setting" follows NVDA's level. The levels of the languages are used only until you change NVDA's own level - with NVDA+P or in NVDA's Speech settings. From that moment NVDA's level is used for every language, and AutoLang says so once. This way, NVDA+P is always heard at once. To use the levels of the languages again, check <strong>Use the punctuation level set for each language</strong> in the Number and symbol processing window (choosing a level for a language does this too).</p>
 <p>(Before version 2026.12.1, a level chosen for a language stayed in force whatever NVDA's level was, so NVDA+P seemed to do nothing.)</p>
@@ -230,6 +270,7 @@
 <li><strong>Change how numbers are read</strong>: whole, digit by digit, groups of two, groups of three, in turn.</li>
 <li><strong>Read long numbers digit by digit, on or off.</strong></li>
 <li><strong>Announce copy, cut, paste, undo and redo, on or off.</strong></li>
+<li><strong>Announce how much is selected, on or off.</strong></li>
 <li><strong>Check for updates.</strong></li>
 </ul>
 <p>The commands that change AutoLang work only while AutoLang is your synthesizer. Otherwise they say so.</p>

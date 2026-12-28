@@ -7,7 +7,6 @@
 
 import json
 import queue
-import threading
 import time
 import importlib
 import wx
@@ -32,6 +31,7 @@ try:
 except Exception:
 	characterProcessing = None
 
+from . import audioTail
 from . import languageDetection
 from . import textRules
 
@@ -53,6 +53,10 @@ MAIN_SETTINGS_ORDER = ("language", "voice", "variant", "pitch", "rate", "volume"
 # Settings that can be changed with the settings ring (NVDA+Control+arrows)
 RING_SETTINGS = ("voice", "variant", "pitch", "rate", "volume")
 FAILURE_COOLDOWN = 60  # seconds
+# The voice of the next language never waits longer than this for the end of the sound of the voice before it
+MAX_TAIL = 0.6  # seconds
+# NVDA numbers its indexes (marks in the speech) from 1 to 9999 and starts again; so do the marks of AutoLang
+MAX_INDEX = 9999
 PRELOAD_INTERVAL = 400  # milliseconds
 PRELOAD_START_DELAY = 1500  # milliseconds
 NUMBERS_AUTO = "auto"
@@ -185,6 +189,7 @@ symbolLanguages = string(default="")
 switchLanguages = string(default="")
 minSwitchLetters = integer(default=0)
 announceEdits = boolean(default=True)
+announceSelection = boolean(default=True)
 
 [languages]
 	[[__many__]]
@@ -222,6 +227,17 @@ def _callLater(delay, func, *args):
 
 def _getSynthInstance(name):
 	return importlib.import_module(f"synthDrivers.{name}", package="synthDrivers").SynthDriver()
+
+
+def _detachFromConfig(synth):
+	"""A nested synthesizer must not save its settings to the NVDA configuration. When it is stopped NVDA saves them; if
+	the configuration has no section for this synthesizer, that raises an error, and OneCore is then left half stopped:
+	it cannot be started again until NVDA restarts"""
+	try:
+		synth._unregisterConfigSaveAction()
+	except Exception:
+		pass
+	synth.saveSettings = lambda: None
 
 
 def _encodeParams(params, symbolLevel=None):
@@ -297,25 +313,16 @@ class _PseudoSetting:
 		self.displayName = displayName
 
 
-class EventWatcher(threading.Thread):
+class _Piece:
+	"""A piece of speech that a nested synthesizer is speaking now"""
 
-	def __init__(self, event):
-		super().__init__()
-		self._queue = queue.Queue()
-		self._event = event
-		self.daemon = True
-		self.start()
-
-	def run(self):
-		while True:
-			timeout = self._queue.get()
-			if timeout is None:
-				break
-			if not self._event.wait(timeout):
-				self._event.set()
-
-	def watch(self, timeout):
-		self._queue.put(timeout)
+	def __init__(self, synth, endIndex, length):
+		self.synth = synth
+		# The index (mark) at the end of the piece, or None if the synthesizer knows no indexes
+		self.endIndex = endIndex
+		self.length = length          # number of characters
+		self.endReached = None        # time.monotonic() at which the synthesizer reported endIndex
+		self.started = time.monotonic()
 
 
 # ----------------------------------------------------------------------
@@ -471,9 +478,25 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
 	def __init__(self):
 		super().__init__()
-		self._doneSpeakingFlag = threading.Event()
-		self._doneSpeakingFlag.set()
-		self._doneSpeakingWatcher = EventWatcher(self._doneSpeakingFlag)
+		# The piece that is being spoken, None between two pieces
+		self._piece = None
+		# synth -> (when it was cancelled while it was speaking, how many times). It may still report the end of each of
+		# those speeches, later
+		self._cancelledSynths = {}
+		# Names of the synthesizers that are known to report the mark at the end of a piece
+		self._reportsMarks = set()
+		# Marks that AutoLang itself put at the end of the pieces; NVDA must not hear of them
+		self._ownMarks = OrderedDict()
+		self._markCount = 0
+		self._lastIndex = 0
+		# The synthesizer that reported its end last: some sound of it may still be heard, until _tailLimit at most
+		self._tailSynth = None
+		self._tailLimit = 0.0
+		# Only for a synthesizer that plays in another process: when its sound is over at the latest
+		self._remoteTail = 0.0
+		# A piece that waits for the end of the sound of another voice
+		self._held = None
+		self._paused = False
 		# name -> (synth instance, default values of its settings)
 		self._synthCache = {}
 		# name -> list of the settings supported by the instance
@@ -543,8 +566,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self.switchLanguages = set()
 		# A piece of another language shorter than this many letters is read in the language around it (0 = off)
 		self.minSwitchLetters = 0
-		# Say "Copied", "Pasted", "Undo"... after Control+C, Control+V, Control+Z... (editAnnouncements)
+		# Say "Copied selected text", "Pasted", "Undo"... after Control+C, Control+V, Control+Z... (editAnnouncements)
 		self.announceEdits = True
+		# Say how many characters, items or objects are selected (selectionAnnouncements)
+		self.announceSelection = True
 		self._symbolNoticeGiven = False
 		self.preloadSynths = True
 
@@ -556,6 +581,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
 		synthDoneSpeaking.register(self._onSynthDoneSpeaking)
 		synthIndexReached.register(self._onSynthIndexReached)
+		audioTail.install(self._onQuiet)
 
 	def _getProsodyDefault(self, command):
 		synth = self._synth or self._lastSynth
@@ -645,7 +671,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		scripts = json.dumps({script: getattr(self._scriptSettings, script) for script, *_ in SHARED_SCRIPTS}, sort_keys=True)
 		if (section["scriptLanguages"] or "") != scripts:
 			section["scriptLanguages"] = scripts
-		for key in ("useUnicodeLanguageDetection", "preloadSynths", "longNumbers", "announceEdits"):
+		for key in ("useUnicodeLanguageDetection", "preloadSynths", "longNumbers", "announceEdits", "announceSelection"):
 			if section[key] != bool(getattr(self, key)):
 				section[key] = bool(getattr(self, key))
 		for key in ("numberMode", "numberGrouping", "symbolMode", "symbolBase", "minSwitchLetters", "longNumberDigits"):
@@ -723,6 +749,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self.longNumbers = value if isinstance(value, bool) else False
 		value = section["announceEdits"]
 		self.announceEdits = value if isinstance(value, bool) else True
+		value = section["announceSelection"]
+		self.announceSelection = value if isinstance(value, bool) else True
 		self.longNumberDigits = max(LONG_NUMBER_MIN, min(LONG_NUMBER_MAX, int(self.longNumberDigits)))
 		# "emails=atTheRate,dates=dmy"; an older version saved "emails,dates" with the date order apart (dateOrder)
 		self.textRules = textRules.parseStyles(section["textRules"], section["dateOrder"])
@@ -757,8 +785,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		try:
 			from . import editAnnouncements
 			editAnnouncements.unregister()
+			from . import selectionAnnouncements
+			selectionAnnouncements.unregister()
 		except Exception:
-			log.debugWarning("AutoLang: unable to stop the announcements of copy and paste", exc_info=True)
+			log.debugWarning("AutoLang: unable to stop the announcements of copy, paste and selection", exc_info=True)
 		try:
 			from . import settingsUi
 			settingsUi.uninstall()
@@ -773,8 +803,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		except Exception:
 			log.error("AutoLang: unable to save the settings", exc_info=True)
 		self._unregisterConfigSaveAction()
-		self._doneSpeakingWatcher.watch(None)
-		self._doneSpeakingWatcher.join()
+		audioTail.uninstall()
 		synthIndexReached.unregister(self._onSynthIndexReached)
 		synthDoneSpeaking.unregister(self._onSynthDoneSpeaking)
 		BaseProsodyCommand.defaultValue = self._originalDefaultValueForBaseProsodyCommand
@@ -825,8 +854,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			try:
 				from . import editAnnouncements
 				editAnnouncements.register(self)
+				from . import selectionAnnouncements
+				selectionAnnouncements.register(self)
 			except Exception:
-				log.error("AutoLang: unable to start the announcements of copy and paste", exc_info=True)
+				log.error("AutoLang: unable to start the announcements of copy, paste and selection", exc_info=True)
 		self._schedulePreload(PRELOAD_START_DELAY)
 		if self._ringDirty:
 			self._scheduleRingRefresh()
@@ -1242,6 +1273,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		try:
 			synth = _getSynthInstance(name)
 			_guardSynthModule(name)
+			_detachFromConfig(synth)
 			voices = synth.availableVoices
 			languages = {_baseLanguage(getattr(voice, "language", None)) for voice in voices.values()}
 			languages.discard(None)
@@ -1639,12 +1671,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				if not hasattr(synth, setting.id):
 					setattr(synth, setting.id, setting.defaultVal)
 				defaultConf[setting.id] = getattr(synth, setting.id)
-			# The nested synthesizer must not save its settings to the NVDA configuration
-			try:
-				synth._unregisterConfigSaveAction()
-			except Exception:
-				pass
-			synth.saveSettings = lambda: None
+			_detachFromConfig(synth)
 		except Exception:
 			try:
 				synth.terminate()
@@ -1783,6 +1810,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			except Exception:
 				log.debugWarning(f"AutoLang: unable to stop the {name} synthesizer", exc_info=True)
 			self._synth = None
+			self._piece = None
 			if not _callAfter(self._continueAfterError):
 				self._continueAfterError()
 		if name not in self._reportedFailures:
@@ -1838,18 +1866,149 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	# Speech
 	# ------------------------------------------------------------------
 
+	# One nested synthesizer speaks at a time. The next piece starts when two things are true:
+	# 1. the synthesizer reported that it finished THIS piece. The report carries no name of the speech it belongs to,
+	#    and the report of a cancelled speech can come late, when the next speech of the same synthesizer has begun. So
+	#    every piece ends with a mark (an index), and a report that comes before the mark right after a cancel is the
+	#    one of the cancelled speech.
+	# 2. if the next piece needs another voice: the sound of this piece is over (see audioTail). A piece for the same
+	#    voice starts at once, so that long reading in one language has no gaps.
+
 	def _onSynthDoneSpeaking(self, synth):
-		if synth is not self:
-			if not self._doneSpeakingFlag.is_set():
-				self._doneSpeakingFlag.set()
+		"""Called in any thread"""
+		if synth is self:
+			return
+		piece = self._piece
+		now = time.monotonic()
+		cancelledAt, count = self._cancelledSynths.pop(synth, (0, 0))
+		if piece is None or piece.synth is not synth:
+			if count > 1:
+				self._cancelledSynths[synth] = (cancelledAt, count - 1)
+			if count and piece is None and self._held is None:
 				synthDoneSpeaking.notify(synth=self)
-				return
-			if not _callAfter(self.pumpSpeech, synth):
-				self.pumpSpeech(synth)
+			return
+		if count and piece.endReached is None and (synth.name in self._reportsMarks or now - cancelledAt < 0.025):
+			log.debug(f"AutoLang: {synth.name} reported the end of a speech that was cancelled")
+			if count > 1:
+				self._cancelledSynths[synth] = (cancelledAt, count - 1)
+			_callAfter(self._watchPiece, piece, 0)
+			return
+		if piece.endReached is not None:
+			self._reportsMarks.add(synth.name)
+			if self._playsElsewhere(synth) and now - piece.endReached < 0.03:
+				# the mark came together with the report, so before the end of the sound; it comes once more at the end
+				self._remoteTail = now + audioTail.MAX_BUFFER
+		if not _callAfter(self._pieceDone, piece):
+			self._pieceDone(piece)
+
+	@staticmethod
+	def _playsElsewhere(synth):
+		"""NVDA's 32-bit SAPI 5 driver has the same early report as the 64-bit one, but plays in a process of its own"""
+		return synth.name == "sapi5_32"
+
+	def _pieceDone(self, piece):
+		"""The synthesizer finished the piece (main thread). Between its report and this call the speech may have been
+		cancelled and another piece started: then there is nothing to do"""
+		if piece is not self._piece:
+			return
+		self._piece = None
+		self._synth = None
+		self._tailSynth = piece.synth
+		self._tailLimit = time.monotonic() + MAX_TAIL
+		self.pumpSpeech()
+
+	def _watchPiece(self, piece, silent):
+		"""A report was taken for the one of a cancelled speech. If it belonged to this piece after all (a synthesizer
+		that failed to speak), no other report will come: go on when nothing has been heard for a while"""
+		if piece is not self._piece or self._terminated:
+			return
+		left = audioTail.remaining(piece.synth)
+		if left is None:
+			over = time.monotonic() - piece.started > 2 + piece.length / 8
+		else:
+			silent = 0 if left > 0 or self._paused else silent + 1
+			over = silent >= 5
+		if over:
+			log.debugWarning(f"AutoLang: {piece.synth.name} did not report the end of its speech")
+			self._pieceDone(piece)
+		else:
+			_callLater(250, self._watchPiece, piece, silent)
 
 	def _onSynthIndexReached(self, synth, index):
-		if synth is not self:
+		"""Called in any thread"""
+		if synth is self:
+			return
+		piece = self._piece
+		if piece is not None and piece.synth is synth and piece.endIndex == index:
+			if piece.endReached is None:
+				piece.endReached = time.monotonic()
+		elif self._remoteTail and synth is self._tailSynth:
+			self._remoteTail = 0.0
+			self._onQuiet()
+		if index not in self._ownMarks:
 			synthIndexReached.notify(synth=self, index=index)
+
+	def _markEnd(self, synth, speechSequence):
+		"""Returns (sequence with an index after its last text, that index). NVDA's own index is used if there is one"""
+		supported = getattr(synth, "supportedCommands", None)
+		if not supported or IndexCommand not in supported:
+			return speechSequence, None
+		for item in speechSequence:
+			if isinstance(item, IndexCommand):
+				self._lastIndex = item.index
+				self._ownMarks.pop(item.index, None)
+		for item in reversed(speechSequence):
+			if isinstance(item, IndexCommand):
+				return speechSequence, item.index
+			if isinstance(item, str):
+				break
+		# far from the indexes that NVDA uses now
+		while True:
+			self._markCount = (self._markCount + 1) % 2000
+			mark = (self._lastIndex + 4000 + self._markCount) % MAX_INDEX + 1
+			if mark not in self._ownMarks:
+				break
+		self._ownMarks[mark] = True
+		while len(self._ownMarks) > 200:
+			self._ownMarks.popitem(last=False)
+		return speechSequence + [IndexCommand(mark)], mark
+
+	def _tailLeft(self):
+		"""The seconds of sound of the last voice that are still to be heard"""
+		synth = self._tailSynth
+		if synth is None:
+			return 0.0
+		now = time.monotonic()
+		if self._paused:
+			self._tailLimit = max(self._tailLimit, now + MAX_TAIL)
+		if self._playsElsewhere(synth):
+			left = self._remoteTail - now
+		else:
+			left = audioTail.remaining(synth) or 0.0
+		left = min(left, self._tailLimit - now)
+		if left <= 0:
+			self._tailSynth = None
+			self._remoteTail = 0.0
+			return 0.0
+		return left
+
+	def _isSameVoice(self, lang):
+		"""True if the language is read by the voice that spoke last, with the same settings"""
+		settings = self._settings[lang]
+		entry = self._synthCache.get(settings.synth)
+		return (
+			entry is not None and entry[0] is self._tailSynth
+			and self._appliedState.get(settings.synth) == (lang, _encodeParams(settings.params))
+		)
+
+	def _onQuiet(self):
+		"""The sound of a player is over (called in any thread)"""
+		if self._held is not None:
+			_callAfter(self._resumeHeld)
+
+	def _resumeHeld(self):
+		if self._held is not None and not self._terminated:
+			self.pumpSpeech()
 
 	def _reportIndexes(self, speechSequence):
 		for item in speechSequence:
@@ -1867,27 +2026,38 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		except Exception:
 			return speechSequence
 
-	def pumpSpeech(self, synth=None):
-		if synth is not self._synth:
-			if synth is not None:
-				log.debug(f"AutoLang: late done speaking notification from {synth} synth. Current synth is {self._synth}")
+	def pumpSpeech(self):
+		"""Speaks the next piece, if nothing is being spoken (main thread)"""
+		if self._piece is not None or (self._held is not None and self._paused):
 			return
 
 		while True:
-			try:
-				lang, speechSequence, hasText = self.speechQueue.get_nowait()
-			except queue.Empty:
-				self._synth = None
-				synthDoneSpeaking.notify(synth=self)
-				return
+			if self._held is not None:
+				item, self._held = self._held, None
+			else:
+				try:
+					item = self.speechQueue.get_nowait()
+				except queue.Empty:
+					self._synth = None
+					synthDoneSpeaking.notify(synth=self)
+					return
+			lang, speechSequence, hasText = item
 			if not hasText:
 				self._reportIndexes(speechSequence)
 				continue
+			if self._tailSynth is not None and not self._isSameVoice(lang):
+				left = self._tailLeft()
+				# _onQuiet goes on as soon as the sound is over; the timer is for players that never tell it
+				if left > 0 and _callLater(max(10, int(left * 1000) + 10), self._resumeHeld):
+					self._held = item
+					return
 			newSynth = self._getSynth(lang)
 			if newSynth is None:
 				# No synthesizer is available at all. Do not let NVDA wait for the speech that will never come
 				self._reportIndexes(speechSequence)
 				continue
+			self._tailSynth = None
+			self._remoteTail = 0.0
 			self._synth = newSynth
 			self._lastSynth = newSynth
 			break
@@ -1899,11 +2069,15 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				self._synth.pause(False)
 			except Exception:
 				log.debugWarning("AutoLang: unable to resume the synthesizer", exc_info=True)
+		self._paused = False
 		try:
-			self._synth.speak(self._filterCommands(self._synth, speechSequence))
+			speechSequence, mark = self._markEnd(newSynth, self._filterCommands(newSynth, speechSequence))
+			self._piece = _Piece(newSynth, mark, sum(len(item) for item in speechSequence if isinstance(item, str)))
+			newSynth.speak(speechSequence)
 		except Exception:
 			log.error("AutoLang: the synthesizer failed to speak", exc_info=True)
 			self._synth = None
+			self._piece = None
 			self._reportIndexes(speechSequence)
 			if not _callAfter(self._continueAfterError):
 				self._continueAfterError()
@@ -2135,12 +2309,18 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self.pumpSpeech()
 
 	def pause(self, switch):
-		if self._synth is not None:
+		synth = self._synth
+		if synth is None and self._tailLeft() > 0:
+			synth = self._tailSynth                      # its last sound is still heard
+		self._paused = bool(switch) and (synth is not None or self._held is not None)
+		if synth is not None:
 			if switch:
-				self._pausedSynths.add(self._synth)
+				self._pausedSynths.add(synth)
 			else:
-				self._pausedSynths.discard(self._synth)
-			self._synth.pause(switch)
+				self._pausedSynths.discard(synth)
+			synth.pause(switch)
+		if not switch:
+			self._resumeHeld()
 
 	def cancel(self):
 		try:
@@ -2148,13 +2328,20 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				self.speechQueue.get_nowait()
 		except queue.Empty:
 			pass
-
-		if self._synth is not None:
-			self._doneSpeakingFlag.clear()
-			self._synth.cancel()
-			self._synth = None
-			# self._doneSpeakingFlag must be set even if the canceled synth does not. A timeout of 25 ms is enough
-			self._doneSpeakingWatcher.watch(0.025)
+		self._held = None
+		synth = self._synth
+		if synth is not None:
+			self._cancelledSynths[synth] = (time.monotonic(), self._cancelledSynths.get(synth, (0, 0))[1] + 1)
+		elif self._tailLeft() > 0:
+			# It reported its end already, but it is still heard
+			synth = self._tailSynth
+		self._piece = None
+		self._synth = None
+		self._tailSynth = None
+		self._remoteTail = 0.0
+		self._paused = False
+		if synth is not None:
+			synth.cancel()
 
 	# ------------------------------------------------------------------
 	# Languages and synthesizers

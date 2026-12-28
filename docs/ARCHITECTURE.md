@@ -5,8 +5,17 @@
 1. NVDA sends a speech sequence to `SynthDriver.speak`.
 2. `languageDetection.addDetectedLanguageCommands` adds a language command in front of every piece of text, from the Unicode script of its characters. Numbers and symbols belong to no script.
 3. `speak` puts the pieces that use the same synthesizer and the same settings together, and queues the others separately.
-4. `pumpSpeech` takes the next piece, gets the nested synthesizer for its language (`_getSynth`), applies the language's settings to it (`_applySettings`) and speaks. When the nested synthesizer reports that it has finished, the next piece is taken.
+4. `pumpSpeech` takes the next piece, gets the nested synthesizer for its language (`_getSynth`), applies the language's settings to it (`_applySettings`) and speaks. When the nested synthesizer reports that it has finished, the next piece is taken (see "One voice at a time").
 5. If a nested synthesizer cannot start, the synthesizer of the default language, or eSpeak NG, is used for a minute. NVDA is never left waiting.
+
+### One voice at a time
+
+NVDA's `synthDoneSpeaking` has two weak points, and both let two voices be heard together:
+
+- It carries no name of the speech it belongs to, and it comes from another thread. The report of a cancelled speech can come when the next speech of the same synthesizer has already begun. So every piece ends with an index: NVDA's own, or one that `_markEnd` adds (from 1 to 9999, far from the numbers NVDA uses now, and never passed on to NVDA). `_cancelledSynths` remembers which synthesizers were cancelled while speaking; a report from one of them that comes before the index of the current piece is the old one and is ignored. `_watchPiece` goes on after about a second of silence if that was wrong (a synthesizer that failed to speak). `_pieceDone` runs in the main thread and does nothing if its piece is no longer the current one.
+- Some drivers send it before the sound is over. NVDA's `sapi5` calls `_onEndStream` before `player.idle()`, with up to 0.4 seconds still in the buffer; eSpeak and OneCore send it after. `audioTail.py` wraps `feed`, `idle`, `stop` and `pause` of `nvwave.WavePlayer` while AutoLang is the synthesizer and knows when the sound of a player ends. If the next piece needs another voice, `pumpSpeech` keeps it in `_held` until then (0.6 seconds at most). A piece for the same voice with the same settings is spoken at once, so say all has no gaps. `sapi5_32` plays in a process of its own; there the second report of the last index marks the end of the sound.
+
+`cancel` also stops a synthesizer that has reported its end but is still heard (`_tailSynth`).
 
 ## Settings
 
@@ -50,7 +59,11 @@ NVDA creates the synthesizer before its window system. `initSettings` must not f
 
 NVDA's OneCore driver calls `synthDriverHandler.findAndSetNextSynth("oneCore")` after five failed speeches in a row. NVDA then replaces the current synthesizer, which is AutoLang, with the next one of its default list. While AutoLang is the synthesizer it wraps that function (in `synthDriverHandler` and in every loaded `synthDrivers.<name>` module that imported it under its own name): a call from a nested synthesizer marks it failed for `FAILURE_COOLDOWN` seconds (`_onNestedSynthGaveUp`) and AutoLang stays. NVDA's own fallback, while it loads another synthesizer, is not affected, because AutoLang is no longer `getSynth()` then. `terminate` writes to the log why AutoLang stops (`_logStop`).
 
-## Copy and paste announcements
+## Copy, paste and selection announcements
 
 `editAnnouncements.py` listens to `inputCore.decide_executeGesture` (always answering True, so no key is taken over). It runs in NVDA's keyboard thread, recognizes Control+C, X, V, Z, Y and Control+Shift+Z by their virtual key codes, and speaks from the main thread a moment later. It is registered in `_startLater` and removed in `terminate`; the setting is `announceEdits`.
+
+For Control+C the clipboard's sequence number is noted in the keyboard thread, before the program gets the key. `_checkCopy` then looks at it every 50 ms until it has changed and is steady, or until `COPY_WAIT` is over, and `copyMessage` chooses the words. In browse mode NVDA copies by itself, so `CursorManager.script_copyToClipboard` is replaced by one with the same words.
+
+`selectionAnnouncements.py` (setting `announceSelection`) replaces `speech.speakSelectionChange`, through which NVDA announces every change of a text selection. NVDA's function still does the work; only `speakTextSelected` is replaced while it runs, so that it reads the text without "selected", and the number of all selected characters follows. The number is kept from one change to the next, so that a very long selection is not read again at every key. For items, the same key listener calls `keyPressed`, and `selectedItems` asks the list control, UI Automation, or NVDA's `selectionContainer`.
 

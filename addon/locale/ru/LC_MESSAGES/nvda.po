@@ -43,8 +43,8 @@ msgstr "Китайский, японский и корейский текст"
 
 #: synthDrivers/AutoLang/settingsUi.py:49
 msgid ""
-"Choose the synthesizer, voice and other settings that AutoLang uses for each "
-"language"
+"Choose the synthesizer, voice and other settings that AutoLang uses for each"
+" language"
 msgstr ""
 "Выберите синтезатор, голос и другие настройки, которые AutoLang использует "
 "для каждого языка"
@@ -90,7 +90,8 @@ msgstr "Синтезатор для этого языка"
 msgid ""
 "The {synth} synthesizer could not be started. Please check that it is "
 "installed."
-msgstr "Не удалось запустить синтезатор {synth}. Проверьте, что он установлен."
+msgstr ""
+"Не удалось запустить синтезатор {synth}. Проверьте, что он установлен."
 
 #: synthDrivers/AutoLang/settingsUi.py:147
 msgid "Voice, rate, pitch and other settings..."
@@ -174,7 +175,8 @@ msgstr ""
 #. Translators: Spoken when an AutoLang command is used while another
 #. synthesizer is in use
 #: globalPlugins/autoLangTools.py:44
-msgid "AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
+msgid ""
+"AutoLang is not the current synthesizer. Choose it with NVDA+Control+S."
 msgstr ""
 
 #. Translators: Title of the window that offers a new AutoLang version
@@ -227,8 +229,8 @@ msgstr ""
 #. Translators: Description of a command in the Input gestures window
 #: globalPlugins/autoLangTools.py:199
 msgid ""
-"Changes the number reading style: whole number, single digits, groups of two "
-"or three digits"
+"Changes the number reading style: whole number, single digits, groups of two"
+" or three digits"
 msgstr ""
 
 #. Translators: A check box of the AutoLang settings window
@@ -549,8 +551,8 @@ msgstr ""
 #. box
 #: synthDrivers/AutoLang/settingsUi.py:218
 msgid ""
-"This is the default language. To change it, choose another language and check"
-" this box."
+"This is the default language. To change it, choose another language and "
+"check this box."
 msgstr ""
 
 #. Translators: Spoken by the command that tells the languages of the line.
@@ -569,8 +571,8 @@ msgstr ""
 #. Translators: A check box in the Number and symbol processing window
 #: synthDrivers/AutoLang/__init__.py:1363
 msgid ""
-"Use the &punctuation level set for each language (pressing NVDA+P turns this "
-"off)"
+"Use the &punctuation level set for each language (pressing NVDA+P turns this"
+" off)"
 msgstr ""
 
 #. Translators: Label of the text with the changes of the new version
@@ -665,7 +667,8 @@ msgstr ""
 
 #. Translators: Spoken when a synthesizer used by AutoLang stops working.
 #. {synth} is its name
-msgid "AutoLang: {synth} stopped speaking. Another voice is used for a minute."
+msgid ""
+"AutoLang: {synth} stopped speaking. Another voice is used for a minute."
 msgstr ""
 
 #. Translators: A button after the list of languages of the AutoLang settings
@@ -699,7 +702,8 @@ msgstr ""
 #. Translators: Spoken after the button that clears every check box except the
 #. default language
 msgid ""
-"Only the default language is checked. Check the other languages that you use."
+"Only the default language is checked. Check the other languages that you "
+"use."
 msgstr ""
 
 #. Translators: Spoken after Control+V when AutoLang announces copy and paste
@@ -717,6 +721,91 @@ msgstr ""
 
 #. Translators: Spoken after Control+Z when AutoLang announces copy and paste
 msgid "Undo"
+msgstr ""
+
+#. Translators: A check box of the AutoLang settings window
+msgid "Announce ho&w much is selected (characters, items, objects)"
+msgstr ""
+
+#. Translators: Spoken after Control+C when one file or folder was copied
+msgid "Copied 1 selected item"
+msgstr ""
+
+#. Translators: Spoken after Control+C when a picture, a shape or another
+#. thing without text was copied
+msgid "Copied selected object"
+msgstr ""
+
+#. Translators: Spoken after Control+C when text was copied
+msgid "Copied selected text"
+msgstr ""
+
+#. Translators: Spoken after Control+C when files or folders were copied.
+#. {count} is their number
+msgid "Copied {count} selected items"
+msgstr ""
+
+#. Translators: Spoken by the command that turns the announcement of the
+#. selection on
+msgid "How much is selected is announced"
+msgstr ""
+
+#. Translators: Spoken by the command that turns the announcement of the
+#. selection off
+msgid "How much is selected is not announced"
+msgstr ""
+
+#. Translators: Spoken after Control+C when nothing was copied because nothing
+#. is selected
+msgid "No text selected"
+msgstr ""
+
+#. Translators: Spoken after Control+C when text is selected but the program
+#. did not copy it (a password...)
+msgid "Not copied"
+msgstr ""
+
+#. Translators: Spoken when one cell of a table or worksheet is selected
+msgid "Selected 1 cell"
+msgstr ""
+
+#. Translators: Spoken when one character of text is selected
+msgid "Selected 1 character"
+msgstr ""
+
+#. Translators: Spoken when one item of a list (such as a file) is selected
+msgid "Selected 1 item"
+msgstr ""
+
+#. Translators: Spoken when one object (such as a shape or a picture) is
+#. selected
+msgid "Selected 1 object"
+msgstr ""
+
+#. Translators: Spoken after cells of a worksheet were selected. {count} is
+#. the number of selected cells
+msgid "Selected {count} cells"
+msgstr ""
+
+#. Translators: Spoken after text was selected. {count} is the number of all
+#. selected characters
+msgid "Selected {count} characters"
+msgstr ""
+
+#. Translators: Spoken after items of a list (such as files) were selected.
+#. {count} is their number
+msgid "Selected {count} items"
+msgstr ""
+
+#. Translators: Spoken after objects (such as shapes or pictures) were
+#. selected. {count} is their number
+msgid "Selected {count} objects"
+msgstr ""
+
+#. Translators: Description of a command in the Input gestures window
+msgid ""
+"Turns the announcement of how much is selected (characters, items, objects) "
+"on or off"
 msgstr ""
 
 #~ msgid "Always in the default language"

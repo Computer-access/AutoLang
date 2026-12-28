@@ -2,6 +2,21 @@
 
 All notable changes to AutoLang are listed here. Versions are written as `year.month.number`.
 
+## 2026.12.9
+
+### Added
+- **Announce how much is selected (characters, items, objects)** check box in the AutoLang settings window. Whenever text is selected, AutoLang tells how much is selected in all: NVDA reads the text just selected, then "Selected 25 characters". NVDA's own word "selected" is left out, so nothing is said twice. In lists, trees and tables (files in File Explorer, for example), Shift with the arrows, Control+Space, Control+A and the like are followed by "Selected 3 items" (or cells, or objects). Letters are counted as they are read: ಕ್ಷೇ is one. On by default; a command turns it on or off (Input gestures, category AutoLang).
+
+### Changed
+- After **Control+C**, AutoLang looks at the clipboard and tells what really happened: "Copied selected text", or "No text selected" when nothing was copied. Files are counted ("Copied 3 selected items"); a picture or another thing without text is "Copied selected object". If text is selected but the program does not let it be copied (a password), AutoLang says "Not copied". If an editor copies the whole line without a selection, it says only "Copied". In web pages (browse mode) these messages take the place of NVDA's "No selection" and "Copied to clipboard", which were said besides "Copied". Before, "Copied" was said after every Control+C.
+
+### Fixed
+- Two voices were sometimes heard at the same time when the language changed, for example a Kannada sentence that began before the end of the English one. There were three causes:
+  - NVDA's Microsoft Speech API version 5 (SAPI 5) driver reports that it has finished while up to 0.4 seconds of its sound are still to be heard. AutoLang now waits until the sound of one voice is over before another voice begins. A voice that goes on in its own language does not wait.
+  - When a key interrupted the speech, a late report of the interrupted speech was sometimes taken for the end of the new one, and the next language began at once. AutoLang now knows which speech a report belongs to.
+  - The last sound of a voice that had already reported its end was not stopped by a key, and the next line was read over it.
+- Windows OneCore voices could not start ("AutoLang: Windows OneCore voices could not start") until NVDA was restarted, if NVDA had never used them by themselves: AutoLang's background check of their languages left them half stopped.
+
 ## 2026.12.8
 
 ### Added

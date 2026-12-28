@@ -169,6 +169,10 @@ class AutoLangSettingsDialog(SettingsDialog):
 			"Announce c&opy, cut, paste, undo and redo (Control+C, X, V, Z, Y)")))
 		self.announceEditsCheck.SetValue(bool(getattr(driver, "announceEdits", True)))
 		# Translators: A check box of the AutoLang settings window
+		self.announceSelectionCheck = helper.addItem(wx.CheckBox(self, label=_(
+			"Announce ho&w much is selected (characters, items, objects)")))
+		self.announceSelectionCheck.SetValue(bool(getattr(driver, "announceSelection", True)))
+		# Translators: A check box of the AutoLang settings window
 		self.autoUpdateCheck = helper.addItem(wx.CheckBox(self, label=_("Check for &updates automatically when NVDA starts")))
 		self.autoUpdateCheck.SetValue(autoUpdate.isAutomaticCheckEnabled())
 		# Translators: A button of the AutoLang settings window
@@ -330,6 +334,7 @@ class AutoLangSettingsDialog(SettingsDialog):
 		try:
 			autoUpdate.setAutomaticCheck(self.autoUpdateCheck.GetValue())
 			self.driver.announceEdits = bool(self.announceEditsCheck.GetValue())
+			self.driver.announceSelection = bool(self.announceSelectionCheck.GetValue())
 			self.driver.setDefaultLanguage(self.defaultLang)
 			# again now that the new default language is in use: the old default language is kept only if it is checked
 			self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)

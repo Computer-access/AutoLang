@@ -2,8 +2,14 @@
 # This file is covered by the GNU General Public License.
 # See the file COPYING.txt for more details.
 
-"""Says "Copied", "Cut", "Pasted", "Undo" or "Redo" after Control+C, Control+X, Control+V, Control+Z, Control+Y and
-Control+Shift+Z, when "Announce copy, cut, paste, undo and redo" is checked in the AutoLang settings.
+"""Says "Copied selected text" or "No text selected" after Control+C, and "Cut", "Pasted", "Undo" or "Redo" after
+Control+X, Control+V, Control+Z, Control+Y and Control+Shift+Z, when "Announce copy, cut, paste, undo and redo" is
+checked in the AutoLang settings.
+
+Control+C: Windows counts every change of the clipboard (GetClipboardSequenceNumber). The number is noted when the key
+is pressed, before the program gets it. If it changes, something was copied; the formats on the clipboard tell whether
+it is text, files or something else. If it does not change, nothing was copied. The clipboard itself is not read,
+except for the number of files.
 
 The keys are not taken over: they go to the program exactly as before. AutoLang only listens to them through NVDA's
 inputCore.decide_executeGesture, which always answers "yes, run it". That function is called in NVDA's keyboard
@@ -11,11 +17,14 @@ thread, so it only looks at the key and leaves the speaking to the main thread.
 The keys are recognized by their virtual key codes, so they work with any keyboard layout (Kannada, Hindi...).
 """
 
+import ctypes
 import time
 import weakref
 
 import addonHandler
 from logHandler import log
+
+from . import selectionAnnouncements
 
 addonHandler.initTranslation()
 
@@ -30,10 +39,17 @@ COPY, CUT, PASTE, UNDO, REDO = "copy", "cut", "paste", "undo", "redo"
 REPEAT_GAP = 0.25  # seconds
 # Wait a little, so that the program has done the action and NVDA's own speech about it comes first
 DELAY = 120  # milliseconds
+# Control+C: how often the clipboard is looked at, and how long to wait for the program to copy, in seconds: when
+# nothing is selected; when NVDA cannot read the selection; when something is selected
+COPY_POLL = 50  # milliseconds
+COPY_WAIT = {False: 0.25, None: 0.7, True: 1.5}
+CF_TEXT, CF_UNICODETEXT, CF_HDROP = 1, 13, 15
 
 _driverRef = None
 _registered = False
 _last = (None, 0.0)
+_copyToken = 0
+_originalBrowseCopy = None      # (class, original function, replacement)
 
 
 def actionFor(vkCode, modifierVks):
@@ -54,7 +70,7 @@ def actionFor(vkCode, modifierVks):
 
 def message(action):
 	return {
-		# Translators: Spoken after Control+C when AutoLang announces copy and paste
+		# Translators: Spoken after Control+C when something was copied and nothing more is known about it
 		COPY: _("Copied"),
 		# Translators: Spoken after Control+X when AutoLang announces copy and paste
 		CUT: _("Cut"),
@@ -67,12 +83,143 @@ def message(action):
 	}.get(action)
 
 
+def copyMessage(changed, selected, isText=False, files=0):
+	"""What is said after Control+C.
+	changed: whether the clipboard changed (None: Windows does not tell). selected: whether text is selected (None: it
+	cannot be read). isText, files: what is on the clipboard now"""
+	if changed:
+		if files == 1:
+			# Translators: Spoken after Control+C when one file or folder was copied
+			return _("Copied 1 selected item")
+		if files:
+			# Translators: Spoken after Control+C when files or folders were copied. {count} is their number
+			return _("Copied {count} selected items").format(count=files)
+		if not isText:
+			# Translators: Spoken after Control+C when a picture, a shape or another thing without text was copied
+			return _("Copied selected object")
+		if selected is False:
+			# Nothing is selected, yet the program copied something (some editors copy the whole line)
+			return message(COPY)
+		# Translators: Spoken after Control+C when text was copied
+		return _("Copied selected text")
+	if selected:
+		# Translators: Spoken after Control+C when text is selected but the program did not copy it (a password...)
+		return _("Not copied")
+	if changed is None and selected is None:
+		return message(COPY)
+	# Translators: Spoken after Control+C when nothing was copied because nothing is selected
+	return _("No text selected")
+
+
+# ----------------------------------------------------------------------
+# The clipboard
+# ----------------------------------------------------------------------
+
+def _clipboardNumber():
+	"""Changes whenever the clipboard changes. 0 if Windows does not allow it (secure screens). Very quick"""
+	try:
+		return ctypes.windll.user32.GetClipboardSequenceNumber()
+	except Exception:
+		return 0
+
+
+def _clipboardContent():
+	"""(whether there is text, number of files) on the clipboard; number -1: files, but they cannot be counted now"""
+	user32 = ctypes.windll.user32
+	isText = bool(user32.IsClipboardFormatAvailable(CF_UNICODETEXT) or user32.IsClipboardFormatAvailable(CF_TEXT))
+	if not user32.IsClipboardFormatAvailable(CF_HDROP):
+		return isText, 0
+	try:
+		import gui
+		import winUser
+		with winUser.openClipboard(gui.mainFrame.Handle):
+			getData = ctypes.WinDLL("user32").GetClipboardData
+			getData.restype = ctypes.c_void_p
+			getData.argtypes = (ctypes.c_uint,)
+			query = ctypes.WinDLL("shell32").DragQueryFileW
+			query.restype = ctypes.c_uint
+			query.argtypes = (ctypes.c_void_p, ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_uint)
+			handle = getData(CF_HDROP)
+			return isText, query(handle, 0xFFFFFFFF, None, 0) if handle else -1
+	except Exception:
+		log.debugWarning("AutoLang: unable to count the copied files", exc_info=True)
+		return isText, -1
+
+
+def _isTextSelected(focus):
+	"""True or False; None if this program does not tell"""
+	try:
+		if not selectionAnnouncements.isTextFocus(focus):
+			return None
+		import textInfos
+		return not focus.makeTextInfo(textInfos.POSITION_SELECTION).isCollapsed
+	except Exception:
+		return None
+
+
+# ----------------------------------------------------------------------
+# Browse mode: NVDA itself copies the selected text of a web page. It would say "No selection" or "Copied to clipboard"
+# ----------------------------------------------------------------------
+
+def _installBrowseCopy():
+	global _originalBrowseCopy
+	if _originalBrowseCopy is not None:
+		return
+	import functools
+	import cursorManager
+	cls = cursorManager.CursorManager
+	original = cls.__dict__["script_copyToClipboard"]
+
+	@functools.wraps(original)
+	def script_copyToClipboard(self, gesture):
+		if _enabledDriver() is None or getattr(self, "_nativeAppSelectionMode", False):
+			return original(self, gesture)
+		import textInfos
+		import ui
+		info = self.makeTextInfo(textInfos.POSITION_SELECTION)
+		if info.isCollapsed:
+			ui.message(copyMessage(False, False))
+		elif info.copyToClipboard(notify=False):
+			ui.message(copyMessage(True, True, isText=True))
+		else:
+			ui.message(copyMessage(False, True))
+
+	cls.script_copyToClipboard = script_copyToClipboard
+	_originalBrowseCopy = (cls, original, script_copyToClipboard)
+
+
+def _removeBrowseCopy():
+	global _originalBrowseCopy
+	if _originalBrowseCopy is None:
+		return
+	cls, original, replacement = _originalBrowseCopy
+	if cls.__dict__.get("script_copyToClipboard") is replacement:
+		cls.script_copyToClipboard = original
+	_originalBrowseCopy = None
+
+
+# ----------------------------------------------------------------------
+# The keys
+# ----------------------------------------------------------------------
+
+def _enabledDriver():
+	"""The driver, if the announcements are on"""
+	driver = _driverRef() if _driverRef is not None else None
+	if driver is None or getattr(driver, "_terminated", True) or not getattr(driver, "announceEdits", False):
+		return None
+	return driver
+
+
 def register(driver):
 	"""Starts listening to the keys for this driver (main thread)"""
 	global _driverRef, _registered
 	_driverRef = weakref.ref(driver)
 	if _registered:
 		return
+	try:
+		_installBrowseCopy()
+	except Exception:
+		log.error("AutoLang: unable to announce the copying of web pages", exc_info=True)
 	try:
 		import inputCore
 		inputCore.decide_executeGesture.register(_decide)
@@ -84,6 +231,7 @@ def register(driver):
 def unregister():
 	global _driverRef, _registered
 	_driverRef = None
+	_removeBrowseCopy()
 	if not _registered:
 		return
 	try:
@@ -94,7 +242,8 @@ def unregister():
 	_registered = False
 
 
-def _gestureAction(gesture):
+def _gestureKey(gesture):
+	"""(virtual key code, set of the modifiers' virtual key codes) of a key of the keyboard that is no NVDA command"""
 	vkCode = getattr(gesture, "vkCode", None)
 	modifiers = getattr(gesture, "generalizedModifiers", None)
 	if vkCode is None or modifiers is None:
@@ -107,23 +256,32 @@ def _gestureAction(gesture):
 			return None                               # an NVDA command (NVDA+Control+...)
 	except Exception:
 		pass
-	return actionFor(vkCode, [vk for vk, ext in modifiers])
+	return vkCode, {vk for vk, ext in modifiers}
 
 
 def _decide(gesture=None, **kwargs):
 	"""Called in NVDA's keyboard thread for every key. Must be quick and must always return True"""
 	try:
 		driver = _driverRef() if _driverRef is not None else None
-		if driver is None or getattr(driver, "_terminated", True) or not getattr(driver, "announceEdits", False):
+		if driver is None or getattr(driver, "_terminated", True):
 			return True
-		action = _gestureAction(gesture)
-		if action is None:
+		key = _gestureKey(gesture)
+		if key is None:
+			return True
+		action = actionFor(*key) if getattr(driver, "announceEdits", False) else None
+		selects = getattr(driver, "announceSelection", False) and selectionAnnouncements.isSelectionKey(*key)
+		if action is None and not selects:
 			return True
 		import inputCore
 		if getattr(inputCore.manager, "isInputHelpActive", False):
 			return True
 		import wx
-		wx.CallAfter(_announceLater, action)
+		if selects:
+			wx.CallAfter(selectionAnnouncements.keyPressed, key[0], not key[1])
+		elif action == COPY:
+			wx.CallAfter(_startCopy, _clipboardNumber(), time.monotonic())
+		else:
+			wx.CallAfter(_announceLater, action)
 	except Exception:
 		log.debugWarning("AutoLang: unable to check a key for copy and paste", exc_info=True)
 	return True
@@ -134,11 +292,10 @@ def _announceLater(action):
 	wx.CallLater(DELAY, _announce, action)
 
 
-def _announce(action):
+def _announce(action, text=None):
 	global _last
 	try:
-		driver = _driverRef() if _driverRef is not None else None
-		if driver is None or getattr(driver, "_terminated", True) or not getattr(driver, "announceEdits", False):
+		if _enabledDriver() is None:
 			return
 		import api
 		focus = api.getFocusObject()
@@ -148,9 +305,65 @@ def _announce(action):
 		if _last[0] == action and now - _last[1] < REPEAT_GAP:
 			return
 		_last = (action, now)
-		text = message(action)
+		text = text or message(action)
 		if text:
 			import ui
 			ui.message(text)
 	except Exception:
 		log.debugWarning("AutoLang: unable to announce copy or paste", exc_info=True)
+
+
+# ----------------------------------------------------------------------
+# Control+C
+# ----------------------------------------------------------------------
+
+class _Copy:
+	"""One press of Control+C"""
+
+	def __init__(self, token, number, pressed, selected):
+		self.token = token
+		self.number = number          # the number of the clipboard when the key was pressed
+		self.seen = number            # the number when it was looked at last
+		self.pressed = pressed
+		self.selected = selected
+
+
+def _startCopy(number, pressed):
+	global _copyToken
+	try:
+		if _enabledDriver() is None:
+			return
+		import api
+		focus = api.getFocusObject()
+		if focus is None or selectionAnnouncements.browseDocument(focus) is not None:
+			return                                    # in browse mode NVDA copies: see script_copyToClipboard above
+		_copyToken += 1
+		import wx
+		wx.CallLater(COPY_POLL, _checkCopy, _Copy(_copyToken, number, pressed, _isTextSelected(focus)))
+	except Exception:
+		log.debugWarning("AutoLang: unable to follow a copy", exc_info=True)
+
+
+def _checkCopy(copy):
+	"""Looks at the clipboard until it is known what the key did"""
+	if copy.token != _copyToken:
+		return                                        # the key was pressed again
+	try:
+		number = _clipboardNumber()
+		if number != copy.number:
+			if number != copy.seen:
+				# a program puts several formats on the clipboard one after the other: wait until it is done
+				copy.seen = number
+			else:
+				isText, files = _clipboardContent()
+				if files < 0:
+					files, isText = 0, False
+				_announce(COPY, copyMessage(True, copy.selected, isText, files))
+				return
+		elif time.monotonic() - copy.pressed >= COPY_WAIT[copy.selected]:
+			_announce(COPY, copyMessage(None if number == 0 else False, copy.selected))
+			return
+		import wx
+		wx.CallLater(COPY_POLL, _checkCopy, copy)
+	except Exception:
+		log.debugWarning("AutoLang: unable to tell what was copied", exc_info=True)

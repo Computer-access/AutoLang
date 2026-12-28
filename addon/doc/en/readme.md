@@ -1,6 +1,6 @@
 # AutoLang
 
-Version 2026.12.7
+Version 2026.12.9
 
 AutoLang is a multilingual virtual speech synthesizer for NVDA. It finds the language of the text from its script (for example Kannada, Hindi, Tamil or English letters) and reads each part in the right language. For every language you can choose a different synthesizer, voice, rate, pitch and volume.
 
@@ -37,9 +37,10 @@ The window has these controls, in this order:
 5. **Language detection and scripts** button: opens a separate window (see below).
 6. **Number and symbol processing** button: opens a separate window (see below).
 7. **Emails, currency, units, dates and times** button: opens a separate window (see below).
-8. **Announce copy, cut, paste, undo and redo (Control+C, X, V, Z, Y)**: when checked, AutoLang says "Copied", "Cut", "Pasted", "Undo" or "Redo" after Control+C, Control+X, Control+V, Control+Z, and Control+Y or Control+Shift+Z. The keys work in the program exactly as before; AutoLang only says what they did. On by default. It works with every keyboard layout. It is not said while NVDA is asleep in a program or in input help mode.
-9. **Check for updates automatically when NVDA starts**: on by default. See "Updates" below.
-10. **Check for updates now** button.
+8. **Announce copy, cut, paste, undo and redo (Control+C, X, V, Z, Y)**: when checked, AutoLang says "Copied selected text" or "No text selected" after Control+C (see "Copying and selecting" below), and "Cut", "Pasted", "Undo" or "Redo" after Control+X, Control+V, Control+Z, and Control+Y or Control+Shift+Z. The keys work in the program exactly as before. On by default. It works with every keyboard layout. It is not said while NVDA is asleep in a program or in input help mode.
+9. **Announce how much is selected (characters, items, objects)**: when checked, AutoLang says how much is selected, for example "Selected 25 characters" or "Selected 3 items". On by default. See "Copying and selecting" below.
+10. **Check for updates automatically when NVDA starts**: on by default. See "Updates" below.
+11. **Check for updates now** button.
 
 In the list "Language to set up", a language that you have set up also shows its synthesizer, for example "Kannada, kn (uses IBMTTS)". So you can find your languages quickly.
 
@@ -66,6 +67,25 @@ Press the button "Language detection and scripts". This window has settings that
 1. **Find the language automatically from the script**: switch automatic language detection on or off. Keep it on to let AutoLang switch languages by itself.
 2. **Do not switch for a piece of fewer letters than**: a word or letter of another language that is shorter than this is read in the language around it, for example a single English letter inside Kannada text. 0 = always switch (as before).
 3. **The language for each shared script.** Many languages share one script. For example, English, German and French all use Latin letters, and Hindi and Marathi both use Devanagari. Here you choose the language that is used for each of these scripts: Latin, Cyrillic, Arabic, Devanagari, and Chinese, Japanese and Korean. Kannada, Tamil, Telugu and other scripts that belong to one language need no choice.
+
+## Copying and selecting
+
+After **Control+C** AutoLang looks at the clipboard and says what happened:
+
+| What happened | What is said |
+|---|---|
+| Text was copied | Copied selected text |
+| Nothing was copied, because nothing is selected | No text selected |
+| Files or folders were copied | Copied 3 selected items |
+| A picture, a shape or another thing without text was copied | Copied selected object |
+| Text is selected, but the program did not copy it (a password, a protected page) | Not copied |
+| Nothing is selected, but the program copied something (some editors copy the whole line) | Copied |
+
+In a program whose selection NVDA cannot read, AutoLang goes by the clipboard alone: "Copied selected text" if it changed, "No text selected" if it did not change within 0.7 seconds.
+
+When you **select text**, NVDA reads the text just selected and AutoLang adds how much is selected in all: "hello, Selected 5 characters". When you take a part of the selection back, NVDA says that part and "unselected", and AutoLang tells how much is still selected. Of a text of 512 characters or more, only the number is said. A letter with its vowel signs and joined consonants counts as one character: ಕನ್ನಡ has three. This works in edit boxes, documents and web pages, wherever NVDA itself notices the selection.
+
+When you **select items** with the keys (Shift with an arrow, Home, End, Page Up or Page Down; Control+Space; Control+A), AutoLang says how many are selected: "Selected 3 items", in tables "cells", and for shapes and the like "objects". Moving with the arrows alone says nothing more, because there the current item is always the selected one. If a program does not tell NVDA what is selected, nothing is said.
 
 ## Punctuation levels
 
@@ -159,6 +179,7 @@ AutoLang has these commands. They have no keys at first. To give them keys, open
 * **Change how numbers are read**: whole, digit by digit, groups of two, groups of three, in turn.
 * **Read long numbers digit by digit, on or off.**
 * **Announce copy, cut, paste, undo and redo, on or off.**
+* **Announce how much is selected, on or off.**
 * **Check for updates.**
 
 The commands that change AutoLang work only while AutoLang is your synthesizer. Otherwise they say so.
