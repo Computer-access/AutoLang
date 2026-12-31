@@ -87,7 +87,7 @@ def ask(cmd, wait=0.5):
 	show(f"ASK {cmd} -> {heard()}")
 
 def toKannada():
-	if os.environ.get("ALTEST_LANG") != "kn": return step("to Kannada", "k")
+	return step("to Kannada", "k")
 	heard(); typeText("ಕನ್ನಡ"); time.sleep(3); show(f"KEY typed Kannada -> {heard()}")
 
 if sys.argv[1] == "2":
