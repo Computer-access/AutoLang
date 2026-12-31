@@ -157,9 +157,6 @@ msgstr ""
 msgid "No description of the changes was published."
 msgstr "ಬದಲಾವಣೆಗಳ ವಿವರಣೆ ಪ್ರಕಟವಾಗಿಲ್ಲ."
 
-msgid "None"
-msgstr "ಯಾವುದೂ ಇಲ್ಲ"
-
 msgid "Number and symbol processing"
 msgstr "ಸಂಖ್ಯೆ ಮತ್ತು ಚಿಹ್ನೆ ಸಂಸ್ಕರಣೆ"
 
@@ -193,17 +190,11 @@ msgstr "ಈ ಭಾಷೆಯ ವಿರಾಮಚಿಹ್ನೆ ಮಟ್ಟ"
 msgid "Same as NVDA setting"
 msgstr "NVDA ಸೆಟ್ಟಿಂಗ್‌ನಂತೆಯೇ"
 
-msgid "Set this as the &default language"
-msgstr "ಇದನ್ನು &ಡೀಫಾಲ್ಟ್ ಭಾಷೆಯಾಗಿಸು"
-
 msgid "Switches automatic language detection on or off"
 msgstr "ಸ್ವಯಂಚಾಲಿತ ಭಾಷಾ ಗುರುತಿಸುವಿಕೆಯನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡುತ್ತದೆ"
 
 msgid "Synthesizer"
 msgstr "ಸಿಂಥಸೈಸರ್"
-
-msgid "Synthesizer for this language"
-msgstr "ಈ ಭಾಷೆಗೆ ಸಿಂಥಸೈಸರ್"
 
 msgid ""
 "Tells the default language, whether automatic language switching is on, and "
@@ -452,10 +443,6 @@ msgstr "5 ರಿಂದ 10"
 msgid "Full: from 5 to 10"
 msgstr "ಪೂರ್ಣ: 5 ರಿಂದ 10 ರವರೆಗೆ"
 
-#. Translators: Spoken after the button that checks every language
-msgid "All languages checked"
-msgstr "ಎಲ್ಲಾ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ"
-
 #. Translators: A check box of the AutoLang settings window
 msgid "Announce c&opy, cut, paste, undo and redo (Control+C, X, V, Z, Y)"
 msgstr ""
@@ -468,16 +455,6 @@ msgid ""
 msgstr ""
 "ಆಟೋಲ್ಯಾಂಗ್: {synth} ಮಾತನಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಿದೆ. ಒಂದು ನಿಮಿಷ ಬೇರೆ ಧ್ವನಿಯನ್ನು "
 "ಬಳಸಲಾಗುತ್ತದೆ."
-
-#. Translators: A button after the list of languages of the AutoLang settings
-#. window: checks every language
-msgid "Check &all languages"
-msgstr "&ಎಲ್ಲಾ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಿ"
-
-#. Translators: A button after the list of languages: clears every check box
-#. except the default language
-msgid "Clear all checks e&xcept the default language"
-msgstr "ಡೀಫಾಲ್ಟ್ ಭಾಷೆಯನ್ನು ಬಿಟ್ಟು ಉಳಿದ ಎಲ್ಲಾ ಗುರುತುಗಳನ್ನು &ತೆಗೆಯಿರಿ"
 
 #. Translators: Spoken after Control+C when AutoLang announces copy and paste
 msgid "Copied"
@@ -496,14 +473,6 @@ msgstr "ಕಾಪಿ, ಕಟ್, ಪೇಸ್ಟ್, ಅಂಡೂ ಮತ್ತ�
 #. Translators: Spoken after Control+X when AutoLang announces copy and paste
 msgid "Cut"
 msgstr "ಕಟ್ ಆಗಿದೆ"
-
-#. Translators: Spoken after the button that clears every check box except the
-#. default language
-msgid ""
-"Only the default language is checked. Check the other languages that you "
-"use."
-msgstr ""
-"ಡೀಫಾಲ್ಟ್ ಭಾಷೆ ಮಾತ್ರ ಗುರುತಿಸಲಾಗಿದೆ. ನೀವು ಬಳಸುವ ಇತರ ಭಾಷೆಗಳನ್ನು ಗುರುತಿಸಿ."
 
 #. Translators: Spoken after Control+V when AutoLang announces copy and paste
 msgid "Pasted"
@@ -722,3 +691,18 @@ msgstr "ಈ ವರ್ಷದ್ದಾದರೆ ವರ್ಷ ಹೇಳದೆ: 4 �
 
 msgid "Words, large numbers shortened: 15,234 KB as 14.9 megabytes"
 msgstr "ಪದಗಳು, ದೊಡ್ಡ ಸಂಖ್ಯೆ ಚಿಕ್ಕದಾಗಿ: 15,234 KB ಎಂಬುದು 14.9 ಮೆಗಾಬೈಟ್"
+
+#. Translators: A list of the AutoLang settings window, for the language
+#. selected in the list of languages
+msgid "Select the &synthesizer for the selected language"
+msgstr "ಆಯ್ದ ಭಾಷೆಗೆ &ಸಿಂಥಸೈಸರ್ ಆರಿಸಿ"
+
+#. Translators: A check box after the list of languages: the language selected
+#. there becomes the default language
+msgid "Select this language as &default"
+msgstr "ಈ ಭಾಷೆಯನ್ನು &ಡೀಫಾಲ್ಟ್ ಆಗಿ ಆರಿಸಿ"
+
+#. Translators: The variant that eSpeak NG calls "none": its voice as it is,
+#. without a variant
+msgid "Standard"
+msgstr "ಸಾಮಾನ್ಯ"
