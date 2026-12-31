@@ -93,6 +93,10 @@ def toKannada():
 
 if sys.argv[1] == "2":
 	show("SECTION after NVDA restarts"); ask("state"); ask("lists"); sys.exit()
+if os.environ["ALTEST_CODE"] == "debug":
+	ask("open", 3); a = os.path.getsize(OUT + r"\\nvda.log"); step("tab", "tab"); step("back to the list", "shift+tab")
+	t = open(OUT + r"\\nvda.log", "rb").read()[a:].decode("utf-8", "replace")
+	i = t.rfind("shift+tab"); show("DEBUG " + t[i - 200:i + 14000].replace("\n", "\nDEBUG ")); sys.exit()
 if os.environ["ALTEST_CODE"] == "old":
 	ask("open", 3); step("next", "down"); step("tab", "tab"); step("back to the list", "shift+tab"); step("cancel", "esc", 2); ask("sapi", 6); ask("state"); sys.exit()
 show("SECTION the window"); ask("open", 3); step("next", "down"); step("tab", "tab"); step("back to the list", "shift+tab")

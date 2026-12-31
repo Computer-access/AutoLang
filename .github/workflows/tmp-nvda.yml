@@ -10,10 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nvda: "2026.3.2", lang: en, code: old }
+          - { nvda: "2026.3.2", lang: en, code: debug }
           - { nvda: "2023.2", lang: en, code: old }
-          - { nvda: "2026.3.2", lang: en, code: new }
-          - { nvda: "2026.3.2", lang: kn, code: new }
           - { nvda: "2024.4.2", lang: en, code: new }
           - { nvda: "2023.2", lang: en, code: new }
     steps:
