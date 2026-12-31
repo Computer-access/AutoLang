@@ -69,10 +69,6 @@ msgstr "Язык для настройки"
 msgid "Latin script text (English etc.)"
 msgstr "Текст на латинице (английский и др.)"
 
-#: synthDrivers/AutoLang/__init__.py:1181
-msgid "None"
-msgstr "Нет"
-
 #: synthDrivers/AutoLang/__init__.py:284
 msgid "Same as NVDA setting"
 msgstr "Как в настройках NVDA"
@@ -80,10 +76,6 @@ msgstr "Как в настройках NVDA"
 #: synthDrivers/AutoLang/__init__.py:843
 msgid "Synthesizer"
 msgstr "Синтезатор"
-
-#: synthDrivers/AutoLang/settingsUi.py:142
-msgid "Synthesizer for this language"
-msgstr "Синтезатор для этого языка"
 
 #. Translators: {synth} is the name of a synthesizer.
 #: synthDrivers/AutoLang/settingsUi.py:280
@@ -485,12 +477,6 @@ msgstr ""
 msgid "Read short &weekday and month names (Mon, Dec) as"
 msgstr ""
 
-#. Translators: A check box after the list of languages: the language chosen
-#. there becomes the default language
-#: synthDrivers/AutoLang/settingsUi.py:137
-msgid "Set this as the &default language"
-msgstr ""
-
 #: synthDrivers/AutoLang/__init__.py:1384
 msgid "Single digits (1 2 3 4 5)"
 msgstr ""
@@ -657,10 +643,6 @@ msgstr ""
 msgid "{language}, default language"
 msgstr ""
 
-#. Translators: Spoken after the button that checks every language
-msgid "All languages checked"
-msgstr ""
-
 #. Translators: A check box of the AutoLang settings window
 msgid "Announce c&opy, cut, paste, undo and redo (Control+C, X, V, Z, Y)"
 msgstr ""
@@ -669,16 +651,6 @@ msgstr ""
 #. {synth} is its name
 msgid ""
 "AutoLang: {synth} stopped speaking. Another voice is used for a minute."
-msgstr ""
-
-#. Translators: A button after the list of languages of the AutoLang settings
-#. window: checks every language
-msgid "Check &all languages"
-msgstr ""
-
-#. Translators: A button after the list of languages: clears every check box
-#. except the default language
-msgid "Clear all checks e&xcept the default language"
 msgstr ""
 
 #. Translators: Spoken after Control+C when AutoLang announces copy and paste
@@ -697,13 +669,6 @@ msgstr ""
 
 #. Translators: Spoken after Control+X when AutoLang announces copy and paste
 msgid "Cut"
-msgstr ""
-
-#. Translators: Spoken after the button that clears every check box except the
-#. default language
-msgid ""
-"Only the default language is checked. Check the other languages that you "
-"use."
 msgstr ""
 
 #. Translators: Spoken after Control+V when AutoLang announces copy and paste
@@ -922,17 +887,17 @@ msgstr ""
 msgid "Words, large numbers shortened: 15,234 KB as 14.9 megabytes"
 msgstr ""
 
-#~ msgid "Always in the default language"
-#~ msgstr "Всегда на языке по умолчанию"
+#. Translators: A list of the AutoLang settings window, for the language
+#. selected in the list of languages
+msgid "Select the &synthesizer for the selected language"
+msgstr "Выберите &синтезатор для выбранного языка"
 
-#~ msgid "In the language of the text"
-#~ msgstr "На языке текста"
+#. Translators: A check box after the list of languages: the language selected
+#. there becomes the default language
+msgid "Select this language as &default"
+msgstr "Сделать этот язык языком по &умолчанию"
 
-#~ msgid "In the same language as the nearby text"
-#~ msgstr "На языке соседнего текста"
-
-#~ msgid "Read numbers in"
-#~ msgstr "Читать цифры на"
-
-#~ msgid "Read symbols in"
-#~ msgstr "Читать символы на"
+#. Translators: The variant that eSpeak NG calls "none": its voice as it is,
+#. without a variant
+msgid "Standard"
+msgstr "Стандартный"

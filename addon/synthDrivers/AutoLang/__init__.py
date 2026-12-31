@@ -79,12 +79,18 @@ SYMBOLS_CHOSEN = "chosen"
 SYNTH_LANGUAGES_MAX_AGE = 7 * 24 * 3600  # seconds
 # A synthesizer that could not be started is not tried again for this long
 SYNTH_FAILURE_MAX_AGE = 24 * 3600  # seconds
-# Settings of a synthesizer that can be left unchosen ("None"): the synthesizer's own value is used
-NONE_SETTINGS = ("voice", "variant", "language")
+# When the user chooses a synthesizer for a language, the first value of these lists is chosen with it
+FIRST_VALUE_SETTINGS = ("voice", "variant")
+# Lists of a synthesizer whose value is always saved, even if it is the synthesizer's own
+ALWAYS_SAVED_SETTINGS = ("voice", "variant", "language")
+# The variant that eSpeak NG calls "none" is its voice as it is
+PLAIN_VARIANT = "none"
 # Value of the punctuation list that means "use the level of NVDA"
 LEVEL_NVDA = -1
-# Languages of India (and its neighbours) shown first in the lists of languages
-INDIAN_LANGUAGES = ("as", "bn", "gu", "hi", "kn", "kok", "mai", "ml", "mr", "ne", "or", "pa", "sa", "sd", "si", "ta", "te", "ur")
+# Languages of India, shown after English in the lists of languages. All the others come after them
+INDIAN_LANGUAGES = ("as", "bn", "gu", "hi", "kn", "kok", "mai", "ml", "mr", "ne", "or", "pa", "sa", "sd", "ta", "te", "ur")
+# The usual forms of a language with many regions; its other forms (en-029: Caribbean...) come later in the list of voices
+MAIN_REGIONS = {"en": ("us", "gb"), "pt": ("br",)}
 # The language support of a synthesizer is not known
 UNKNOWN = None
 
@@ -131,6 +137,12 @@ class VoiceSettings:
 	params: dict = field(default_factory=dict)
 	# Punctuation level for this language (None: use the level of NVDA)
 	symbolLevel: Optional[int] = None
+	# The synthesizer was just chosen and is not started yet: its first voice and first variant go into params as soon
+	# as they are known (_fillFirstValues)
+	firstValues: bool = False
+	# Own settings of this language for the synthesizers it used before: {synthesizer: params}. They come back when
+	# that synthesizer is chosen again
+	others: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -196,6 +208,7 @@ announceSelection = boolean(default=True)
 		synth = string(default={VoiceSettings.synth})
 		sendLang = boolean(default={VoiceSettings.sendLang})
 		params = string(default="")
+		otherSynths = string(default="")
 """
 
 
@@ -240,28 +253,47 @@ def _detachFromConfig(synth):
 	synth.saveSettings = lambda: None
 
 
-def _encodeParams(params, symbolLevel=None):
+def _encodeParams(params, symbolLevel=None, firstValues=False):
 	data = dict(params)
 	if symbolLevel is not None:
 		data["symbolLevel"] = symbolLevel
+	if firstValues:
+		data["firstValues"] = True
 	return json.dumps(data, sort_keys=True, ensure_ascii=True) if data else ""
 
 
 def _decodeParams(value):
-	"""Returns (params, symbolLevel)"""
+	"""Returns (params, symbolLevel, firstValues)"""
 	if not value or not isinstance(value, str):
-		return {}, None
+		return {}, None, False
 	try:
 		data = json.loads(value)
 	except ValueError:
 		log.debugWarning(f"AutoLang: invalid parameters in the configuration: {value!r}")
-		return {}, None
+		return {}, None, False
 	if not isinstance(data, dict):
-		return {}, None
+		return {}, None, False
+	firstValues = data.pop("firstValues", None) is True
 	level = data.pop("symbolLevel", None)
 	if not isinstance(level, int) or isinstance(level, bool):
 		level = None
-	return data, level
+	return data, level, firstValues
+
+
+def _encodeOtherSynths(others):
+	data = {name: params for name, params in others.items() if params}
+	return json.dumps(data, sort_keys=True, ensure_ascii=True) if data else ""
+
+
+def _decodeOtherSynths(value):
+	try:
+		data = json.loads(value or "{}")
+	except (TypeError, ValueError):
+		log.debugWarning(f"AutoLang: invalid settings of other synthesizers in the configuration: {value!r}")
+		return {}
+	if not isinstance(data, dict):
+		return {}
+	return {name: params for name, params in data.items() if isinstance(params, dict)}
 
 
 def _languageName(lang):
@@ -276,6 +308,12 @@ def _baseLanguage(code):
 	if not code or not isinstance(code, str):
 		return None
 	return code.replace("_", "-").split("-")[0].strip().lower() or None
+
+
+def _isMainForm(code, lang):
+	"""True for the usual form of a language: en, en-US, en-GB, kn-IN, fr-FR; not for en-029, en-GB-scotland or fr-BE"""
+	parts = str(code or "").replace("_", "-").lower().split("-")
+	return len(parts) == 1 or (len(parts) == 2 and parts[1] in (lang, "in", *MAIN_REGIONS.get(lang, ())))
 
 
 def _symbolLevels():
@@ -512,8 +550,6 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._reportedFailures = set()
 		self._pausedSynths = set()
 		self._appliedState = {}
-		# (language, synth) -> own settings, kept while the user is choosing the synthesizer in the dialog
-		self._savedParams = {}
 		self._terminated = False
 		self._starting = False
 		self._ready = False
@@ -665,9 +701,12 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				langConf["synth"] = settings.synth
 			if langConf["sendLang"] != settings.sendLang:
 				langConf["sendLang"] = settings.sendLang
-			params = _encodeParams(settings.params, settings.symbolLevel)
+			params = _encodeParams(settings.params, settings.symbolLevel, settings.firstValues)
 			if (langConf["params"] or "") != params:
 				langConf["params"] = params
+			others = _encodeOtherSynths(settings.others)
+			if (langConf["otherSynths"] or "") != others:
+				langConf["otherSynths"] = others
 		scripts = json.dumps({script: getattr(self._scriptSettings, script) for script, *_ in SHARED_SCRIPTS}, sort_keys=True)
 		if (section["scriptLanguages"] or "") != scripts:
 			section["scriptLanguages"] = scripts
@@ -694,13 +733,14 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
 	def loadSettings(self, onlyChanged=False):
 		self._starting = True
-		self._savedParams.clear()
 		try:
 			try:
 				self._loadLanguageSettings()
 			except Exception:
 				# Never let a damaged setting stop AutoLang (NVDA calls this at every configuration profile switch)
 				log.error("AutoLang: unable to load the language settings; the values in memory are kept", exc_info=True)
+			for name in list(self._synthCache):
+				self._fillFirstValues(name)
 			super().loadSettings(onlyChanged=onlyChanged)
 			self._dropUncheckedChoices()
 			self._appliedState.clear()
@@ -729,7 +769,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				elif param == "sendLang" and isinstance(value, bool):
 					settings.sendLang = value
 				elif param == "params":
-					settings.params, settings.symbolLevel = _decodeParams(value)
+					settings.params, settings.symbolLevel, settings.firstValues = _decodeParams(value)
+				elif param == "otherSynths":
+					settings.others = _decodeOtherSynths(value)
 		# Options that are set in the additional configuration window.
 		# Loading the synthesizers in advance is no longer a choice: it is always done (preloadSynths stays in the
 		# configuration only so that older versions still find it)
@@ -1081,16 +1123,34 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		if setting.id == "symbolLevel":
 			return OrderedDict((id, StringParameterInfo(id, name)) for id, name in _symbolLevelOptions())
 		if setting.id == "voice":
-			return self.getVoicesForLanguage(synthName, lang)
+			voices = self.getVoicesForLanguage(synthName, lang)
+			settings = self._settings[lang]
+			chosen = settings.params.get("voice") if settings.synth == synthName else None
+			if chosen is not None and chosen not in voices:
+				# a voice of another language that was chosen for this one stays in the list
+				every = self._synthCache[synthName][0].availableVoices if synthName in self._synthCache else {}
+				if chosen in every:
+					voices = OrderedDict(voices)
+					voices[chosen] = every[chosen]
+			return voices
+		return self._getAvailableValues(synthName, setting.id)
+
+	def _getAvailableValues(self, synthName, settingId):
+		"""The values that the synthesizer itself has for a list setting"""
 		entry = self._synthCache.get(synthName)
 		if entry is None:
 			return OrderedDict()
-		attr = f"available{setting.id.capitalize()}s"
+		attr = f"available{settingId.capitalize()}s"
 		try:
-			return getattr(entry[0], attr)
+			values = getattr(entry[0], attr)
 		except Exception:
 			log.debugWarning(f"AutoLang: unable to get {attr} of {synthName}", exc_info=True)
 			return OrderedDict()
+		if settingId == "variant" and PLAIN_VARIANT in values:
+			values = OrderedDict(values)
+			# Translators: The variant that eSpeak NG calls "none": its voice as it is, without a variant
+			values[PLAIN_VARIANT] = StringParameterInfo(PLAIN_VARIANT, _("Standard"))
+		return values
 
 	def _getLangValue(self, lang, synthName, setting):
 		settings = self._settings[lang]
@@ -1180,14 +1240,36 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		return info.displayName if info is not None else name
 
 	def selectSynth(self, lang, synthName):
-		"""Chooses the synthesizer of a language. The own settings of the language belong to the previous synthesizer"""
+		"""Chooses the synthesizer of a language, with its first voice and first variant. The voice, rate, pitch and
+		other settings of the language belong to one synthesizer: those of the previous one are kept for the next time
+		it is chosen, and those that this one had before come back"""
 		settings = self._settings[lang]
 		if synthName == settings.synth or synthName not in self.availableSynths:
 			return
-		self._savedParams[(lang, settings.synth)] = settings.params
+		settings.others[settings.synth] = settings.params
 		settings.synth = synthName
-		settings.params = dict(self._savedParams.get((lang, synthName), {}))
+		settings.params = dict(settings.others.pop(synthName, {}))
+		settings.firstValues = "voice" not in settings.params
+		self._fillFirstValues(synthName)
 		self._appliedState.pop(synthName, None)
+
+	def _fillFirstValues(self, synthName):
+		"""Gives the languages that wait for it (firstValues) the first voice and the first variant of the synthesizer.
+		Does nothing while the synthesizer is not started: choosing it in the settings window must not take time"""
+		if synthName not in self._synthCache:
+			return
+		synth = self._synthCache[synthName][0]
+		for lang, settings in list(self._settings.items()):
+			if settings.synth != synthName or not settings.firstValues:
+				continue
+			for id in FIRST_VALUE_SETTINGS:
+				if id in settings.params or not synth.isSupported(id):
+					continue
+				values = self.getVoicesForLanguage(synthName, lang) if id == "voice" else self._getAvailableValues(synthName, id)
+				first = next(iter(values), None)
+				if first is not None:
+					settings.params[id] = first
+			settings.firstValues = False
 
 	def ensureSynthLoaded(self, name):
 		"""Starts the synthesizer if needed. Returns False if it cannot be started"""
@@ -1301,8 +1383,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				self._probeQueue.append(name)
 
 	def getVoicesForLanguage(self, synthName, lang):
-		"""The voices of the synthesizer that speak the language. If it reports no languages, or none of its voices
-		speaks this language, all voices are returned so that the user is never left without a choice"""
+		"""The voices of the synthesizer that speak the language, in its own order, but the usual forms of the language
+		first (eSpeak NG begins with English as spoken in the Caribbean). If it reports no languages, or none of its
+		voices speaks this language, all voices are returned so that the user is never left without a choice"""
 		entry = self._synthCache.get(synthName)
 		if entry is None:
 			return OrderedDict()
@@ -1310,8 +1393,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			voices = entry[0].availableVoices
 		except Exception:
 			return OrderedDict()
-		matching = OrderedDict((id, v) for id, v in voices.items() if _baseLanguage(getattr(v, "language", None)) == lang)
-		return matching or voices
+		matching = [(id, v) for id, v in voices.items() if _baseLanguage(getattr(v, "language", None)) == lang]
+		matching.sort(key=lambda item: not _isMainForm(item[1].language, lang))
+		return OrderedDict(matching) or voices
 
 	def getDialogTitle(self, lang):
 		# Translators: Title of the window with the settings of one language.
@@ -1339,11 +1423,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			elif isinstance(setting, BooleanDriverSetting):
 				fields.append(dict(id=setting.id, kind="check", label=setting.displayName, value=bool(value)))
 			else:
+				# value is the one in use, also when nothing was chosen (_getLangValue): there is no empty choice
 				options = [(id, info.displayName) for id, info in self._getLangAvailableValues(lang, synthName, setting).items()]
-				if options and setting.id in NONE_SETTINGS:
-					# Nothing chosen for this language: the synthesizer's own value is used
-					options.insert(0, (None, _("None")))
-					value = settings.params.get(setting.id)
 				if options:
 					fields.append(dict(id=setting.id, kind="choice", label=setting.displayName, value=value, options=options))
 
@@ -1367,7 +1448,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		settings = self._settings.get(lang)
 		if settings is None:
 			return False
-		return settings.synth != DEFAULT_SYNTH or bool(settings.params) or settings.symbolLevel is not None
+		return settings.synth != DEFAULT_SYNTH or bool(settings.params) or settings.firstValues or settings.symbolLevel is not None
 
 	def getSetUpLanguages(self):
 		"""The default language and every checked language that the user set up, in the order of the language list"""
@@ -1391,7 +1472,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def getLanguageState(self, lang):
 		"""A copy of the settings of the language, to restore them if the user cancels"""
 		settings = self._settings[lang]
-		return VoiceSettings(synth=settings.synth, sendLang=settings.sendLang, params=dict(settings.params), symbolLevel=settings.symbolLevel)
+		return VoiceSettings(
+			synth=settings.synth, sendLang=settings.sendLang, params=dict(settings.params), symbolLevel=settings.symbolLevel,
+			firstValues=settings.firstValues, others=dict(settings.others),
+		)
 
 	def setLanguageState(self, lang, state):
 		settings = self._settings[lang]
@@ -1399,14 +1483,16 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		settings.sendLang = state.sendLang
 		settings.params = dict(state.params)
 		settings.symbolLevel = state.symbolLevel
+		settings.firstValues = state.firstValues
+		settings.others = dict(state.others)
 		self._appliedState.pop(state.synth, None)
 
 	def resetLanguage(self, lang):
 		"""Forgets the voice, rate, pitch and other values chosen for the language. The synthesizer stays"""
 		settings = self._settings[lang]
 		settings.params = {}
+		settings.firstValues = False
 		settings.symbolLevel = None
-		self._savedParams.pop((lang, settings.synth), None)
 		self._appliedState.pop(settings.synth, None)
 
 	def speakSample(self, lang):
@@ -1449,9 +1535,6 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		defaults = self._synthCache[synthName][1] if synthName in self._synthCache else {}
 		params = dict(settings.params)
 		for id, value in values.items():
-			if value is None and id in NONE_SETTINGS:
-				params.pop(id, None)
-				continue
 			if id == "symbolLevel":
 				new = None if value == LEVEL_NVDA else value
 				if new is not None and new != settings.symbolLevel:
@@ -1463,12 +1546,13 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				checked = self._checkValue(lang, synthName, bySetting[id], value)
 				if checked is None:
 					continue
-				if id not in ("voice", "language") and id in defaults and defaults[id] == checked:
+				if id not in ALWAYS_SAVED_SETTINGS and id in defaults and defaults[id] == checked:
 					# Same as the synthesizer's own value: no need to keep it
 					params.pop(id, None)
 				else:
 					params[id] = checked
 		settings.params = params
+		settings.firstValues = False
 		self._appliedState.pop(synthName, None)
 
 	def getNumberChoices(self):
@@ -1519,9 +1603,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			self.symbolMode = SYMBOLS_DEFAULT
 
 	def orderedLanguages(self):
-		"""all languages for the lists: the Indian languages first, then English, then the others; each part by name"""
+		"""all languages for the lists: English first, then the Indian languages, then the others; each part by name"""
 		key = lambda lang: _languageName(lang).lower()
-		group = lambda lang: 0 if lang in INDIAN_LANGUAGES else 1 if _baseLanguage(lang) == "en" else 2
+		group = lambda lang: 0 if lang == "en" else 1 if lang in INDIAN_LANGUAGES else 2
 		return sorted(self.availableVoices, key=lambda lang: (group(lang), key(lang)))
 
 	def getNumberSymbolFields(self):
@@ -1683,6 +1767,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._subSettingsInfo[name] = list(synth.supportedSettings)
 		self._synthLanguages[name] = self._computeSynthLanguages(name)
 		self._synthLanguagesTime[name] = time.time()
+		self._fillFirstValues(name)
 		log.debug(f"AutoLang: loaded the {name} synthesizer")
 		if name == self._settings[self._editLang].synth:
 			# The settings ring needs to know the settings of this synthesizer
@@ -1831,8 +1916,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			self._setSynthValue(synth, "language", params.get("language", defaultConf.get("language")))
 		if synth.isSupported("voice"):
 			voice = params.get("voice")
-			if voice is None:
-				# Not chosen: the synthesizer's own voice, if it speaks this language, else the first voice that does
+			if voice is None or voice not in synth.availableVoices:
+				# Not chosen (settings saved before version 2026.12.10), or no longer installed: the synthesizer's own
+				# voice, if it speaks this language, else the first voice that does
 				try:
 					voices = self.getVoicesForLanguage(synth.name, lang)
 					default = defaultConf.get("voice")
@@ -2343,7 +2429,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				if newLang == lang:
 					continue
 				newSettings = self._settings[newLang]
-				if newSettings.synth == settings.synth and newSettings.sendLang == settings.sendLang and newSettings.params == settings.params:
+				if (
+					newSettings.synth == settings.synth and newSettings.sendLang == settings.sendLang
+					and newSettings.params == settings.params and not newSettings.firstValues and not settings.firstValues
+				):
 					if newSettings.sendLang and hasText:
 						newSpeechSequence.append(LangChangeCommand(newLang))
 				elif hasText:
