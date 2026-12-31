@@ -25,7 +25,8 @@ Everything the user sets for a language is kept in memory in `VoiceSettings` and
 | --- | --- |
 | `synth` | Name of the synthesizer for the language |
 | `sendLang` | Whether the nested synthesizer is told the language of the text |
-| `params` | JSON with the voice, variant, pitch, rate, volume and other values that differ from the synthesizer's own, and the punctuation level |
+| `params` | JSON with the voice, variant, pitch, rate, volume and other values that differ from the synthesizer's own, and the punctuation level. `firstValues` in it: the synthesizer was chosen but has not been started since, so its first voice and variant are not known yet |
+| `otherSynths` | JSON `{synthesizer: params}`: the values of this language for the synthesizers it used before |
 
 Other keys of `[speech][AutoLang]`:
 
@@ -38,6 +39,8 @@ Other keys of `[speech][AutoLang]`:
 | `synthLanguages` | JSON with the languages that each synthesizer speaks, and when this was found out. Trusted for a week (a failure for a day), so that the list of synthesizers for a language can be shown without starting any synthesizer |
 
 NVDA reads a driver's `supportedSettings` to build the Speech panel and to save and load settings. AutoLang keeps this list to the default language. Everything else is in the windows of `settingsUi.py`, which is opened from the Tools menu.
+
+Choosing a synthesizer (`selectSynth`) also chooses its first voice for the language and its first variant. Choosing must not start the synthesizer, because the arrow keys in the list choose at every step; if it is not running, `firstValues` is set and `_fillFirstValues` does it when `_loadSynth` starts it. Settings saved by versions before 2026.12.10 may have no voice or variant ("None"): they are left as they are, `_applySettings` uses the synthesizer's own voice if it speaks the language, else the first one that does, and the window shows that same voice (`_getLangValue`).
 
 ## Settings ring
 
