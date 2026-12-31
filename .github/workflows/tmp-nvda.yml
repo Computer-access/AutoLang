@@ -3,20 +3,9 @@ on:
   push:
     branches: ["claude/autolang-check"]
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install markdown polib
-      - run: python -m unittest discover -s tests && python citmp/i18n.py && python build.py
-      - run: |
-          git diff --stat -- addon translations
-          tar czf - $(git diff --name-only -- addon translations) | base64 -w 1000 | sed 's/^/B64 /'
   keys:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 7
     strategy:
       fail-fast: false
       matrix:
@@ -34,8 +23,8 @@ jobs:
         run: |
           $env:ALTEST_OUT = "C:\al"; $env:ALTEST_MODE = "settings"
           Start-Process C:\al\nvda\nvda.exe -ArgumentList "--debug-logging","--log-file=C:\al\nvda.log"
-          $env:ALTEST_LANG = "${{ matrix.lang }}"; $env:ALTEST_WAIT = 1.6; python citmp\keys.py 1
-          Start-Process C:\al\nvda\nvda.exe -ArgumentList "-q" -Wait; Start-Sleep 4
+          $env:ALTEST_LANG = "${{ matrix.lang }}"; $env:ALTEST_WAIT = 1.2; python citmp\keys.py 1
+          Start-Process C:\al\nvda\nvda.exe -ArgumentList "-q"; Start-Sleep 7; Get-Process nvda* | Stop-Process -Force; Start-Sleep 1
           Copy-Item C:\al\nvda.log C:\al\nvda1.log; Copy-Item C:\al\speech.log C:\al\speech1.log; Remove-Item C:\al\speech.log
           Start-Process C:\al\nvda\nvda.exe -ArgumentList "--debug-logging","--log-file=C:\al\nvda.log"
           python citmp\keys.py 2

@@ -118,7 +118,7 @@ def loadDriver():
 	_module("config", conf={})
 	_module("autoSettingsUtils")
 	_module("autoSettingsUtils.utils", StringParameterInfo=lambda id, name: types.SimpleNamespace(id=id, displayName=name))
-	_module("autoSettingsUtils.driverSetting", 
+	_module("autoSettingsUtils.driverSetting",
 		BooleanDriverSetting=_BooleanDriverSetting, DriverSetting=_DriverSetting, NumericDriverSetting=_NumericDriverSetting)
 	_module(
 		"synthDriverHandler", SynthDriver=_BaseSynthDriver, synthDoneSpeaking=_Action(), synthIndexReached=_Action(),

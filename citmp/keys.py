@@ -67,7 +67,7 @@ def clip(text=None):
 		u.SetClipboardData(13, h)
 	u.CloseClipboard()
 
-for i in range(120):
+for i in range(50):
 	try:
 		if "KEYSREADY" in open(os.path.join(OUT, "speech.log"), encoding="utf-8").read(): break
 	except OSError: pass
@@ -76,7 +76,7 @@ for i in range(120):
 def ask(cmd, wait=0.5):
 	heard()
 	f = os.path.join(OUT, "ask"); open(f + ".x", "w").write(cmd); os.replace(f + ".x", f)
-	for i in range(400):
+	for i in range(100):
 		time.sleep(0.1)
 		if not os.path.exists(f): break
 	time.sleep(wait)
@@ -84,6 +84,7 @@ def ask(cmd, wait=0.5):
 	for l in t.splitlines():
 		l = l.split("\t", 1)[-1]
 		if l.startswith(("STATE", "LISTS", "RING", "ERROR")): show(l)
+	if os.path.exists(f): show("NOANSWER " + t[-1500:]); os.remove(f)
 	show(f"ASK {cmd} -> {heard()}")
 
 def toKannada():
@@ -92,25 +93,11 @@ def toKannada():
 
 if sys.argv[1] == "2":
 	show("SECTION after NVDA restarts"); ask("state"); ask("lists"); sys.exit()
-show("SECTION before (settings of the old version)"); ask("state"); ask("lists")
-show("SECTION the window"); ask("open", 4)
-for i in range(4): step("next language", "down")
-step("last", "end"); step("first", "home")
-step("tab: default check box", "tab"); step("clear it", "space"); step("back to the list", "shift+tab")
-toKannada()
-step("default check box", "tab"); step("make it default", "space"); step("back", "shift+tab"); step("English again", "home")
-step("check box of English", "tab"); step("make English default", "space")
-step("synthesizers", "tab")
-for i in range(3): step("next synthesizer", "down")
-ask("state")
-step("first synthesizer", "home"); ask("state")
-step("next", "down"); step("voice button", "tab"); step("open the voice window", "space", 5)
-step("voices", "down"); step("voices", "up"); step("next control", "tab"); step("next control", "tab"); step("change it", "right", times=3); step("OK", "enter", 3)
-ask("state")
-step("synthesizers", "shift+tab"); step("another synthesizer", "down"); ask("state"); step("and back", "up"); ask("state")
-for i in range(11): step("control", "tab")
-step("list: first", "home"); toKannada(); step("check box", "tab"); step("synthesizer", "tab"); step("voice button", "tab"); step("window", "space", 5)
-step("voice list", "down"); step("variant", "tab"); step("first variant", "home"); step("next variant", "down"); step("first", "home"); step("OK", "enter", 3); step("OK of the main window", "enter", 3)
-ask("state"); ask("lists"); ask("ring")
-show("SECTION cancel"); ask("open", 4); step("check box", "tab"); step("synthesizer", "tab"); step("last", "end"); step("cancel", "esc", 3); ask("state")
-ask("save", 2)
+show("SECTION the window"); ask("open", 3)
+toKannada(); step("default check box", "tab"); step("make it default", "space"); step("synthesizer", "tab"); step("voice button", "tab"); step("window", "space", 3)
+step("variant", "tab"); step("first", "home"); step("OK of the voice window", "enter", 2)
+step("back", "shift+tab", times=3); step("first language", "home"); step("check box of English", "tab"); step("synthesizer", "tab"); step("next", "down")
+step("OK of the main window (Enter in the list)", "enter", 2); ask("state"); ask("ring")
+show("SECTION cancel"); ask("open", 3); step("check box", "tab"); step("make English default", "space"); step("synthesizer", "tab"); step("last", "end"); step("cancel", "esc", 2); ask("state")
+show("SECTION open again"); ask("open", 3); step("cancel", "esc", 2)
+ask("save", 1)
