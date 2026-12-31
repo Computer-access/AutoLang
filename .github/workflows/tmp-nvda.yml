@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nvda: "2026.3.2", lang: en, code: debug }
+          - { nvda: "2026.3.2", lang: en, code: new }
           - { nvda: "2023.2", lang: en, code: old }
           - { nvda: "2024.4.2", lang: en, code: new }
           - { nvda: "2023.2", lang: en, code: new }
@@ -27,7 +27,7 @@ jobs:
         run: |
           $env:ALTEST_OUT = "C:\al"; $env:ALTEST_CODE = "${{ matrix.code }}"; $env:ALTEST_MODE = "settings"
           Start-Process C:\al\nvda\nvda.exe -ArgumentList "--debug-logging","--log-file=C:\al\nvda.log"
-          $env:ALTEST_LANG = "${{ matrix.lang }}"; $env:ALTEST_WAIT = 1.2; python citmp\keys.py 1
+          $env:ALTEST_LANG = "${{ matrix.lang }}"; $env:ALTEST_WAIT = 1.4; python citmp\keys.py 1
           Start-Process C:\al\nvda\nvda.exe -ArgumentList "-q"; Start-Sleep 7; Get-Process nvda* | Stop-Process -Force; Start-Sleep 1
           Copy-Item C:\al\nvda.log C:\al\nvda1.log; Copy-Item C:\al\speech.log C:\al\speech1.log; Remove-Item C:\al\speech.log
           Start-Process C:\al\nvda\nvda.exe -ArgumentList "--debug-logging","--log-file=C:\al\nvda.log"

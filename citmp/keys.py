@@ -94,15 +94,15 @@ def toKannada():
 if sys.argv[1] == "2":
 	show("SECTION after NVDA restarts"); ask("state"); ask("lists"); sys.exit()
 if os.environ["ALTEST_CODE"] == "debug":
-	ask("open", 3); a = os.path.getsize(OUT + r"\\nvda.log"); step("tab", "tab"); step("back to the list", "shift+tab")
+	ask("open", 7); a = os.path.getsize(OUT + r"\\nvda.log"); step("tab", "tab"); step("back to the list", "shift+tab")
 	t = open(OUT + r"\\nvda.log", "rb").read()[a:].decode("utf-8", "replace")
 	i = t.rfind("shift+tab"); show("DEBUG " + t[i - 200:i + 14000].replace("\n", "\nDEBUG ")); sys.exit()
 if os.environ["ALTEST_CODE"] == "old":
-	ask("open", 3); step("next", "down"); step("tab", "tab"); step("back to the list", "shift+tab"); step("cancel", "esc", 2); ask("sapi", 6); ask("state"); sys.exit()
-show("SECTION the window"); ask("open", 3); step("next", "down"); step("tab", "tab"); step("back to the list", "shift+tab")
+	ask("open", 7); step("next", "down"); step("tab", "tab"); step("back to the list", "shift+tab"); step("cancel", "esc", 2); ask("sapi", 6); ask("state"); sys.exit()
+show("SECTION the window"); ask("open", 7); step("next", "down"); step("tab", "tab"); step("back to the list", "shift+tab")
 toKannada(); step("default check box", "tab"); step("make it default", "space"); step("synthesizer", "tab"); step("voice button", "tab"); step("window", "space", 3)
 step("variant", "tab"); step("first", "home"); step("OK of the voice window", "enter", 2)
 step("back", "shift+tab", times=3); step("first language", "home"); step("check box of English", "tab"); step("synthesizer", "tab"); step("last", "end")
 step("OK of the main window (Enter in the list)", "enter", 2); ask("state"); ask("ring")
-show("SECTION cancel"); ask("open", 3); step("check box", "tab"); step("make English default", "space"); step("synthesizer", "tab"); step("first", "home"); step("cancel", "esc", 2); ask("state")
+show("SECTION cancel"); ask("open", 7); step("check box", "tab"); step("make English default", "space"); step("synthesizer", "tab"); step("first", "home"); step("cancel", "esc", 2); ask("state")
 ask("save", 1); ask("sapi", 6); ask("state")

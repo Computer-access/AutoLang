@@ -316,7 +316,7 @@ def state():
 	out(f"STATE default={d._voice} edit={d._editLang} loaded={sorted(d._synthCache)}")
 	for lang in ("en", "kn", "hi", "ru", "fr"):
 		s = d._settings[lang]; c = conf["languages"][lang]
-		out(f"STATE {lang}: {s.synth} {json.dumps(s.params)} first={getattr(s, chr(102)+"irstValues", None)} others={json.dumps(getattr(s, 'others', None))}")
+		out(f"STATE {lang}: {s.synth} {json.dumps(s.params)} first={getattr(s, 'firstValues', None)} others={json.dumps(getattr(s, 'others', None))}")
 		out(f"STATE {lang} saved: {c['synth']} {c['params']} | {c.get('otherSynths')}")
 	out("STATE windows " + str([w.GetTitle() for w in wx.GetTopLevelWindows() if w.IsShown()]))
 
