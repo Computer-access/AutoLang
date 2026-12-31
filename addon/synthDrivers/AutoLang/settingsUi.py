@@ -19,6 +19,7 @@ import time
 import wx
 import gui
 import ui
+import winUser
 import addonHandler
 import synthDriverHandler
 from logHandler import log
@@ -131,6 +132,7 @@ class AutoLangSettingsDialog(SettingsDialog):
 		)
 		self.languageChoice.Bind(wx.EVT_LISTBOX, self.onLanguage)
 		self.languageChoice.Bind(wx.EVT_CHECKLISTBOX, self.onLanguageCheck)
+		self.languageChoice.Bind(wx.EVT_SET_FOCUS, self.onLanguageFocus)
 		# Translators: A check box after the list of languages: the language selected there becomes the default language
 		self.defaultCheck = helper.addItem(wx.CheckBox(self, label=_("Select this language as &default")))
 		self.defaultCheck.Bind(wx.EVT_CHECKBOX, self.onDefaultCheck)
@@ -189,6 +191,19 @@ class AutoLangSettingsDialog(SettingsDialog):
 
 	def _checkedLanguages(self):
 		return {self.languageIds[i] for i in self.languageChoice.GetCheckedItems()}
+
+	def onLanguageFocus(self, evt):
+		"""NVDA 2026 reads only the name of the list when the focus comes to it, not the language that is selected.
+		Tell it that the focus is on that language. Where NVDA knows it already, it ignores the second report"""
+		evt.Skip()
+		wx.CallLater(100, self._reportFocusedLanguage)
+
+	def _reportFocusedLanguage(self):
+		# the window may have been closed meanwhile
+		if self and self.languageChoice and self.languageChoice.HasFocus():
+			index = self.languageChoice.GetSelection()
+			if index >= 0:
+				winUser.NotifyWinEvent(winUser.EVENT_OBJECT_FOCUS, self.languageChoice.Handle, winUser.OBJID_CLIENT, index + 1)
 
 	def onLanguageCheck(self, evt):
 		"""a language was checked or cleared: it is (not) switched to. The lists of the other windows (numbers,

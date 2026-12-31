@@ -316,8 +316,8 @@ def state():
 	out(f"STATE default={d._voice} edit={d._editLang} loaded={sorted(d._synthCache)}")
 	for lang in ("en", "kn", "hi", "ru", "fr"):
 		s = d._settings[lang]; c = conf["languages"][lang]
-		out(f"STATE {lang}: {s.synth} {json.dumps(s.params)} first={s.firstValues} others={json.dumps(s.others)}")
-		out(f"STATE {lang} saved: {c['synth']} {c['params']} | {c['otherSynths']}")
+		out(f"STATE {lang}: {s.synth} {json.dumps(s.params)} first={getattr(s, chr(102)+"irstValues", None)} others={json.dumps(getattr(s, "others", None))}")
+		out(f"STATE {lang} saved: {c['synth']} {c['params']} | {c.get('otherSynths')}")
 	out("STATE windows " + str([w.GetTitle() for w in wx.GetTopLevelWindows() if w.IsShown()]))
 
 
@@ -337,6 +337,10 @@ def ring():
 	out("RING " + str([(x.setting.displayName, x._getReportValue(x.value) if hasattr(x, "_getReportValue") else x.value) for x in r.settings]))
 
 
+def sapi():
+	d = synthDriverHandler.getSynth(); d.selectSynth("en", "sapi5"); d._appliedState.clear(); speech.speakMessage("English with SAPI 5")
+
+
 def openIt():
 	from synthDrivers.AutoLang import settingsUi
 	settingsUi.openSettings()
@@ -353,7 +357,7 @@ def settingsMode():
 		try:
 			if cmd == "open":
 				import wx; wx.CallAfter(openIt)
-			else: main({"state": state, "lists": lists, "ring": ring, "save": lambda: config.conf.save()}[cmd])
+			else: main({"state": state, "lists": lists, "ring": ring, "sapi": sapi, "save": lambda: config.conf.save()}[cmd])
 		except Exception: out("ERROR " + traceback.format_exc().replace("\n", " / "))
 		os.remove(ask); out("DONE " + cmd)
 

@@ -93,11 +93,12 @@ def toKannada():
 
 if sys.argv[1] == "2":
 	show("SECTION after NVDA restarts"); ask("state"); ask("lists"); sys.exit()
-show("SECTION the window"); ask("open", 3)
+if os.environ["ALTEST_CODE"] == "old":
+	ask("open", 3); step("next", "down"); step("tab", "tab"); step("back to the list", "shift+tab"); step("cancel", "esc", 2); ask("sapi", 6); ask("state"); sys.exit()
+show("SECTION the window"); ask("open", 3); step("next", "down"); step("tab", "tab"); step("back to the list", "shift+tab")
 toKannada(); step("default check box", "tab"); step("make it default", "space"); step("synthesizer", "tab"); step("voice button", "tab"); step("window", "space", 3)
 step("variant", "tab"); step("first", "home"); step("OK of the voice window", "enter", 2)
-step("back", "shift+tab", times=3); step("first language", "home"); step("check box of English", "tab"); step("synthesizer", "tab"); step("next", "down")
+step("back", "shift+tab", times=3); step("first language", "home"); step("check box of English", "tab"); step("synthesizer", "tab"); step("last", "end")
 step("OK of the main window (Enter in the list)", "enter", 2); ask("state"); ask("ring")
-show("SECTION cancel"); ask("open", 3); step("check box", "tab"); step("make English default", "space"); step("synthesizer", "tab"); step("last", "end"); step("cancel", "esc", 2); ask("state")
-show("SECTION open again"); ask("open", 3); step("cancel", "esc", 2)
-ask("save", 1)
+show("SECTION cancel"); ask("open", 3); step("check box", "tab"); step("make English default", "space"); step("synthesizer", "tab"); step("first", "home"); step("cancel", "esc", 2); ask("state")
+ask("save", 1); ask("sapi", 6); ask("state")

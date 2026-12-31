@@ -10,18 +10,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nvda: "2026.3.2", lang: en }
-          - { nvda: "2026.3.2", lang: kn }
-          - { nvda: "2024.4.2", lang: en }
-          - { nvda: "2023.2", lang: en }
+          - { nvda: "2026.3.2", lang: en, code: old }
+          - { nvda: "2023.2", lang: en, code: old }
+          - { nvda: "2026.3.2", lang: en, code: new }
+          - { nvda: "2026.3.2", lang: kn, code: new }
+          - { nvda: "2024.4.2", lang: en, code: new }
+          - { nvda: "2023.2", lang: en, code: new }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - if: matrix.code == 'old'
+        shell: pwsh
+        run: git checkout origin/main -- addon
       - shell: pwsh
         run: .\citmp\setup.ps1 -Version ${{ matrix.nvda }} -Lang ${{ matrix.lang }}
       - name: run
         shell: pwsh
         run: |
-          $env:ALTEST_OUT = "C:\al"; $env:ALTEST_MODE = "settings"
+          $env:ALTEST_OUT = "C:\al"; $env:ALTEST_CODE = "${{ matrix.code }}"; $env:ALTEST_MODE = "settings"
           Start-Process C:\al\nvda\nvda.exe -ArgumentList "--debug-logging","--log-file=C:\al\nvda.log"
           $env:ALTEST_LANG = "${{ matrix.lang }}"; $env:ALTEST_WAIT = 1.2; python citmp\keys.py 1
           Start-Process C:\al\nvda\nvda.exe -ArgumentList "-q"; Start-Sleep 7; Get-Process nvda* | Stop-Process -Force; Start-Sleep 1
