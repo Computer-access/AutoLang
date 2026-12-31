@@ -5,14 +5,12 @@
 """The AutoLang settings window and the two windows that open from it.
 
 While AutoLang is the synthesizer, NVDA's Tools menu has an "AutoLang settings..." item. It opens a window with:
-	* Default language
-	* Language to set up (a language that is set up also shows its synthesizer)
-	* Synthesizer for this language
+	* the list of languages with check boxes (AutoLang switches to the checked ones); the focus is on its first item
+	* a check box that makes the language selected in the list the default language
+	* the synthesizer for the selected language
 	* a button for the voice, rate, pitch and other settings of that language (own window, with Test voice and Reset)
-	* a button for the additional language script configuration (own window)
-	* Read numbers in
-	* Read symbols in
-	* Check for updates automatically, and a button to check now
+	* buttons for the other windows: language detection, numbers and symbols, special text
+	* what is announced, and the updates
 
 Nothing here changes NVDA's own Speech settings panel, so that panel always matches NVDA's own list of settings.
 """
@@ -125,7 +123,7 @@ class AutoLangSettingsDialog(SettingsDialog):
 		self.defaultLang = driver.voice
 		# ONE list of all languages: a check box = AutoLang switches to that language automatically; the selected
 		# language is the one that the controls below set up
-		self.languageIds = driver.orderedLanguages()          # Indian languages first, then English
+		self.languageIds = driver.orderedLanguages()          # English, the Indian languages, the others
 		self.languageChoice = helper.addLabeledControl(
 			# Translators: Label of the list of languages of the AutoLang settings window
 			_("&Languages (check the languages to switch to automatically; the selected language is set up below)"),
@@ -133,21 +131,14 @@ class AutoLangSettingsDialog(SettingsDialog):
 		)
 		self.languageChoice.Bind(wx.EVT_LISTBOX, self.onLanguage)
 		self.languageChoice.Bind(wx.EVT_CHECKLISTBOX, self.onLanguageCheck)
-		checkButtons = guiHelper.ButtonHelper(wx.HORIZONTAL)
-		# Translators: A button after the list of languages of the AutoLang settings window: checks every language
-		self.checkAllButton = checkButtons.addButton(self, label=_("Check &all languages"))
-		self.checkAllButton.Bind(wx.EVT_BUTTON, self.onCheckAll)
-		# Translators: A button after the list of languages: clears every check box except the default language
-		self.clearChecksButton = checkButtons.addButton(self, label=_("Clear all checks e&xcept the default language"))
-		self.clearChecksButton.Bind(wx.EVT_BUTTON, self.onClearChecks)
-		helper.addItem(checkButtons)
-		# Translators: A check box after the list of languages: the language chosen there becomes the default language
-		self.defaultCheck = helper.addItem(wx.CheckBox(self, label=_("Set this as the &default language")))
+		# Translators: A check box after the list of languages: the language selected there becomes the default language
+		self.defaultCheck = helper.addItem(wx.CheckBox(self, label=_("Select this language as &default")))
 		self.defaultCheck.Bind(wx.EVT_CHECKBOX, self.onDefaultCheck)
-		self._fillLanguages(driver.editLang)
+		self._fillLanguages()
 
 		self.synthIds = []
-		self.synthChoice = helper.addLabeledControl(_("Synthesizer for this language"), wx.Choice, choices=[])
+		# Translators: A list of the AutoLang settings window, for the language selected in the list of languages
+		self.synthChoice = helper.addLabeledControl(_("Select the &synthesizer for the selected language"), wx.Choice, choices=[])
 		self.synthChoice.Bind(wx.EVT_CHOICE, self.onSynth)
 		self.synthChoice.Bind(wx.EVT_SET_FOCUS, self.onSynthFocus)
 		self._fillSynths()
@@ -187,12 +178,13 @@ class AutoLangSettingsDialog(SettingsDialog):
 	def postInit(self):
 		self.languageChoice.SetFocus()
 
-	def _fillLanguages(self, select):
-		"""all languages; the ones AutoLang switches to are checked (all of them when no choice was made yet)"""
+	def _fillLanguages(self):
+		"""all languages; the ones AutoLang switches to are checked (all of them when no choice was made yet). The first
+		one is selected, so the focus is on it when the window opens"""
 		chosen = self.driver.switchLanguages or set(self.languageIds)
 		self.languageChoice.Set([self._label(id) for id in self.languageIds])
 		self.languageChoice.SetCheckedItems([i for i, id in enumerate(self.languageIds) if id in chosen or id == self.defaultLang])
-		self._select(self.languageChoice, self.languageIds, select if select in self.languageIds else self.defaultLang)
+		self.languageChoice.SetSelection(0)
 		self.defaultCheck.SetValue(self.language == self.defaultLang)
 
 	def _checkedLanguages(self):
@@ -208,18 +200,6 @@ class AutoLangSettingsDialog(SettingsDialog):
 			# Translators: Spoken when the user clears the check box of the default language
 			ui.message(_("The default language is always used."))
 		self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
-
-	def onCheckAll(self, evt):
-		self.languageChoice.SetCheckedItems(list(range(len(self.languageIds))))
-		self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
-		# Translators: Spoken after the button that checks every language
-		ui.message(_("All languages checked"))
-
-	def onClearChecks(self, evt):
-		self.languageChoice.SetCheckedItems([self.languageIds.index(self.defaultLang)] if self.defaultLang in self.languageIds else [])
-		self.driver.setSwitchLanguages(self._checkedLanguages(), self.defaultLang)
-		# Translators: Spoken after the button that clears every check box except the default language
-		ui.message(_("Only the default language is checked. Check the other languages that you use."))
 
 	def _label(self, lang):
 		label = self.driver.getLanguageLabel(lang)
@@ -244,10 +224,6 @@ class AutoLangSettingsDialog(SettingsDialog):
 			self.defaultCheck.SetValue(True)
 			# Translators: Spoken when the user tries to clear the default language check box
 			ui.message(_("This is the default language. To change it, choose another language and check this box."))
-
-	@staticmethod
-	def _select(choice, ids, value):
-		choice.SetSelection(ids.index(value) if value in ids else 0)
 
 	@property
 	def language(self):

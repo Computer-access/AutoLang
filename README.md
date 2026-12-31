@@ -14,7 +14,7 @@ AutoLang finds the language of a text from its writing script and reads each par
 - **Per-language settings:** voice, variant, pitch, rate, volume, punctuation level, and every setting that is specific to the chosen synthesizer (inflection, rate boost, head size, roughness, breathiness and so on). Only the settings that the synthesizer really has are shown.
 - **Only what fits the language.** For a language, only the synthesizers that can speak it are offered, and only the voices that speak it.
 - **A settings window of its own** in NVDA's Tools menu, with separate windows for the synthesizer settings of a language and for the additional language script configuration (automatic detection, loading in advance, and the languages of shared scripts such as Latin and Devanagari). NVDA's own Speech settings stay as they are.
-- **"None" for voice and variant:** leave them unchosen and AutoLang uses the synthesizer's own voice and variant, or the first voice that speaks the language.
+- **Ready at once:** when you choose a synthesizer for a language, its first voice and first variant are chosen with it. The voice, rate, pitch and volume that you set are kept for each synthesizer of the language.
 - **Numbers and symbols:** choose whether numbers and the names of symbols such as comma are read in the default language or in the language of the text around them.
 - **NVDA settings ring support:** change the synthesizer, voice, variant, pitch, rate and volume of a language quickly from the keyboard.
 - **No pauses.** Synthesizers are started in the background after NVDA starts, so the first switch to a language is instant. A synthesizer that fails to start never stops NVDA from speaking.
@@ -34,8 +34,8 @@ AutoLang finds the language of a text from its writing script and reads each par
 ## Quick start
 
 1. Open the NVDA menu (`NVDA+N`), then **Tools**, then **AutoLang settings...**.
-2. In **Language to set up**, choose a language, for example Kannada.
-3. In **Synthesizer for this language**, choose the synthesizer.
+2. In the list of **Languages** (English first, then the Indian languages, then the others), go to a language, for example Kannada. To make it the default language, check **Select this language as default**.
+3. In **Select the synthesizer for the selected language**, choose the synthesizer. Its first voice is chosen with it.
 4. Press **Voice, rate, pitch and other settings...** and choose the voice and the other settings in the window that opens. Press OK.
 5. Repeat for every language you read. Press **Additional language script configuration...** to choose which language is used for Latin, Cyrillic, Arabic, Devanagari and CJK text, and to switch automatic detection and loading in advance on or off.
 6. Press OK in the AutoLang settings window.

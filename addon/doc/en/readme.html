@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>AutoLang</h1>
-<p>Version 2026.12.9</p>
+<p>Version 2026.12.10</p>
 <p>AutoLang is a multilingual virtual speech synthesizer for NVDA. It finds the language of the text from its script (for example Kannada, Hindi, Tamil or English letters) and reads each part in the right language. For every language you can choose a different synthesizer, voice, rate, pitch and volume.</p>
 <h2>Credits</h2>
 <ul>
@@ -30,16 +30,14 @@
 <h2>The AutoLang settings window</h2>
 <p>The window has these controls, in this order:</p>
 <ol>
-<li><strong>Languages</strong>: the list of all languages, with a check box for each one. The Indian languages come first, then English, then all the others.<ul>
+<li><strong>Languages</strong>: the list of all languages, with a check box for each one. English comes first, then the Indian languages, then all the others. When the window opens, the focus is on the first language.<ul>
 <li><strong>Check</strong> (Space) every language that AutoLang should switch to automatically, for example Kannada, Sanskrit, Hindi, Marathi and English. Text of a language that is not checked is read in the default language. At first all languages are checked: clear the ones you never read, so that a stray letter of another script never changes the voice.</li>
 <li>The <strong>selected</strong> language (where you are in the list) is the one that the next controls set up.</li>
 <li>The default language is marked "default language" and is always checked.</li>
-<li><strong>Check all languages</strong> button: checks every language again.</li>
-<li><strong>Clear all checks except the default language</strong> button: leaves only the default language checked. Then check the few languages that you use. This is quicker than clearing many languages one by one.</li>
 </ul>
 </li>
-<li><strong>Set this as the default language</strong> check box: checked when the language chosen above is the default language. Check it for another language to make that one the default; the earlier default stops being the default. The default language is the main language of NVDA, used for text of a language that is not switched to.</li>
-<li><strong>Synthesizer for this language</strong>: the synthesizer that will read this language. Only the synthesizers that can speak the language are shown. This list appears at once. AutoLang finds out the languages of your synthesizers in the background after NVDA starts and remembers them for a week. A synthesizer that has not been checked yet is shown for every language. The synthesizer that is already chosen for the language is always shown.</li>
+<li><strong>Select this language as default</strong> check box: checked when the language selected in the list is the default language. Check it for another language to make that one the default; the earlier default stops being the default. There is always one default language, so the check box cannot be cleared: AutoLang then tells you to choose another language. The default language is the main language of NVDA, used for text of a language that is not switched to.</li>
+<li><strong>Select the synthesizer for the selected language</strong>: the synthesizer that will read this language. When you choose a synthesizer, its first voice and its first variant are chosen with it, so the language can be read at once. To change them, or the rate, pitch and volume, press the next button. AutoLang keeps these settings for each synthesizer of a language: if you choose another synthesizer and later come back to this one, your voice, rate, pitch and volume come back too. Only the synthesizers that can speak the language are shown. This list appears at once. AutoLang finds out the languages of your synthesizers in the background after NVDA starts and remembers them for a week. A synthesizer that has not been checked yet is shown for every language. The synthesizer that is already chosen for the language is always shown.</li>
 <li><strong>Voice, rate, pitch and other settings</strong> button: opens a separate window (see below).</li>
 <li><strong>Language detection and scripts</strong> button: opens a separate window (see below).</li>
 <li><strong>Number and symbol processing</strong> button: opens a separate window (see below).</li>
@@ -49,18 +47,18 @@
 <li><strong>Check for updates automatically when NVDA starts</strong>: on by default. See "Updates" below.</li>
 <li><strong>Check for updates now</strong> button.</li>
 </ol>
-<p>In the list "Language to set up", a language that you have set up also shows its synthesizer, for example "Kannada, kn (uses IBMTTS)". So you can find your languages quickly.</p>
+<p>In the list of languages, a language that you have set up also shows its synthesizer, for example "Kannada, kn (uses IBMTTS)". So you can find your languages quickly.</p>
 <p>Press OK to save everything. Press Cancel to leave the window and forget the changes you made in it.</p>
 <h2>Voice, rate, pitch and other settings window</h2>
 <p>Press the button after the synthesizer list. A window opens for the language and synthesizer you chose. It shows these settings, in this order:</p>
 <ol>
-<li><strong>Voice</strong>: only the voices that speak this language are shown. If the synthesizer does not tell the language of its voices, all voices are shown. <strong>None</strong> is the first choice. It means that you have not chosen a voice: AutoLang then uses the synthesizer's own voice, or the first voice that speaks the language.</li>
-<li><strong>Variant</strong>: <strong>None</strong> means the synthesizer's own variant.</li>
+<li><strong>Voice</strong>: only the voices that speak this language are shown. If the synthesizer does not tell the language of its voices, all voices are shown. The usual forms of a language come first, for example English (Great Britain) and English (America) before English (Caribbean). A voice is always selected: the one that you hear now.</li>
+<li><strong>Variant</strong>: only for synthesizers that have variants. The first variant of eSpeak NG, <strong>Standard</strong>, is its voice as it is. (eSpeak NG itself calls it "none".)</li>
 <li><strong>Pitch</strong>, <strong>Rate</strong> and <strong>Volume</strong></li>
 <li><strong>Punctuation level of this language</strong>: Same as NVDA setting, none, some, most or all. See "Punctuation levels" below.</li>
-<li><strong>Other settings of the synthesizer</strong>: for example language (which also has <strong>None</strong>), inflection, rate boost, head size, roughness and breathiness. You see only the settings that your synthesizer has.</li>
+<li><strong>Other settings of the synthesizer</strong>: for example language, inflection, rate boost, head size, roughness and breathiness. You see only the settings that your synthesizer has.</li>
 <li><strong>Test voice</strong> button: reads a short sentence in this language with the values that the window shows now. Change the rate or the voice, press Test voice again, and listen.</li>
-<li><strong>Reset to the synthesizer's own values</strong> button: forgets the voice, rate, pitch and other values chosen for this language. The synthesizer stays the same.</li>
+<li><strong>Reset to the synthesizer's own values</strong> button: forgets the voice, rate, pitch and other values chosen for this language, and shows the ones that the synthesizer itself starts with. The synthesizer stays the same.</li>
 </ol>
 <p>Press OK to go back to the AutoLang settings window. Press Cancel to leave this window without changes (also the changes made by Test voice and Reset are forgotten). Your choices are saved when you press OK in the AutoLang settings window.</p>
 <h2>Language detection and scripts window</h2>
@@ -294,7 +292,7 @@
 <p>To avoid mistakes, AutoLang is careful with short units and abbreviations that are also words: "5 in a row", "5 min", "Sat down" and "I love the Sun" are read as written. A hyphen with spaces around it (10 - 5) is a minus, not a range; a number that begins with 0, such as 080-23456789, is a telephone number and not a range. "5 B", "5A" and "700 Mb" are read as written, because they can mean different things. A time without am or pm written with a full stop (10.30) is a decimal number.</p>
 <h2>Settings ring</h2>
 <p>Use NVDA+Control+Left or Right arrow to move between the settings, and NVDA+Control+Up or Down arrow to change the value. If your NVDA key is CapsLock, use CapsLock+Control+arrows.</p>
-<p>The ring works on the language chosen in "Language to set up" (in the AutoLang settings window or in the ring). It has:</p>
+<p>The ring works on the language that you selected last in the list of languages of the AutoLang settings window, or in "Language to set up" in the ring. It has:</p>
 <ol>
 <li>Language to set up</li>
 <li>Synthesizer</li>

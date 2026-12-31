@@ -2,6 +2,25 @@
 
 All notable changes to AutoLang are listed here. Versions are written as `year.month.number`.
 
+## 2026.12.10
+
+### Changed
+- **AutoLang settings** window, made simpler:
+  - The focus is on the first language when the window opens.
+  - The languages are in this order: English, then the Indian languages, then all the others. The language lists of the Number and symbol processing window have the same order.
+  - After the list comes the check box **Select this language as default** (before: "Set this as the default language"), then the list **Select the synthesizer for the selected language** (before: "Synthesizer for this language").
+- When you choose a synthesizer for a language, its first voice for that language and its first variant are chosen with it.
+- The voice, variant, rate, pitch, volume and other settings are kept for each synthesizer of a language, also after NVDA restarts. When you choose a synthesizer that you used before, they come back.
+- In the list of voices, the usual forms of a language come first. eSpeak NG began the English voices with English (Caribbean); now English (Great Britain) and English (America) come before it.
+- The first variant of eSpeak NG is called **Standard**. eSpeak NG itself calls it "none".
+
+### Removed
+- The buttons **Check all languages** and **Clear all checks except the default language**.
+- The choice **None** in the lists of the voice, variant and language of a synthesizer. A voice is always selected. Your earlier settings stay: where None was chosen, the window now shows the voice and variant that you already hear.
+
+### Fixed
+- When the voice chosen for a language was removed from the computer, that language was read with the voice of the language read before it. Now a voice that speaks the language is used.
+
 ## 2026.12.9
 
 ### Added
